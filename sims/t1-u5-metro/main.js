@@ -40,7 +40,7 @@ export default function mount(root) {
   const hudStage = h('span', { class: 'metro-hud-stage' });
   stage.append(
     h('div', { class: 'metro-hud' }, hudYear, hudStage),
-    h('div', { class: 'metro-hint' }, '끌어서 돌리기 · 휠로 확대'),
+    h('div', { class: 'metro-hint' }, '끌어서 돌리기, 휠로 확대'),
   );
 
   // ---------- 사이드바 ----------
@@ -457,10 +457,10 @@ export default function mount(root) {
     const S = STAGES[si];
     yearOut.textContent = `${y}년`;
     hudYear.textContent = `${y}년`;
-    hudStage.textContent = `${si + 1}단계 · ${S.name}`;
+    hudStage.textContent = `${si + 1}단계 ${S.name}`;
     if (si !== lastStage) {
       lastStage = si;
-      stKicker.textContent = `${si + 1}단계 · ${S.from}~${S.to}년`;
+      stKicker.textContent = `${si + 1}단계, ${S.from}~${S.to}년`;
       stName.textContent = S.name;
       stText.replaceChildren(...richText(S.text));
       stageBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === si)));

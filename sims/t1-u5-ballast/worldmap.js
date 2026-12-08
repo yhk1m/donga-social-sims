@@ -180,8 +180,8 @@ export function createWorldMap(host) {
       ctx.fillText(name, tx, y - 12);
     };
     const startLeft = start[0] < end[0];
-    port(start, `출발항 · ${kase.fromPort}`, s.step === 1, startLeft ? 'right' : 'left');
-    port(end, `도착항 · ${kase.toPort}`, s.step === 3, startLeft ? 'left' : 'right');
+    port(start, `출발항: ${kase.fromPort}`, s.step === 1, startLeft ? 'right' : 'left');
+    port(end, `도착항: ${kase.toPort}`, s.step === 3, startLeft ? 'left' : 'right');
 
     // 처리 장치로 막았다는 표시
     if (s.treat && s.invasion <= 0.001 && s.step >= 3) {
@@ -189,7 +189,7 @@ export function createWorldMap(host) {
       ctx.save();
       ctx.font = "600 12px 'Pretendard Variable', Pretendard, system-ui, sans-serif";
       ctx.textAlign = startLeft ? 'left' : 'right'; ctx.textBaseline = 'middle';
-      const text = '처리된 평형수 — 외래종 정착 없음';
+      const text = '처리된 평형수, 외래종 정착 없음';
       const tw = ctx.measureText(text).width;
       const bx = Math.min(W - tw - 22, Math.max(6, startLeft ? x + 10 : x - 10 - tw - 12));
       ctx.fillStyle = 'rgba(22,163,163,.95)';

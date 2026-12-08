@@ -53,7 +53,7 @@
   background: var(--surface); border-radius: calc(var(--r-card) * 1.25); box-shadow: var(--shadow-1);
 }
 /* 밝은 바탕으로 그린 자료(3D, 캔버스)는 어두운 화면에서도 자료 카드를 밝게 둔다 (lesson.md 6번) */
-.ds-sim .ds-stage[data-theme="light"] { background: #ffffff; color: var(--text-strong); }
+.ds-sim .ds-stage:where([data-theme="light"]) { background: #ffffff; color: var(--text-strong); }   /* :where 로 낮춰 자료가 정한 무대 바탕이 이기게 */
 .ds-sim .ds-canvas { display: block; width: 100%; height: 100%; }
 .ds-sim .ds-panel {
   box-sizing: border-box; min-width: 0; min-height: 0; overflow-y: auto;

@@ -48,7 +48,7 @@ export default function mount(root, opts = {}) {
     return h('button', { class: 'bw-step', type: 'button', on: { click: () => { S.noBallast = false; S.step = st.n; S.p = 0; syncUI(); } } },
       h('span', { class: 'bw-num' }, String(st.n)),
       h('span', { class: 'bw-tt' }, st.title),
-      h('span', { class: 'bw-ss' }, `${st.sub} · ${st.state}`),
+      h('span', { class: 'bw-ss' }, `${st.sub}, ${st.state}`),
       bar);
   });
   const playBtn = h('button', { class: 'ds-btn ds-primary', type: 'button', on: { click: () => {
@@ -84,12 +84,12 @@ export default function mount(root, opts = {}) {
     '배의 무게 중심을 유지하기 위해 채우는 물이 ', h('b', { class: 'bw-b' }, '선박 평형수'),
     '이다. 보통 출발하는 항구에서 채우고 도착하는 항구에서 배출하는데, 그 과정에서 매년 약 7,000종에 달하는 해양 생물이 국경을 넘는 ‘국제적인 이사’를 하게 된다. ',
     '2024년부터 모든 선박들은 ‘선박 평형수 관리 협약’에 의해 평형수를 버리기 전에 필수적으로 해양 생물을 전부 제거해야 한다.',
-    h('span', { class: 'bw-cite' }, '— 교과서 138쪽 지식+ 「외래 생물종의 유입 과정」')));
+    h('span', { class: 'bw-cite' }, '출처: 교과서 138쪽 지식+ 「외래 생물종의 유입 과정」')));
   addBlock(panel, h('p', { class: 'ds-note bw-note-sm' },
     h('b', { class: 'bw-b' }, '참고 '),
     '선박 평형수 관리 협약은 국제해사기구(IMO)가 2004년 채택해 2017년 발효했고, 2024년 9월부터 모든 해당 선박에 평형수 처리 기준이 적용되었다. ',
     '얼룩말홍합: 미국 지질조사국(USGS) NAS 자료. 빗해파리: GESAMP 보고서 58호(1997), Shiganova(1998). ',
-    '지도의 항로는 실제 항해 기록이 아닌 설명용 예시 경로이며, 3D 모형의 크기·수위·생물 수는 비율을 맞추지 않은 모식이다. ',
+    '지도의 항로는 실제 항해 기록이 아닌 설명용 예시 경로이며, 3D 모형의 크기, 수위, 생물 수는 비율을 맞추지 않은 모식이다. ',
     '지도 자료: Natural Earth 1:110m (퍼블릭 도메인).'));
 
   viewReset.addEventListener('click', () => ship.resetView());
@@ -137,7 +137,7 @@ export default function mount(root, opts = {}) {
         ? '화물이 무게 중심을 잡아 주므로 평형수가 필요 없다. 도착항 바다에는 외래 생물종이 들어오지 않았다.'
         : `화물이 무게 중심을 잡아 주므로 평형수가 필요 없다. 배는 떠났지만 ${c.toSea}에서는 ${c.tab}이(가) 계속 퍼진다.`,
     ][S.step - 1];
-    return { n: String(S.step), t: `${st.title} — ${st.sub}`, where, d };
+    return { n: String(S.step), t: `${st.title}: ${st.sub}`, where, d };
   }
 
   let lastCap = '', lastFlow = '';
@@ -160,7 +160,7 @@ export default function mount(root, opts = {}) {
         h('p', { class: 'bw-cap-d' }, cp.d));
     }
     const c = CASES[S.ci];
-    clear(mapCap).append('세계 항로', h('small', { class: 'bw-map-sub' }, `${c.fromPort} → ${c.toPort} · 예시 경로`));
+    clear(mapCap).append('세계 항로', h('small', { class: 'bw-map-sub' }, `${c.fromPort} → ${c.toPort}, 예시 경로`));
 
     const on = S.noBallast ? 0 : S.step <= 2 ? S.step - 1 : 2;
     const fk = `${on}|${S.treat}`;
@@ -174,7 +174,7 @@ export default function mount(root, opts = {}) {
         const blocked = i === 2 && S.treat;
         const cls = ['bw-f', i === on ? 'bw-on' : '', blocked ? 'bw-blocked' : ''].filter(Boolean).join(' ');
         return h('div', { class: cls },
-          h('b', { class: 'bw-f-t' }, blocked ? `${t} — 처리 장치로 차단` : t),
+          h('b', { class: 'bw-f-t' }, blocked ? `${t}: 처리 장치로 차단` : t),
           h('ul', { class: 'bw-ul' }, items.map((x) => h('li', { class: 'bw-f-li' }, x))));
       }));
     }

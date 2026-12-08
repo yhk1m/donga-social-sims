@@ -65,7 +65,7 @@ export function drawInset(svg, lats, beamR, detail) {
     );
     if (!detail) {
       const [lx, ly] = onEarth(lat, R + 12);
-      out.push(h('text', { x: f(lx + 4), y: f(ly + 4), 'font-size': 10.5, fill: '#33506d' }, `${lat}° · 고도 ${90 - lat}°`));
+      out.push(h('text', { x: f(lx + 4), y: f(ly + 4), 'font-size': 10.5, fill: '#33506d' }, `${lat}°, 고도 ${90 - lat}°`));
     }
   }
 

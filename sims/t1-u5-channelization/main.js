@@ -195,7 +195,7 @@ function buildPanel(panel) {
     li('골짜기 8 km, 낙차 16 m는 같고, 하도 길이만 14.4 km(굴곡도 1.8) → 8 km로 바뀝니다.'),
     li('하도를 약 400 m 칸으로 나누고 칸마다 매닝 공식 V = R', h('sup', {}, '2/3'), 'S', h('sup', {}, '1/2'), '/n으로 흘려 보내는 확산파 추적입니다. 거칠기 n은 자연 하도 0.038, 콘크리트 하도 0.022입니다.'),
     li('습지·범람원은 칸마다 하도 옆에 붙은 저류지로 보았습니다. 둑(3 m)을 넘친 물을 담았다가 수위가 내려가면 약 1시간에 걸쳐 하도로 돌려보냅니다. 직강화 후에는 제방(6 m)이 이 길을 막습니다.'),
-    li('강우는 상류에서 들어오는 유량 곡선 하나로만 넣었고, 지류·침투·배수로·역류는 뺐습니다. 마을 수위는 마을 구간의 등류 수심으로 셉니다.'),
+    li('강우는 상류에서 들어오는 유량 곡선 하나로만 넣었고, 지류, 침투, 배수로, 역류는 뺐습니다. 마을 수위는 마을 구간의 등류 수심으로 셉니다.'),
     li('3D 화면은 수직을 25배, 하도 폭을 약 2배 과장했고, 물 알갱이 속도는 실제 유속에 비례하게만 그렸습니다.'))));
 }
 
@@ -694,11 +694,11 @@ export default function mount(root) {
       mx = Math.max(mx, hv);
       setDD(`m${K}`, `${mx.toFixed(2)} m`, mx > VILLAGE.Hb ? 'ch-bad' : '');
       const passed = t >= res.peakTime + 900 || t >= T_END;
-      setDD(`p${K}`, passed ? fmtHM(res.peakTime).replace(' 00분', '') : t > 0 ? '물이 차는 중' : '—');
+      setDD(`p${K}`, passed ? fmtHM(res.peakTime).replace(' 00분', '') : t > 0 ? '물이 차는 중' : '-');
       setDD(`f${K}`, flooding ? '범람 중' : mx > VILLAGE.Hb ? '범람했음' : '안전', flooding || mx > VILLAGE.Hb ? 'ch-bad' : 'ch-ok');
       const V = views[key];
       if (V) {
-        V.tagSmall.textContent = `유속 ${vMean.toFixed(1)} m/s · 마을 수위 ${hv.toFixed(1)} m`;
+        V.tagSmall.textContent = `유속 ${vMean.toFixed(1)} m/s, 마을 수위 ${hv.toFixed(1)} m`;
         V.flood.classList.toggle('ch-on', flooding);
       }
     }

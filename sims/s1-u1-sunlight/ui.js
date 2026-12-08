@@ -20,7 +20,7 @@ export function buildUI(stage, panel) {
     h('figcaption', { class: 'sun-inset-cap' }, '옆에서 본 단면'),
     insetSvg);
   stage.append(
-    h('div', { class: 'sun-hint' }, '드래그: 돌려 보기 · 휠/두 손가락: 확대'),
+    h('div', { class: 'sun-hint' }, '드래그: 돌려 보기, 휠이나 두 손가락: 확대'),
     inset,
   );
 
@@ -72,7 +72,7 @@ export function buildUI(stage, panel) {
 
   const explain = addBlock(panel, h('p', { class: 'ds-note sun-note' }));
   addBlock(panel, h('p', { class: 'ds-note sun-note' },
-    '춘분·추분처럼 태양이 적도 바로 위에 있다고 가정했습니다. 태양은 아주 멀리 있어 햇빛이 나란히 들어오므로, 굵기가 일정한 레이저 한 줄기로 나타냈습니다. 레이저 한 줄기가 지니는 에너지는 어느 위도에서나 같습니다.'));
+    '춘분이나 추분처럼 태양이 적도 바로 위에 있다고 가정했습니다. 태양은 아주 멀리 있어 햇빛이 나란히 들어오므로, 굵기가 일정한 레이저 한 줄기로 나타냈습니다. 레이저 한 줄기가 지니는 에너지는 어느 위도에서나 같습니다.'));
 
   return {
     inset, insetSvg, insetBtn, modeSeg, quickSeg, viewSeg, latOut, latInput,
