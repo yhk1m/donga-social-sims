@@ -25,11 +25,15 @@ import { h, s } from './dom.js';
 import { dongaLogo } from './dongaLogo.js';
 
 const BASE_K = 2.15;
+// 시험(가짜 DOM)에서도 돌도록 브라우저 기능은 있을 때만 쓴다
+const mq = (q) => (typeof matchMedia === 'function' ? matchMedia(q).matches : false);
+const emit = (root, type) => { if (typeof root.dispatchEvent === 'function' && typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent(type)); };
+const setVar = (root, k, v) => { if (root.style && typeof root.style.setProperty === 'function') root.style.setProperty(k, v); };
 const GEAR = 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z';
 
 /** 지금 칠판 모드 배율 (꺼져 있으면 1) */
 export function boardK(root) {
-  return root.getAttribute('data-board') === 'on' ? Number(root.style.getPropertyValue('--bk')) || 1 : 1;
+  return root.getAttribute('data-board') === 'on' ? Number(root.style?.getPropertyValue?.('--bk')) || 1 : 1;
 }
 
 /** 학교급 묶음 한 줄: [중학교] 사회 ① | Ⅱ. 아시아 | 36쪽. 단원을 모르면 그 칸을 뺀다 */
@@ -52,12 +56,17 @@ export function mountFrame(root, { title, levels = [], body, hasPanel = false })
   root.setAttribute('data-dc-panel', 'right');
   root.setAttribute('data-dc-topbar', 'show');
   // 처음 밝기는 기기 설정. 고른 값은 저장하지 않는다(두클래스 저장 규칙)
-  if (!root.hasAttribute('data-theme')) root.setAttribute('data-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (root.getAttribute('data-theme') == null) root.setAttribute('data-theme', mq('(prefers-color-scheme: dark)') ? 'dark' : 'light');
 
+  const segBtns = [];   // [설정 이름, 값, 단추]
   const seg = (key, label, items) => h('div', {},
     h('p', { class: 'dc-sheet-label' }, label),
-    h('div', { class: 'dc-seg', dataset: { dcKey: key } },
-      items.map(([v, t]) => h('button', { type: 'button', class: 'dc-seg-btn', dataset: { value: v } }, t))));
+    h('div', { class: 'dc-seg', role: 'group', 'aria-label': label },
+      items.map(([v, t]) => {
+        const b = h('button', { type: 'button', class: 'dc-seg-btn', on: { click: (e) => { e.stopPropagation(); root.setAttribute(key, v); changed(); } } }, t);
+        segBtns.push([key, v, b]);
+        return b;
+      })));
   const sheet = h('div', { class: 'dc-sheet', id: `dc-sheet-${Math.random().toString(36).slice(2, 8)}`, role: 'dialog', 'aria-label': '화면 설정', hidden: '' },
     seg('data-board', '화면 크기', [['on', '전자칠판'], ['off', '태블릿']]),
     seg('data-theme', '밝기', [['light', '밝게'], ['dark', '어둡게']]),
@@ -81,53 +90,44 @@ export function mountFrame(root, { title, levels = [], body, hasPanel = false })
 
   // 칠판 모드 배율: 화면 높이 1080 에서 자료 글자 약 2.15배, 패널은 그 절반쯤(약 1.5배)
   function fitK() {
-    if (root.getAttribute('data-board') !== 'on') { root.style.setProperty('--bk', '1'); root.style.setProperty('--bkp', '1'); return; }
-    const k = Math.max(1.4, Math.min(3, (root.clientHeight || window.innerHeight) / 1080 * BASE_K));
-    root.style.setProperty('--bk', k.toFixed(3));
-    root.style.setProperty('--bkp', (1 + (k - 1) * 0.45).toFixed(3));
+    if (root.getAttribute('data-board') !== 'on') { setVar(root, '--bk', '1'); setVar(root, '--bkp', '1'); return; }
+    const k = Math.max(1.4, Math.min(3, (root.clientHeight || globalThis.innerHeight || 1080) / 1080 * BASE_K));
+    setVar(root, '--bk', k.toFixed(3));
+    setVar(root, '--bkp', (1 + (k - 1) * 0.45).toFixed(3));
   }
   function sync() {
-    for (const g of sheet.querySelectorAll('.dc-seg')) {
-      const v = root.getAttribute(g.dataset.dcKey);
-      for (const b of g.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.value === v));
-    }
+    for (const [key, v, b] of segBtns) b.setAttribute('aria-pressed', String(root.getAttribute(key) === v));
   }
-  function changed() { fitK(); sync(); root.dispatchEvent(new CustomEvent('dc:layout')); }
+  function changed() { fitK(); sync(); emit(root, 'dc:layout'); }
   function closeSheet(back) {
     if (sheet.hidden) return;
     sheet.hidden = true; gear.setAttribute('aria-expanded', 'false');
     if (back) gear.focus();
   }
   // 처음 값: 큰 화면(1600 x 900 이상)이면 전자칠판
-  if (matchMedia('(min-width: 1600px) and (min-height: 900px)').matches) root.setAttribute('data-board', 'on');
+  if (mq('(min-width: 1600px) and (min-height: 900px)')) root.setAttribute('data-board', 'on');
   fitK(); sync();
 
   gear.addEventListener('click', (e) => {
     e.stopPropagation();
     const open = sheet.hidden;
     sheet.hidden = !open; gear.setAttribute('aria-expanded', String(open));
-    if (open) sheet.querySelector('button[aria-pressed="true"]')?.focus();
+    if (open) segBtns.find(([, , b]) => b.getAttribute('aria-pressed') === 'true')?.[2].focus();
   });
-  sheet.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const b = e.target.closest('button[data-value]');
-    if (!b) return;
-    root.setAttribute(b.parentElement.dataset.dcKey, b.dataset.value);
-    changed();
-  });
+  sheet.addEventListener('click', (e) => e.stopPropagation());
   root.addEventListener('click', (e) => { if (!sheet.contains(e.target) && !gear.contains(e.target)) closeSheet(false); });
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) { e.stopPropagation(); closeSheet(true); } });
   showBtn.addEventListener('click', () => { root.setAttribute('data-dc-topbar', 'show'); changed(); });
 
   // 창 크기가 바뀌면 칠판 배율을 다시 잡는다 (window 대신 래퍼를 지켜본다)
   let lastH = 0;
-  new ResizeObserver(() => {
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => {
     const hgt = root.clientHeight;
     if (hgt === lastH) return;
     lastH = hgt;
     if (root.getAttribute('data-board') !== 'on') return;
     fitK();
-    root.dispatchEvent(new CustomEvent('dc:layout'));
+    emit(root, 'dc:layout');
   }).observe(root);
 
   // 로고 열림: 무거운 자료(3D, 그림)까지 다 불러온 뒤 시작, 늦어도 8초 뒤에는 연다
@@ -138,11 +138,11 @@ export function mountFrame(root, { title, levels = [], body, hasPanel = false })
     logo.classList.add('is-open'); intro.classList.add('is-playing');
     setTimeout(() => {
       intro.classList.add('is-done');
-      root.dispatchEvent(new CustomEvent('dc:intro-done'));
-    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 2800);
+      emit(root, 'dc:intro-done');
+    }, mq('(prefers-reduced-motion: reduce)') ? 900 : 2800);
   }
-  if (document.readyState === 'complete') setTimeout(play, 0); else window.addEventListener('load', play, { once: true });
-  setTimeout(play, 8000);
+  if (typeof window === 'undefined' || document.readyState === 'complete') setTimeout(play, 0); else window.addEventListener('load', play, { once: true });
+  setTimeout(play, 8000)?.unref?.();   // unref: 시험(Node)에서 프로세스를 붙잡지 않게
 
   return { topbar, intro };
 }

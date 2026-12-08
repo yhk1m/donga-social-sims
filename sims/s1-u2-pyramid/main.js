@@ -8,11 +8,11 @@
 //   겹쳐 그리기는 라이브러리로 되지 않아 SVG 로 직접 그린다: renderPyramidGraph 는 부를 때마다 캔버스를 흰색으로 지우고(clearCanvas)
 //   자료 한 벌만 받으며 막대 좌표를 돌려주지 않아, 두 해를 겹치거나 늘어남/줄어듦 칸과 차이 숫자를 막대에 맞춰 얹을 수 없다.
 //   SVG 는 실제 표시 크기로 viewBox 를 잡아(ResizeObserver) 넓은 화면에서 글자가 같이 커지거나 좁은 화면에서 작아지지 않게 한다.
-//   겉모양은 동아 디자인(동아출판 CI 색, 라이트/다크) 토큰을 따른다: style.css.
+//   겉모양은 동아 디자인 v2 토큰을 따른다: style.css. 로고 열림, 밝기, 칠판 모드는 공통 틀(shell.js)의 설정판이 맡는다.
+//   칠판 모드에서는 그래프 글자(CSS var(--bk))와 함께 여백, 가운데 나이 칸도 boardK 배로 넓혀 다시 그린다.
 // 규칙(EMBED_RULES.md): DOM 은 h()/s() 로만, 검색은 root 안에서만, 자료는 정적 import.
-import { createShell, addBlock } from '../../src/shared/shell.js';
+import { createShell, addBlock, boardK } from '../../src/shared/shell.js';
 import { h, s, icon, clear } from '../../src/shared/dom.js';
-import { dongaLogo } from '../../src/shared/dongaLogo.js';
 import { renderPyramidGraph, createDefaultGraphOptions, installRoundRectPolyfill } from 'csat-chart.js';
 import {
   decodeInts, yearSlice, valuesFor, diffBands, niceMax, tickStep, fmtDelta, fmtCount, structure, collapseTop, ageLabels, total, NA,
@@ -86,13 +86,6 @@ export default function mount(root) {
   const trioBox = h('div', { class: 'pyr-trio', hidden: true });
   stage.append(head, chartBox, trioBox);
 
-  // 처음 열 때 한 번: 그래프 자리 가운데서 동아출판 CI 가 열리고 사라진다(약 1.8초).
-  // 누르기를 막지 않고(pointer-events: none) 사이드바는 처음부터 쓸 수 있다. 되풀이하지 않는다.
-  const intro = h('div', { class: 'pyr-intro', 'aria-hidden': 'true' }, dongaLogo(true));
-  chartBox.append(intro);
-  const endIntro = () => { if (!intro.isConnected) return; intro.classList.add('is-done'); setTimeout(() => intro.remove(), 350); };
-  setTimeout(endIntro, 1700);
-
   // 빗금 무늬(줄어듦)
   const hatchId = `${pid}-hatch`;
   const defs = h('defs', {},
@@ -135,26 +128,29 @@ export default function mount(root) {
    * 돌려줌: { mx0, fx0, sx, rowY(i), barH, rowH, cx }
    */
   function axes(g, x0, x1, top, plotH, vmax, step, n, opts = {}) {
-    const gap = opts.gap ?? 56;
+    const k = boardK(root);
+    const gap = opts.gap ?? 56 * k;
     const cx = (x0 + x1) / 2, mx0 = cx - gap / 2, fx0 = cx + gap / 2;
     const half = (x1 - x0 - gap) / 2;
     const sx = (v) => (v / vmax) * half;
     const rowH = plotH / n, barH = rowH * 0.78;
+    // 칠판 모드에서 커진 나이, 차이 글자가 위아래 줄과 겹치지 않게 줄 높이를 CSS 에 알려 준다
+    svg.style.setProperty('--pyr-row', `${rowH.toFixed(1)}px`);
     const grid = h('g', { class: 'pyr-grid' });
-    const minGap = 40; // 눈금 글자끼리 최소 간격(px)
+    const minGap = 40 * k; // 눈금 글자끼리 최소 간격(px)
     let every = 1;
     while (sx(step * every) < minGap && every < 10) every++;
-    let k = 0;
-    for (let v = 0; v <= vmax + 1e-9; v += step, k++) {
+    let j = 0;
+    for (let v = 0; v <= vmax + 1e-9; v += step, j++) {
       for (const x of v === 0 ? [mx0, fx0] : [mx0 - sx(v), fx0 + sx(v)]) {
         grid.append(h('line', { x1: x, x2: x, y1: top, y2: top + plotH, class: v === 0 ? 'pyr-axis' : 'pyr-gridline' }));
-        if (k % every === 0) grid.append(h('text', { x, y: top + plotH + 20, class: 'pyr-tick' }, st.mode === 'share' ? (Math.round(v * 100) / 100).toString() : fmtCount(v)));
+        if (j % every === 0) grid.append(h('text', { x, y: top + plotH + 20 * k, class: 'pyr-tick' }, st.mode === 'share' ? (Math.round(v * 100) / 100).toString() : fmtCount(v)));
       }
     }
-    grid.append(h('text', { x: cx, y: top + plotH + 20, class: 'pyr-unit pyr-unit-c' }, '(세)'));
-    grid.append(h('text', { x: mx0 - 6, y: top - 12, class: 'pyr-sex pyr-sex-m' }, '남자'));
-    grid.append(h('text', { x: fx0 + 6, y: top - 12, class: 'pyr-sex pyr-sex-f' }, '여자'));
-    if (opts.caption) grid.append(h('text', { x: cx, y: top - 36, class: 'pyr-cap-year' }, opts.caption));
+    grid.append(h('text', { x: cx, y: top + plotH + 20 * k, class: 'pyr-unit pyr-unit-c' }, '(세)'));
+    grid.append(h('text', { x: mx0 - 6 * k, y: top - 12 * k, class: 'pyr-sex pyr-sex-m' }, '남자'));
+    grid.append(h('text', { x: fx0 + 6 * k, y: top - 12 * k, class: 'pyr-sex pyr-sex-f' }, '여자'));
+    if (opts.caption) grid.append(h('text', { x: cx, y: top - 36 * k, class: 'pyr-cap-year' }, opts.caption));
     g.append(grid);
     const rowY = (i) => top + (n - 1 - i) * rowH;
     return { mx0, fx0, sx, rowY, barH, rowH, cx };
@@ -200,10 +196,11 @@ export default function mount(root) {
     if (!P) { emptyMsg('이 해에는 자료가 없어요'); return; }
     updateSummary(P.pa, P.pb);
     if (!st.showA && !st.showB) { emptyMsg('보기에서 이전 해나 이후 해 막대를 켜 주세요'); return; }
-    const top = 40, bottom = 40, side = Math.max(48, Math.min(78, W * 0.07));
+    const k = boardK(root);
+    const top = 40 * k, bottom = 40 * k, side = Math.max(48, Math.min(78, W * 0.07)) * k;
     const plotH = H - top - bottom;
-    const ax = axes(gPlot, side, W - side, top, plotH, P.vmax, P.step, P.n, { gap: 60 });
-    gPlot.append(h('text', { x: W - side + 8, y: top + plotH + 20, class: 'pyr-unit' }, st.mode === 'share' ? '(%)' : '(명)'));
+    const ax = axes(gPlot, side, W - side, top, plotH, P.vmax, P.step, P.n, { gap: 60 * k });
+    gPlot.append(h('text', { x: W - side + 8 * k, y: top + plotH + 20 * k, class: 'pyr-unit' }, st.mode === 'share' ? '(%)' : '(명)'));
     const d = diffBands(P.va, P.vb);
     const showDiff = diffOn();
     const minLabel = st.mode === 'share' ? 0.05 : P.vmax * 0.004;
@@ -223,7 +220,7 @@ export default function mount(root) {
           showDiff ? bar(ax, left, y, 0, x.a, `pyr-a-edge pyr-a-${sc}-edge`) : null,
         ].filter(Boolean));
         if (showDiff && Math.abs(x.delta) >= minLabel) {
-          const end = ax.sx(Math.max(x.a, x.b)) + 4;
+          const end = ax.sx(Math.max(x.a, x.b)) + 4 * k;
           row.append(h('text', {
             x: left ? ax.mx0 - end : ax.fx0 + end, y: y + ax.barH / 2,
             class: `pyr-dlabel ${x.delta > 0 ? 'pyr-dl-more' : 'pyr-dl-less'}`, 'text-anchor': left ? 'end' : 'start',
@@ -245,14 +242,15 @@ export default function mount(root) {
     const P = pair(r);
     if (!P) { emptyMsg('이 해에는 자료가 없어요'); return; }
     updateSummary(P.pa, P.pb);
-    const top = 64, bottom = 40, between = Math.max(24, W * 0.04);
+    const k = boardK(root);
+    const top = 64 * k, bottom = 40 * k, between = Math.max(24, W * 0.04);
     const plotH = H - top - bottom;
     const colW = (W - between) / 2;
     const d = diffBands(P.va, P.vb);
     for (const [k, which] of [[0, 'a'], [1, 'b']]) {
       const x0 = k * (colW + between) + 8, x1 = x0 + colW - 16;
       const g = h('g', { class: `pyr-col pyr-col-${which}` });
-      const ax = axes(g, x0, x1, top, plotH, P.vmax, P.step, P.n, { gap: 48, caption: yearText(r, st[which]) });
+      const ax = axes(g, x0, x1, top, plotH, P.vmax, P.step, P.n, { gap: 48 * k, caption: yearText(r, st[which]) });
       const v = which === 'a' ? P.va : P.vb;
       for (let i = 0; i < P.n; i++) {
         const y = ax.rowY(i) + (ax.rowH - ax.barH) / 2;
@@ -264,7 +262,7 @@ export default function mount(root) {
       }
       gPlot.append(g);
     }
-    gPlot.append(h('text', { x: W - 8, y: top + plotH + 20, class: 'pyr-unit pyr-unit-r' }, st.mode === 'share' ? '(%)' : '(명)'));
+    gPlot.append(h('text', { x: W - 8, y: top + plotH + 20 * k, class: 'pyr-unit pyr-unit-r' }, st.mode === 'share' ? '(%)' : '(명)'));
   }
 
   const fv = (v) => (st.mode === 'share' ? `${v.toFixed(1)}%` : `${Math.round(v).toLocaleString('ko-KR')}명`);
@@ -284,8 +282,10 @@ export default function mount(root) {
   function moveTip(e) {
     const b = chartBox.getBoundingClientRect();
     const x = e.clientX - b.left, y = e.clientY - b.top;
-    tip.style.left = `${Math.max(8, Math.min(x + 16, b.width - 240))}px`;
-    tip.style.top = `${Math.max(8, y - 80)}px`;
+    // 칠판 모드에서는 말풍선이 zoom 으로 커진다. 위치는 화면 값을 배율로 나눠 넣는다
+    const k = boardK(root);
+    tip.style.left = `${Math.max(8, Math.min(x + 16 * k, b.width - 240 * k)) / k}px`;
+    tip.style.top = `${Math.max(8, y - 80 * k) / k}px`;
   }
 
   // ---------- 세 나라 나란히 (csat-chart.js) ----------
@@ -308,7 +308,7 @@ export default function mount(root) {
     const pops = trioCards.map((c) => popOf(byKey.get(c.key), st.trioYear));
     const shares = pops.map((p) => valuesFor(p, 'share'));
     const max = Math.ceil((Math.max(...shares.flatMap((v) => [...v.male, ...v.female])) * 1.08) / 2) * 2;
-    const fills = [cssVar('--pyr-canvas-m', '#2563c9'), cssVar('--pyr-canvas-f', '#0f7f86')];
+    const fills = [cssVar('--pyr-canvas-m', '#006b64'), cssVar('--pyr-canvas-f', '#be7a05')];
     trioCards.forEach((c, k) => {
       const v = shares[k];
       const ctx = c.canvas.getContext('2d');
@@ -358,7 +358,7 @@ export default function mount(root) {
   addBlock(panel, h('div', { class: 'ds-ctl' }, h('h2', { class: 'ds-h2' }, '교과서 자료 바로 보기'), h('div', { class: 'pyr-shorts' }, ...shortBtns)));
 
   // 지역 고르기: 1단계(나라, 대륙, 우리나라 시도), 2단계(시군구)
-  const sel1 = h('select', { class: 'pyr-select', 'aria-label': '지역', on: { change: () => { st.key = sel1.value; fixYears(); stop(); render(); } } });
+  const sel1 = h('select', { class: 'dc-select pyr-select', 'aria-label': '지역', on: { change: () => { st.key = sel1.value; fixYears(); stop(); render(); } } });
   const og = new Map();
   for (const [, label] of GROUPS) if (!og.has(label)) og.set(label, h('optgroup', { label }));
   for (const r of REG.filter((x) => x.set === 'un')) og.get(GROUPS.find(([g]) => g === r.group)[1]).append(h('option', { value: r.key }, r.name));
@@ -368,7 +368,7 @@ export default function mount(root) {
     for (const r of REG.filter((x) => x.set === 'kr' && !x.sido)) k.append(h('option', { value: r.key }, r.name));
     sel1.append(k);
   }
-  const sel2 = h('select', { class: 'pyr-select', 'aria-label': '시군구', on: { change: () => { st.key = sel2.value; fixYears(); stop(); render(); } } });
+  const sel2 = h('select', { class: 'dc-select pyr-select', 'aria-label': '시군구', on: { change: () => { st.key = sel2.value; fixYears(); stop(); render(); } } });
   const sel2Wrap = h('label', { class: 'pyr-field', hidden: true }, h('span', { class: 'pyr-field-k' }, '시군구'), sel2);
   const regionBlock = addBlock(panel, h('div', { class: 'ds-ctl' }, h('h2', { class: 'ds-h2' }, '지역'),
     h('label', { class: 'pyr-field' }, h('span', { class: 'pyr-field-k' }, '나라, 지역'), sel1), sel2Wrap));
@@ -427,14 +427,6 @@ export default function mount(root) {
     sumBox.append(g);
   }
 
-  // 화면 밝기: 저장하지 않고 지금 화면에서만 바꾼다
-  let theme = 'auto';
-  const segTheme = seg([['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']], () => theme, (v) => {
-    theme = v;
-    if (v === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', v);
-  }, '화면 밝기');
-  addBlock(panel, h('div', { class: 'ds-ctl' }, h('h2', { class: 'ds-h2' }, '화면 밝기'), segTheme));
-
   addBlock(panel, h('div', { class: 'ds-note pyr-small' },
     h('b', {}, '자료 출처'), h('br'),
     '나라와 대륙: 국제 연합(UN) 세계 인구 전망 2024 (중위 추계, 1950~2100년). 2024년부터는 추계.', h('br'),
@@ -481,7 +473,6 @@ export default function mount(root) {
     chartBox.hidden = trio; trioBox.hidden = !trio;
     regionBlock.hidden = trio; yearBlock.hidden = trio; trioBlock.hidden = !trio; viewBlock.hidden = trio;
     shortBtns[1].setAttribute('aria-pressed', String(trio));
-    segTheme.sync();
     if (trio) { rangeT.value = st.trioYear; outT.textContent = yearText(byKey.get('un392'), st.trioYear); return; }
     const r = byKey.get(st.key);
     const top = r.set === 'kr' && r.sido ? byKey.get(r.sido) : r;
@@ -521,6 +512,8 @@ export default function mount(root) {
       if (w > 0 && hh > 0 && (w !== W || hh !== H)) { W = w; H = hh; if (st.view !== 'trio') render(); }
     }).observe(chartBox);
   }
+  // 설정판에서 칠판 모드나 밝기를 바꾸면 다시 그린다(캔버스 색, 여백 배율)
+  root.addEventListener('dc:layout', () => render());
   syncPlay();
   render();
 }

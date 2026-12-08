@@ -1,129 +1,34 @@
 /* © 2026 김용현 */
-/* 인구 피라미드 비교 전용 스타일, 동아 디자인 적용판.
-   규칙: 모든 선택자는 .ds-sim 으로 시작(빌드 때 .ds-<자료id>), 클래스만(태그 선택자 금지), !important·fixed 금지, z-index ≤ 100.
-   색은 동아 디자인 v1.4 토큰(CI 빨강은 로고에만, 콘텐츠는 A안 청록)으로만 쓴다. 공통 theme.css 의 변수와 부품을 이 자료 안에서만 덮어쓴다. */
-
-/* ===== 동아 디자인 토큰 (라이트) ===== */
+/* 인구 피라미드 비교 전용 스타일, 동아 디자인 v2(토큰은 src/shared/donga2.css, 틀과 공통 부품은 theme.css).
+   규칙: 모든 선택자는 .ds-sim 으로 시작(빌드 때 .ds-<자료id>), 클래스만(태그 선택자 금지), !important, fixed 금지, z-index 100 이하.
+   남녀는 두 무리 색(--group-1, --group-2)으로 나누고 범례와 그래프 위에 늘 이름(남자, 여자)을 붙인다. 파랑/빨강, 분홍은 쓰지 않는다.
+   늘어남은 두 무리 색과 겹치지 않는 먹(--data-3). 칠판 모드에서는 자료 카드 안 글자를 var(--bk) 만큼 키운다. */
 .ds-sim {
-  --donga-red: #ec1940;
-  --accent: #057176;            /* 주색(A안 청록): 주요 버튼, 선택 상태 */
-  --on-accent: #ffffff;
-  --gray-100: #f1f3f6; --gray-200: #e4e7ec; --gray-400: #a9b1bd; --gray-500: #868f9c;
-  --gray-600: #646d7a; --gray-700: #4a5260; --gray-900: #1a1e25;
-  --surface: #ffffff;
-  --fill-subtle: var(--gray-100);
-  --text-strong: var(--gray-900);
-  --text-muted: var(--gray-600);
-  --icon-muted: var(--gray-500);
-  --text-disabled: var(--gray-400);
-  --line-soft: rgba(16, 24, 40, 0.08);
-  --line-strong: rgba(16, 24, 40, 0.16);
-  --focus: #2a64d4;
-  /* 자료 색(2026-11-22 동아출판 요청): 남녀를 빨강과 검정으로 나누지 않는다. 두 무리 색 --group-1 청록, --group-2 호박.
-     어느 쪽이 남자인지 색으로 정해 두지 않고 범례와 그래프 위에 늘 이름을 붙인다. 늘어남은 두 색과 겹치지 않게 먹 */
-  --data-m: #088187;
-  --data-f: #be7a05;
-  --data-m-ink: #088187;        /* 글자로 쓸 때(흰 바탕 대비 4.7) */
-  --data-f-ink: #8f5b00;        /* 호박은 글자로 쓰면 대비가 모자라 진하게(5.7) */
-  --data-m-weak: rgba(8, 129, 135, 0.13);
-  --data-f-weak: rgba(190, 122, 5, 0.14);
-  --data-more: #333333;
-  --pyr-canvas-m: #088187;      /* 세 나라 캔버스는 늘 흰 바탕이라 라이트 값 고정 */
-  --pyr-canvas-f: #be7a05;
-  --r-control: 10px; --r-card: 16px;
-  --touch: 44px;
-
-  /* 공통 theme.css 변수를 동아 디자인 값으로 */
-  --bg: var(--gray-100);
-  --panel: var(--surface);
-  --ink: var(--text-strong);
-  --ink-2: var(--text-muted);
-  --line: var(--line-soft);
-  --accent-soft: color-mix(in oklch, var(--accent) 9%, var(--surface));
-  --shadow: 0 4px 16px rgba(16, 24, 40, 0.08);
-  --font: Pretendard, 'Pretendard Variable', -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-
-  color-scheme: light;
-  font-size: 16px;
-  word-break: keep-all;
-  -webkit-font-smoothing: antialiased;
-  /* 흰 면 두 장(무대, 사이드바)을 바탕색 위에 띄운다. 선 대신 바탕색 차이로 나눔 */
-  gap: 12px;
-  padding: 12px;
-  height: 100dvh;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  --data-m: var(--group-1);
+  --data-f: var(--group-2);
+  --data-m-ink: color-mix(in oklch, var(--group-1) 85%, var(--text-strong));   /* 글자로 쓸 때 대비를 올린다 */
+  --data-f-ink: color-mix(in oklch, var(--group-2) 62%, var(--text-strong));   /* 호박은 그대로면 흰 바탕 대비가 모자라다 */
+  --data-m-weak: color-mix(in oklch, var(--group-1) 14%, transparent);
+  --data-f-weak: color-mix(in oklch, var(--group-2) 15%, transparent);
+  --data-more: var(--data-3);
+  --pyr-canvas-m: var(--group-1-light);   /* 세 나라 캔버스는 늘 흰 바탕이라 라이트 값 고정 */
+  --pyr-canvas-f: var(--group-2-light);
 }
-
-/* ===== 다크 ===== */
-@media (prefers-color-scheme: dark) {
-  .ds-sim:not([data-theme="light"]) {
-    --accent: #72c8cd; --on-accent: #001b1c;
-    --bg: #121418; --surface: #1b1e24; --fill-subtle: #252930;
-    --text-strong: #eef0f3; --text-muted: #8e97a4; --icon-muted: #6b7380; --text-disabled: #5d6571;
-    --line-soft: rgba(255, 255, 255, 0.08); --line-strong: rgba(255, 255, 255, 0.16); --focus: #7aa5ff;
-    --data-m: #68c9cf; --data-f: #eea74a; --data-more: #d0d5dd; --data-m-ink: #68c9cf; --data-f-ink: #eea74a;
-    --data-m-weak: rgba(104, 201, 207, 0.16); --data-f-weak: rgba(238, 167, 74, 0.16);
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-    color-scheme: dark;
-  }
-}
-.ds-sim[data-theme="dark"] {
-  --accent: #72c8cd; --on-accent: #001b1c;
-  --bg: #121418; --surface: #1b1e24; --fill-subtle: #252930;
-  --text-strong: #eef0f3; --text-muted: #8e97a4; --icon-muted: #6b7380; --text-disabled: #5d6571;
-  --line-soft: rgba(255, 255, 255, 0.08); --line-strong: rgba(255, 255, 255, 0.16); --focus: #7aa5ff;
-  --data-m: #68c9cf; --data-f: #eea74a; --data-more: #d0d5dd; --data-m-ink: #68c9cf; --data-f-ink: #eea74a;
-  --data-m-weak: rgba(104, 201, 207, 0.16); --data-f-weak: rgba(238, 167, 74, 0.16);
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-  color-scheme: dark;
-}
-.ds-sim[data-theme="light"] { color-scheme: light; }
-
-/* ===== 공통 셸 덮어쓰기 ===== */
-.ds-sim .ds-stage { background: var(--surface); border-radius: var(--r-card); }
-.ds-sim .ds-panel { background: var(--surface); border-left: 0; border-radius: var(--r-card); padding: 20px; gap: 24px; }
-.ds-sim .ds-head { border-bottom: 0; padding-bottom: 0; }
-.ds-sim .ds-title { font-size: 1.25rem; letter-spacing: -0.025em; color: var(--text-strong); }
-.ds-sim .ds-src { font-size: 0.8125rem; color: var(--text-muted); }
-.ds-sim .ds-h2 { font-size: 0.875rem; font-weight: 600; color: var(--text-muted); }
-.ds-sim .ds-ctl { gap: 8px; }
-.ds-sim .ds-label { font-size: 0.875rem; color: var(--text-muted); align-items: baseline; }
-.ds-sim .ds-out { color: var(--text-strong); }
-.ds-sim .ds-range { accent-color: var(--accent); min-height: var(--touch); }
-.ds-sim .ds-btn {
-  min-height: var(--touch); padding: 0 14px; border: 0; border-radius: var(--r-control);
-  background: var(--fill-subtle); color: var(--text-strong); font-size: 0.9375rem; font-weight: 500;
-  transition: background-color 150ms cubic-bezier(0.35, 0, 0.35, 1), transform 150ms cubic-bezier(0.35, 0, 0.35, 1);
-}
-.ds-sim .ds-btn:hover { background: color-mix(in oklch, var(--fill-subtle) 85%, var(--text-strong)); }
-.ds-sim .ds-btn:active { transform: scale(0.97); }
-.ds-sim .ds-btn.ds-primary { background: var(--accent); color: var(--on-accent); font-weight: 600; min-height: 48px; }
-.ds-sim .ds-btn.ds-primary:hover { filter: none; background: color-mix(in oklch, var(--accent) 86%, black); }
-.ds-sim .ds-seg { border: 0; border-radius: var(--r-control); background: var(--fill-subtle); padding: 3px; gap: 2px; }
-.ds-sim .ds-seg-btn {
-  min-height: calc(var(--touch) - 6px); border-radius: calc(var(--r-control) - 3px); background: transparent;
-  color: var(--text-muted); font-size: 0.875rem; font-weight: 500;
-}
-.ds-sim .ds-seg-btn + .ds-seg-btn { border-left: 0; }
-.ds-sim .ds-seg-btn[aria-pressed=true] { background: var(--surface); color: var(--text-strong); font-weight: 600; box-shadow: 0 1px 4px rgba(16, 24, 40, 0.08); }
-.ds-sim .ds-note { background: var(--fill-subtle); border: 0; border-radius: var(--r-control); color: var(--text-muted); }
-.ds-sim .ds-icon { width: 18px; height: 18px; }
-.ds-sim :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* ===== 무대 ===== */
 .ds-sim .pyr-stage { display: flex; flex-direction: column; }
 .ds-sim .pyr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 20px; padding: 20px 24px 4px; flex-wrap: wrap; }
-.ds-sim .pyr-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; color: var(--text-strong); line-height: 1.35; }
-.ds-sim .pyr-sub { font-size: 0.9375rem; color: var(--text-muted); }
-.ds-sim .pyr-legend { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 0.875rem; color: var(--text-strong); }
+.ds-sim .pyr-title { font-size: calc(1.5rem * var(--bk)); font-weight: 700; letter-spacing: -0.025em; color: var(--text-strong); line-height: 1.35; }
+.ds-sim .pyr-sub { font-size: calc(0.9375rem * var(--bk)); color: var(--text-muted); }
+.ds-sim .pyr-legend { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: calc(0.875rem * var(--bk)); color: var(--text-strong); }
 .ds-sim .pyr-key { display: inline-flex; align-items: center; gap: 6px; }
-.ds-sim .pyr-sw { display: inline-block; width: 20px; height: 12px; border-radius: 2px; box-sizing: border-box; }
+.ds-sim .pyr-sw { display: inline-block; width: calc(20px * var(--bk)); height: calc(12px * var(--bk)); border-radius: 2px; box-sizing: border-box; }
 .ds-sim .pyr-sw-m { background: var(--data-m); }
 .ds-sim .pyr-sw-f { background: var(--data-f); }
 .ds-sim .pyr-sw-a { background: transparent; border: 1.5px solid var(--text-muted); }
 .ds-sim .pyr-sw-b { background: var(--text-muted); }
 .ds-sim .pyr-sw-more { background: var(--data-more); }
-.ds-sim .pyr-sw-svg { width: 20px; height: 12px; border: 1px solid var(--icon-muted); border-radius: 2px; box-sizing: border-box; }
+.ds-sim .pyr-sw-svg { width: calc(20px * var(--bk)); height: calc(12px * var(--bk)); border: 1px solid var(--icon-muted); border-radius: 2px; box-sizing: border-box; }
 
 .ds-sim .pyr-chart { position: relative; flex: 1; min-height: 0; margin: 0 8px 8px; }
 .ds-sim .pyr-chart[hidden], .ds-sim .pyr-trio[hidden], .ds-sim .pyr-tip[hidden], .ds-sim .pyr-field[hidden],
@@ -132,16 +37,16 @@
 
 .ds-sim .pyr-gridline { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 2 4; }
 .ds-sim .pyr-axis { stroke: var(--text-muted); stroke-width: 1.2; }
-.ds-sim .pyr-tick { font-size: 13px; fill: var(--text-muted); text-anchor: middle; font-variant-numeric: tabular-nums; }
-.ds-sim .pyr-unit { font-size: 13px; fill: var(--text-muted); text-anchor: start; }
+.ds-sim .pyr-tick { font-size: calc(13px * var(--bk)); fill: var(--text-muted); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.ds-sim .pyr-unit { font-size: calc(13px * var(--bk)); fill: var(--text-muted); text-anchor: start; }
 .ds-sim .pyr-unit-c { text-anchor: middle; }
 .ds-sim .pyr-unit-r { text-anchor: end; }
-.ds-sim .pyr-sex { font-size: 15px; font-weight: 600; }
+.ds-sim .pyr-sex { font-size: calc(15px * var(--bk)); font-weight: 600; }
 .ds-sim .pyr-sex-m { fill: var(--data-m-ink); text-anchor: end; }
 .ds-sim .pyr-sex-f { fill: var(--data-f-ink); text-anchor: start; }
-.ds-sim .pyr-cap-year { font-size: 17px; font-weight: 700; fill: var(--text-strong); text-anchor: middle; }
-.ds-sim .pyr-age { font-size: 13px; fill: var(--text-strong); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
-.ds-sim .pyr-empty { font-size: 18px; fill: var(--text-muted); text-anchor: middle; }
+.ds-sim .pyr-cap-year { font-size: calc(17px * var(--bk)); font-weight: 700; fill: var(--text-strong); text-anchor: middle; }
+.ds-sim .pyr-age { font-size: min(calc(13px * var(--bk)), calc(var(--pyr-row, 99px) * 0.78)); fill: var(--text-strong); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.ds-sim .pyr-empty { font-size: calc(18px * var(--bk)); fill: var(--text-muted); text-anchor: middle; }
 
 /* 이전 해: 옅은 채움 + 테두리 */
 .ds-sim .pyr-a-m { fill: var(--data-m-weak); stroke: var(--data-m); stroke-width: 1.2; }
@@ -149,7 +54,7 @@
 /* 이후 해: 진한 막대 */
 .ds-sim .pyr-b-m { fill: var(--data-m); }
 .ds-sim .pyr-b-f { fill: var(--data-f); }
-/* 늘어남: 두 무리 색(청록, 호박)과 겹치지 않는 먹 */
+/* 늘어남: 두 무리 색과 겹치지 않는 먹 */
 .ds-sim .pyr-more { fill: var(--data-more); }
 .ds-sim .pyr-less { stroke: none; }
 .ds-sim .pyr-a-edge { fill: none; stroke-width: 1.2; }
@@ -157,18 +62,18 @@
 .ds-sim .pyr-a-f-edge { stroke: var(--data-f); }
 .ds-sim .pyr-hatch-bg { fill: none; }
 .ds-sim .pyr-hatch-line { stroke: var(--icon-muted); stroke-width: 1.6; }
-.ds-sim .pyr-dlabel { font-size: 12px; font-weight: 600; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.ds-sim .pyr-dlabel { font-size: min(calc(12px * var(--bk)), calc(var(--pyr-row, 99px) * 0.72)); font-weight: 600; dominant-baseline: central; font-variant-numeric: tabular-nums; }
 .ds-sim .pyr-dl-more { fill: var(--data-more); color: var(--data-more); }
 .ds-sim .pyr-dl-less { fill: var(--text-muted); color: var(--text-muted); }
 .ds-sim .pyr-hit { fill: transparent; }
 .ds-sim .pyr-row-on .pyr-age { font-weight: 700; }
-.ds-sim .pyr-row-on .pyr-hit { fill: var(--line-soft); }
+.ds-sim .pyr-row-on .pyr-hit { fill: var(--line); }
 
 .ds-sim .pyr-tip {
-  position: absolute; z-index: 5; pointer-events: none; background: var(--surface); border-radius: 12px;
-  box-shadow: var(--shadow); padding: 10px 14px; font-size: 0.875rem; min-width: 220px; color: var(--text-strong);
+  position: absolute; z-index: 5; pointer-events: none; background: var(--surface-raised); border-radius: 12px;
+  box-shadow: var(--shadow-2), 0 0 0 1px var(--line); padding: 10px 14px; font-size: 0.875rem; min-width: 220px; color: var(--text-strong);
+  zoom: var(--bk);
 }
-.ds-sim[data-theme="dark"] .pyr-tip { background: #252930; }
 .ds-sim .pyr-tip-t { font-weight: 600; margin-bottom: 4px; }
 .ds-sim .pyr-tip-r { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; font-variant-numeric: tabular-nums; }
 .ds-sim .pyr-tip-k { color: var(--text-muted); }
@@ -177,21 +82,16 @@
 .ds-sim .pyr-trio { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px 16px 16px; align-items: start; align-content: start; overflow-y: auto; }
 .ds-sim .pyr-trio-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ds-sim .pyr-trio-canvas { width: 100%; height: auto; display: block; border-radius: 12px; }
-.ds-sim .pyr-trio-cap { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.875rem; color: var(--text-muted); justify-content: center; }
+.ds-sim .pyr-trio-cap { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: calc(0.875rem * var(--bk)); color: var(--text-muted); justify-content: center; }
 .ds-sim .pyr-cap-v { color: var(--text-strong); font-weight: 600; }
-.ds-sim .pyr-trio-note { grid-column: 1 / -1; margin: 0; font-size: 0.875rem; color: var(--text-muted); text-align: center; }
+.ds-sim .pyr-trio-note { grid-column: 1 / -1; margin: 0; font-size: calc(0.875rem * var(--bk)); color: var(--text-muted); text-align: center; }
 
 /* ===== 사이드바 부품 ===== */
 .ds-sim .pyr-shorts { display: flex; flex-direction: column; gap: 6px; }
 .ds-sim .pyr-short { justify-content: flex-start; }
-.ds-sim .pyr-short[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.ds-sim .pyr-short:disabled { color: var(--text-disabled); cursor: default; }
 .ds-sim .pyr-field { display: flex; flex-direction: column; gap: 6px; }
 .ds-sim .pyr-field-k { font-size: 0.875rem; color: var(--text-muted); }
-.ds-sim .pyr-select {
-  font: inherit; font-size: 1rem; min-height: var(--touch); padding: 0 12px; border: 1.5px solid var(--line-strong);
-  border-radius: var(--r-control); background: var(--surface); color: var(--text-strong);
-}
+.ds-sim .pyr-select { width: 100%; box-sizing: border-box; }
 .ds-sim .pyr-range-a { accent-color: var(--text-muted); }
 .ds-sim .pyr-small { font-size: 0.8125rem; line-height: 1.55; color: var(--text-muted); margin: 0; }
 
@@ -202,8 +102,8 @@
   padding: 0 2px; border: 0; background: transparent; color: var(--text-strong); font: inherit; font-size: 0.9375rem; text-align: left; cursor: pointer;
 }
 .ds-sim .pyr-toggle:disabled { color: var(--text-disabled); cursor: default; }
-.ds-sim .pyr-switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 999px; background: var(--gray-400); transition: background-color 150ms cubic-bezier(0.35, 0, 0.35, 1); }
-.ds-sim .pyr-switch-dot { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 999px; background: #ffffff; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2); transition: transform 150ms cubic-bezier(0.35, 0, 0.35, 1); }
+.ds-sim .pyr-switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 999px; background: var(--line-control); transition: background-color 150ms cubic-bezier(0.35, 0, 0.35, 1); }
+.ds-sim .pyr-switch-dot { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 999px; background: var(--surface); box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2); transition: transform 150ms cubic-bezier(0.35, 0, 0.35, 1); }
 .ds-sim .pyr-toggle[aria-checked=true] .pyr-switch { background: var(--accent); }
 .ds-sim .pyr-toggle[aria-checked=true] .pyr-switch-dot { transform: translateX(18px); }
 .ds-sim .pyr-toggle:disabled .pyr-switch { opacity: 0.4; }
@@ -214,66 +114,6 @@
 .ds-sim .pyr-sum-k { color: var(--text-muted); white-space: nowrap; }
 .ds-sim .pyr-sum-v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-strong); }
 
-/* ===== 태블릿 ===== */
-/* 손가락으로 쓰는 기기: 누르는 곳 48px */
-@media (pointer: coarse) {
-  .ds-sim { --touch: 48px; }
-}
-/* 태블릿 세로(공통 셸이 무대 위, 사이드바 아래로 쌓음): 사이드바는 두 열로 펼쳐 스크롤을 줄인다 */
-@media (max-width: 1023px) {
-  .ds-sim { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; }
-  .ds-sim .ds-panel { max-height: 46dvh; border-top: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 20px 24px; }
-  .ds-sim .ds-panel > .ds-head, .ds-sim .ds-panel > .ds-note { grid-column: 1 / -1; }
-  .ds-sim .pyr-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-/* 태블릿 가로 이상: 그림 왼쪽, 조작 오른쪽 두 칸 */
-@media (min-width: 1024px) {
-  .ds-sim { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); }
-}
-@media (min-width: 1440px) {
-  .ds-sim { grid-template-columns: minmax(0, 1fr) 380px; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .ds-sim .ds-btn, .ds-sim .pyr-switch, .ds-sim .pyr-switch-dot { transition: none; }
-}
-
-/* ===== 동아출판 CI 열림 로고 (처음 열 때 한 번, 동아 디자인 스킬의 logo-open 조각과 같은 움직임) ===== */
-.ds-sim .pyr-intro {
-  position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
-  background: var(--surface); pointer-events: none; opacity: 1; transition: opacity 300ms cubic-bezier(0.35, 0, 1, 1);
-}
-.ds-sim .pyr-intro.is-done { opacity: 0; }
-.ds-sim .dc-logo { display: block; width: 60%; max-width: 20rem; height: auto; overflow: visible; }
-.ds-sim .dc-logo .dc-logo-d, .ds-sim .dc-logo .dc-logo-word { fill: #333333; }
-.ds-sim .dc-logo .dc-logo-o { fill: var(--donga-red); }
-.ds-sim[data-theme="dark"] .dc-logo .dc-logo-d, .ds-sim[data-theme="dark"] .dc-logo .dc-logo-word { fill: #eceef1; }
-@media (prefers-color-scheme: dark) {
-  .ds-sim:not([data-theme="light"]) .dc-logo .dc-logo-d, .ds-sim:not([data-theme="light"]) .dc-logo .dc-logo-word { fill: #eceef1; }
-}
-.ds-sim .dc-logo.is-open .dc-logo-d { animation: pyr-logo-d 1.5s cubic-bezier(0.2, 0, 0, 1) both; }
-.ds-sim .dc-logo.is-open .dc-logo-o { animation: pyr-logo-o 1.5s cubic-bezier(0.2, 0, 0, 1) both; }
-.ds-sim .dc-logo.is-open .dc-logo-word { animation: pyr-logo-word 1.5s cubic-bezier(0.2, 0, 0, 1) both; }
-@keyframes pyr-logo-d {
-  0% { transform: translate(183.5px, -41.25px); opacity: 0; }
-  15% { transform: translate(183.5px, -41.25px); opacity: 1; }
-  35% { transform: translate(183.5px, -41.25px); }
-  80%, 100% { transform: translate(0, 0); opacity: 1; }
-}
-@keyframes pyr-logo-o {
-  0% { transform: translate(-183.5px, 41.25px); opacity: 0; }
-  15% { transform: translate(-183.5px, 41.25px); opacity: 1; }
-  35% { transform: translate(-183.5px, 41.25px); }
-  80%, 100% { transform: translate(0, 0); opacity: 1; }
-}
-@keyframes pyr-logo-word {
-  /* 글자는 ㄷ의 오른쪽 끝과 ㅇ의 왼쪽 끝 사이만 보인다: 둘과 같은 시간, 같은 곡선으로 틈을 따라 열려 하얀 빈칸이 생기지 않는다.
-     아래쪽도 내려가는 ㄷ의 밑변을 따라가서 붙은 D 밖으로 글자가 삐져나오지 않는다 */
-  0%, 35% { clip-path: inset(-10px 116.87px 30.65px 159.22px); }
-  80%, 100% { clip-path: inset(-10px -66.63px -10.6px -24.28px); }
-}
-/* 움직임 줄이기: 벌어지지 않고 제자리에서 나타나기만 */
-@keyframes pyr-logo-fade { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .ds-sim .dc-logo.is-open .dc-logo-d, .ds-sim .dc-logo.is-open .dc-logo-o, .ds-sim .dc-logo.is-open .dc-logo-word { animation: pyr-logo-fade 0.4s linear both; }
-  .ds-sim .pyr-intro { transition: none; }
+  .ds-sim .pyr-switch, .ds-sim .pyr-switch-dot { transition: none; }
 }

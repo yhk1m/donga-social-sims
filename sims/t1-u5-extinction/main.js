@@ -98,7 +98,7 @@ export default function mount(root) {
   addBlock(panel, h('div', { class: 'ds-ctl' },
     h('label', { class: 'ds-label' }, '실제 지도에서 카토그램으로', morphOut),
     morph,
-    h('div', { class: 'ds-row' }, playBtn, backBtn),
+    h('div', { class: 'ds-row ext-actions' }, playBtn, backBtn),
     h('label', { class: 'ds-check' }, sidoCheck, '시도 경계 보기')));
 
   const listId = `ext-sgg-${Math.random().toString(36).slice(2, 8)}`;

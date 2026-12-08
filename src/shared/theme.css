@@ -159,3 +159,9 @@
 @media (min-width: 744px) and (max-height: 760px) {
   .ds-sim.dc-lesson:not([data-board="on"]) .ds-panel { gap: var(--sp-4); }
 }
+
+/* 다크: 고른 칸(--surface-raised)이 바탕 띠(--fill-subtle)보다 어두워 덜 보인다 → 고른 칸을 한 단계 밝게 */
+.ds-sim[data-theme="dark"] .ds-seg-btn[aria-pressed="true"], .ds-sim[data-theme="dark"] .ds-seg-btn[aria-selected="true"],
+.ds-sim[data-theme="dark"] .dc-seg-btn[aria-pressed="true"], .ds-sim[data-theme="dark"] .dc-seg-btn[aria-selected="true"] {
+  background: color-mix(in oklab, var(--text-strong) 20%, var(--surface));
+}

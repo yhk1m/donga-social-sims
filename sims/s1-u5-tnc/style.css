@@ -1,5 +1,5 @@
 /* © 2026 김용현 */
-/* 초국적 기업의 발달 과정, 동아 디자인 적용판(공통 토큰은 src/shared/donga.css). 모든 선택자는 .ds-sim 으로 시작(빌드 때 .ds-s1-u5-tnc), 태그 선택자 없음.
+/* 초국적 기업의 발달 과정, 동아 디자인 v2(공통 토큰은 src/shared/donga2.css, 틀은 theme.css). 모든 선택자는 .ds-sim 으로 시작(빌드 때 .ds-s1-u5-tnc), 태그 선택자 없음.
    색: 시설 종류 8가지와 흐름 3가지는 이 자료만의 범주 색(--tnc-c-*, --tnc-k-*). CI 빨강 계열은 쓰지 않는다. 본사는 먹.
    칠판 모드: 지도 위 표시(시설, 말풍선, 흐름 이름)와 위쪽 제목, 아래쪽 설명 카드는 zoom: var(--bk) 로 커진다. 위치는 main.js 가 배율로 나눠 넣는다. */
 
@@ -10,7 +10,7 @@
   --tnc-c-lab: #6741d9;
   --tnc-c-factory: #a85400;
   --tnc-c-raw: #5c6f00;
-  --tnc-c-warehouse: #057176;
+  --tnc-c-warehouse: var(--data-1-light);
   --tnc-c-sales: #1f7a37;
   --tnc-c-call: #a3206e;
   --tnc-k-part: #c26a00;
@@ -24,7 +24,7 @@
     --tnc-c-lab: #b9a3ff;
     --tnc-c-factory: #f2a35a;
     --tnc-c-raw: #c5d75a;
-    --tnc-c-warehouse: #72c8cd;
+    --tnc-c-warehouse: var(--data-1-dark);
     --tnc-c-sales: #6fd08a;
     --tnc-c-call: #f28cc8;
     --tnc-k-part: #f5a54a;
@@ -37,7 +37,7 @@
   --tnc-c-lab: #b9a3ff;
   --tnc-c-factory: #f2a35a;
   --tnc-c-raw: #c5d75a;
-  --tnc-c-warehouse: #72c8cd;
+  --tnc-c-warehouse: var(--data-1-dark);
   --tnc-c-sales: #6fd08a;
   --tnc-c-call: #f28cc8;
   --tnc-k-part: #f5a54a;
@@ -50,14 +50,14 @@
 /* 위쪽 단계 제목 */
 .ds-sim .tnc-hud { padding: 14px 20px 8px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; zoom: var(--bk); }
 .ds-sim .tnc-hud-top { display: flex; align-items: center; gap: 10px; font-size: 0.8125rem; color: var(--text-muted); }
-.ds-sim .tnc-hud-n { font-weight: 700; color: var(--on-accent); background: var(--accent); border-radius: 999px; padding: 2px 10px; font-variant-numeric: tabular-nums; }
+.ds-sim .tnc-hud-n { font-weight: 700; color: var(--accent-text); background: var(--accent-weak); border-radius: 999px; padding: 2px 10px; font-variant-numeric: tabular-nums; }
 .ds-sim .tnc-hud-t { margin: 0; font-size: 1.3125rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; color: var(--text-strong); }
 
 /* 지도 */
 .ds-sim .tnc-map { position: relative; flex: 1 1 auto; min-height: 220px; overflow: hidden; }
 .ds-sim .tnc-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .ds-sim .tnc-ocean { fill: var(--map-sea); stroke: var(--map-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.ds-sim .tnc-grat { fill: none; stroke: var(--line-soft); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ds-sim .tnc-grat { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .ds-sim .tnc-land { fill: var(--map-land); stroke: var(--map-coast); stroke-width: calc(0.8px * var(--bk)); vector-effect: non-scaling-stroke; }
 .ds-sim .tnc-flow { stroke: var(--c); stroke-width: calc(2.2px * var(--bk)); stroke-linecap: round; stroke-linejoin: round; opacity: .95; transition: opacity .4s; }
 .ds-sim .tnc-flow-dash { stroke-dasharray: calc(5px * var(--bk)) calc(4px * var(--bk)); }
@@ -66,7 +66,7 @@
 .ds-sim .tnc-dot { fill: var(--c); stroke: var(--map-land); stroke-width: 1; vector-effect: non-scaling-stroke; }
 
 .ds-sim .tnc-ov { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
-.ds-sim .tnc-company { position: absolute; left: 12px; bottom: 10px; font-size: 0.8125rem; color: var(--text-muted); background: color-mix(in oklch, var(--surface) 90%, transparent); border-radius: 8px; padding: 4px 10px; pointer-events: none; zoom: var(--bk); }
+.ds-sim .tnc-company { position: absolute; left: 12px; bottom: 10px; font-size: 0.8125rem; color: var(--text-muted); background: color-mix(in srgb, var(--surface) 90%, transparent); border-radius: 8px; padding: 4px 10px; pointer-events: none; zoom: var(--bk); }
 .ds-sim .tnc-company-name { color: var(--text-strong); margin-right: 4px; }
 
 /* 시설 표시 (칠판 모드에서 통째로 커진다) */
@@ -80,14 +80,14 @@
 .ds-sim .tnc-badge-sm { width: 24px; height: 24px; }
 .ds-sim .tnc-badge-sm .tnc-ti { width: 15px; height: 15px; }
 .ds-sim .tnc-badge-info { border-color: var(--text-muted); color: var(--text-muted); }
-.ds-sim .tnc-new > .tnc-badge { box-shadow: 0 0 0 4px color-mix(in oklch, var(--surface) 75%, transparent), 0 0 0 7px var(--c); }
+.ds-sim .tnc-new > .tnc-badge { box-shadow: 0 0 0 4px color-mix(in srgb, var(--surface) 75%, transparent), 0 0 0 7px var(--c); }
 
 .ds-sim .tnc-xmark { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; fill: none; stroke: var(--critical); stroke-width: 3; stroke-linecap: round; display: none; }
 .ds-sim .tnc-closed > .tnc-badge { border-color: var(--text-disabled); color: var(--text-disabled); background: var(--fill-subtle); }
 .ds-sim .tnc-closed > .tnc-xmark { display: block; }
 
 /* 시설 이름표: 새로 생긴 시설, 마우스를 올린 시설, '모두 보기'일 때 보인다 */
-.ds-sim .tnc-lab { position: absolute; display: flex; flex-direction: column; white-space: nowrap; font-size: 12px; line-height: 1.3; background: color-mix(in oklch, var(--surface-raised) 95%, transparent); border-radius: 8px; padding: 4px 8px; box-shadow: var(--shadow); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.ds-sim .tnc-lab { position: absolute; display: flex; flex-direction: column; white-space: nowrap; font-size: 12px; line-height: 1.3; background: color-mix(in srgb, var(--surface-raised) 95%, transparent); border-radius: 8px; padding: 4px 8px; box-shadow: var(--shadow-2); opacity: 0; transition: opacity .25s; pointer-events: none; }
 /* --sx, --sy: 지도 밖으로 나가지 않게 main.js 가 밀어 넣는 거리 */
 .ds-sim .tnc-lab-r { left: 17px; top: 0; transform: translate(var(--sx, 0px), calc(-50% + var(--sy, 0px))); }
 .ds-sim .tnc-lab-l { right: 17px; top: 0; transform: translate(var(--sx, 0px), calc(-50% + var(--sy, 0px))); }
@@ -113,7 +113,7 @@
 .ds-sim .tnc-note[hidden] { display: none; }
 
 /* 말풍선 */
-.ds-sim .tnc-call { position: absolute; left: 0; top: 0; z-index: 30; max-width: 190px; display: flex; flex-direction: column; gap: 2px; background: var(--surface-raised); border: 1.5px solid var(--accent); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; line-height: 1.4; color: var(--text-strong); box-shadow: var(--shadow); zoom: var(--bk); }
+.ds-sim .tnc-call { position: absolute; left: 0; top: 0; z-index: 30; max-width: 190px; display: flex; flex-direction: column; gap: 2px; background: var(--surface-raised); border: 1.5px solid var(--accent); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; line-height: 1.4; color: var(--text-strong); box-shadow: var(--shadow-2); zoom: var(--bk); }
 .ds-sim .tnc-call[hidden] { display: none; }
 .ds-sim .tnc-call-head { font-size: 11px; color: var(--accent-text); font-weight: 700; }
 .ds-sim .tnc-call-text { font-weight: 600; }
@@ -124,8 +124,8 @@
 .ds-sim .tnc-call.tnc-pop { animation: tnc-fade .45s ease-out var(--d, 0s) both; }
 
 /* 아래쪽 설명 카드 */
-.ds-sim .tnc-card { flex-shrink: 0; margin: 4px 14px 14px; background: var(--surface-raised); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; max-height: 42%; overflow-y: auto; box-sizing: border-box; zoom: var(--bk); }
-.ds-sim .tnc-quote-box { background: var(--fill-subtle); border-radius: var(--r-control); padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.ds-sim .tnc-card { flex-shrink: 0; margin: 4px 14px 14px; background: var(--surface-raised); border-radius: var(--r-card); box-shadow: var(--shadow-2); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; max-height: 42%; overflow-y: auto; box-sizing: border-box; zoom: var(--bk); }
+.ds-sim .tnc-quote-box { background: none; border-radius: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); padding: 8px 2px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .ds-sim .tnc-quote { margin: 0; font-size: 0.90625rem; font-weight: 600; line-height: 1.55; flex: 1 1 300px; color: var(--text-strong); }
 .ds-sim .tnc-quote-src { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; margin-left: auto; }
 .ds-sim .tnc-points { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; }
@@ -139,20 +139,20 @@
 .ds-sim .tnc-ctlrow > .ds-btn { white-space: nowrap; }
 .ds-sim .tnc-prog { height: 4px; border-radius: 2px; background: var(--fill-subtle); overflow: hidden; }
 .ds-sim .tnc-prog-fill { display: block; height: 100%; width: 0; background: var(--accent); }
-.ds-sim .tnc-steps { display: flex; flex-direction: column; gap: 14px; }
-.ds-sim .tnc-group { display: flex; flex-direction: column; gap: 4px; }
+.ds-sim .tnc-steps { display: flex; flex-direction: column; gap: 16px; }
+.ds-sim .tnc-group { display: flex; flex-direction: column; gap: 6px; }
 .ds-sim .tnc-group-name { font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between; gap: 8px; padding: 0 2px 2px; }
 .ds-sim .tnc-group-page { font-weight: 500; flex-shrink: 0; }
-.ds-sim .tnc-step { font: inherit; font-size: 0.9375rem; font-weight: 500; display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 0 12px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-strong); cursor: pointer; text-align: left; transition: background-color 150ms cubic-bezier(0.35, 0, 0.35, 1); }
-.ds-sim .tnc-step:hover { background: var(--fill-subtle); }
+.ds-sim .tnc-step { font: inherit; font-size: 0.9375rem; font-weight: 500; display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 0 12px; border: 0; border-radius: var(--r-control); background: var(--surface); color: var(--text-strong); cursor: pointer; text-align: left; box-shadow: inset 0 0 0 1.5px var(--line-press); transition: box-shadow 150ms cubic-bezier(0.35, 0, 0.35, 1), background-color 150ms cubic-bezier(0.35, 0, 0.35, 1); }
+.ds-sim .tnc-step:hover { box-shadow: inset 0 0 0 2px var(--accent); }
 .ds-sim .tnc-step-n { box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; background: var(--fill-subtle); display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.ds-sim .tnc-step.tnc-done .tnc-step-n { background: var(--accent-soft); color: var(--accent-text); }
-.ds-sim .tnc-step[aria-current=step] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.ds-sim .tnc-step.tnc-done .tnc-step-n { background: var(--accent-weak); color: var(--accent-text); }
+.ds-sim .tnc-step[aria-current=step] { background: var(--accent-weak); color: var(--accent-text); font-weight: 700; box-shadow: inset 0 0 0 2px var(--accent); }
 .ds-sim .tnc-step[aria-current=step] .tnc-step-n { background: var(--accent); color: var(--on-accent); }
 
 .ds-sim .tnc-legend-box { display: flex; flex-direction: column; gap: 10px; }
 .ds-sim .tnc-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.8125rem; color: var(--text-strong); }
-.ds-sim .tnc-legend-flow { grid-template-columns: 1fr 1fr 1fr; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.ds-sim .tnc-legend-flow { grid-template-columns: 1fr 1fr 1fr; padding-top: 10px; border-top: 1px solid var(--line); }
 .ds-sim .tnc-leg { display: flex; align-items: center; gap: 6px; line-height: 1.25; }
 .ds-sim .tnc-leg .tnc-badge-sm { width: 22px; height: 22px; box-shadow: none; }
 .ds-sim .tnc-leg .tnc-badge-sm .tnc-ti { width: 13px; height: 13px; }
