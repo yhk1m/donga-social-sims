@@ -16,8 +16,9 @@
 /* 통합 세계 지도 카드: 자료라 밝은 면 그대로(main.js 가 data-theme="light") */
 .ds-sim .ah-map { margin: 0; padding: var(--sp-4); background: var(--surface); border: 0; border-radius: calc(var(--r-card) * 1.25); box-shadow: var(--shadow-1); }
 .ds-sim .ah-wlabel { fill: var(--text-strong); }
-.ds-sim .ah-wnum { fill: var(--accent-text); }
+.ds-sim .ah-wnum { fill: var(--accent-text); letter-spacing: 0.1em; } /* 작게 그리면 II, III 막대가 붙어 보여서 띄운다(hubData.js asciiNumeral) */
 .ds-sim .ah-warea.is-planned .ah-wlabel { fill: var(--text-disabled); }
+.ds-sim .ah-wlabels .ah-wlabel.ah-whalo, .ds-sim .ah-wlabels .ah-whalo .ah-wnum { fill: none; }
 .ds-sim .ah-warea:focus-visible .ah-wshape { stroke: var(--focus); stroke-width: 3; }
 
 /* 단원 카드 */

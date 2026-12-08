@@ -93,9 +93,10 @@
 .ds-sim .ah-warea.is-planned .ah-wshape { fill: #ecebe6; }
 .ds-sim .ah-wborders { fill: none; stroke: #ffffff; stroke-width: 0.6; stroke-linejoin: round; pointer-events: none; }
 .ds-sim .ah-wedge { fill: none; stroke: #9fb8c8; stroke-width: 1; pointer-events: none; }
-.ds-sim .ah-wlabel { font-size: 15px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.ds-sim .ah-wlabel { font-size: 15px; font-weight: 800; fill: var(--ink); pointer-events: none; }
 .ds-sim .ah-wnum { fill: var(--accent); }
 .ds-sim .ah-warea.is-planned .ah-wlabel { fill: #9aa1a8; }
+.ds-sim .ah-wlabels .ah-wlabel.ah-whalo, .ds-sim .ah-wlabels .ah-whalo .ah-wnum { fill: none; stroke: rgba(255,255,255,.85); stroke-width: 3px; stroke-linejoin: round; }
 .ds-sim .ah-warea:focus-visible .ah-wshape { stroke: var(--ink); stroke-width: 2; }
 .ds-sim .ah-card.is-hot { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 @media (max-width: 720px) {

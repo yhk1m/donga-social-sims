@@ -43,10 +43,12 @@ export function renderHubPage({ sims = SIMS, versions, topicsOf = readTopics } =
   const units = hubUnits({ sims, versions, topicsOf });
   const pub = units.filter((u) => u.status === 'published');
   const thumbOf = (u) => `../${HUB_THUMB_DIR}${u.id}.webp`;
-  const cardCss = readFileSync(join(ROOT, 'sims', 'atlas-hub', 'style.css'), 'utf8')
+  // 조각과 같은 v2 모습: 카드(style.css), 토큰(donga2.css), 공통 덧칠(theme.css), 조각 v2 덧칠(v2.css) 순서(조각과 같아 v2 토큰이 이김). .ds-sim 을 .av 로
+  const asAv = (f) => readFileSync(join(ROOT, f), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\.ds-sim(?![\w-])/g, '.av').replace(/\n{2,}/g, '\n').trim();
-  const cards = units.map((u) => `<li class="ah-cell">${html(cardTree(u, { href: `#${u.id}`, thumb: thumbOf(u), openText: '이 페이지에서 열기' }))}</li>`).join('\n');
-  const tabs = pub.map((u) => `<a class="av-tab" href="#${esc(u.id)}" data-unit="${esc(u.id)}"><img class="av-tab-img" src="${esc(thumbOf(u))}" alt="" width="64" height="40"><span class="av-tab-text"><b class="av-tab-name"><span class="ah-numeral">${esc(u.numeral)}.</span> ${esc(u.name)}</b><span class="av-tab-meta">${esc(u.pages ? `${u.pages[0]}~${u.pages[1]}쪽` : '')} · v${u.latest.v}</span></span></a>`).join('');
+  const cardCss = ['sims/atlas-hub/style.css', 'src/shared/donga2.css', 'src/shared/theme.css', 'sims/atlas-hub/v2.css'].map(asAv).join('\n');
+  const cards = units.map((u) => `<li class="ah-cell">${html(cardTree(u, { href: `#${u.id}`, thumb: thumbOf(u), openText: '이 페이지에서 열기', sep: ', ' }))}</li>`).join('\n');
+  const tabs = pub.map((u) => `<a class="av-tab" href="#${esc(u.id)}" data-unit="${esc(u.id)}"><img class="av-tab-img" src="${esc(thumbOf(u))}" alt="" width="64" height="40"><span class="av-tab-text"><b class="av-tab-name"><span class="ah-numeral">${esc(u.numeral)}.</span> ${esc(u.name)}</b><span class="av-tab-meta">${esc(u.pages ? `${u.pages[0]}~${u.pages[1]}쪽, ` : '')}v${u.latest.v}</span></span></a>`).join('');
   const world = JSON.parse(readFileSync(join(ROOT, 'src', 'atlas', 'hubWorld.json'), 'utf8'));
   const map = html(worldTree(units, world, { hrefOf: (u) => `#${u.id}` }));
   const data = Object.fromEntries(pub.map((u) => [u.id, { label: u.label, v: u.latest.v }]));
@@ -59,51 +61,55 @@ export function renderHubPage({ sims = SIMS, versions, topicsOf = readTopics } =
 <title>사회과부도 모음</title>
 <link rel="icon" href="../favicon.ico">
 <style>
-.av-body{margin:0;background:#f6f5f1}
+.av-body{margin:0;background:#f1f3f6}
+@media (prefers-color-scheme:dark){.av-body{background:#121418}}
 ${cardCss}
-.av [hidden][hidden]{display:none}
-.av-back{font-size:13px;color:var(--ink-2);text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-bottom:10px}
-.av-back:hover{color:var(--accent)}
-.av-view{display:flex;flex-direction:column;height:100vh;min-height:600px}
-.av-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0;min-width:0}
-.av-home,.av-solo{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;padding:7px 10px;border:1px solid var(--line);border-radius:8px;white-space:nowrap;background:var(--panel)}
-.av-home:hover,.av-solo:hover{background:#f1f0eb}
-.av-solo{color:var(--accent)}
-.av-tabs{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px;scrollbar-width:thin}
-.av-tab{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);flex-shrink:0;background:var(--panel)}
-.av-tab:hover{border-color:var(--accent)}
-.av-tab[aria-current=page]{border-color:var(--accent);background:var(--accent-soft)}
-.av-tab-img{width:64px;height:40px;object-fit:cover;border-radius:6px;background:#e9eef0;display:block}
-.av-tab-text{display:flex;flex-direction:column;line-height:1.25}
-.av-tab-name{font-size:14px;font-weight:800;white-space:nowrap}
-.av-tab-meta{font-size:11.5px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.av-frame{flex:1;width:100%;border:0;display:block;background:var(--bg);min-height:0}
-@media (max-width:820px){.av-tab-img{display:none}.av-solo-text{display:none}}
+.av.av[hidden],.av [hidden][hidden]{display:none}
+.av .av-back{font-size:var(--fs-small);font-weight:600;color:var(--text-muted);text-decoration:none;display:inline-flex;align-items:center;gap:var(--sp-1);min-height:var(--touch);align-self:flex-start}
+.av .av-back:hover{color:var(--text-strong)}
+.av .av-back:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:var(--r-control)}
+.av.av-view{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:600px}
+.av .av-bar{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);background:var(--surface);box-shadow:var(--shadow-1);flex-shrink:0;min-width:0;position:relative;z-index:1}
+.av .av-home,.av .av-solo{display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);font-size:var(--fs-small);font-weight:600;color:var(--text-strong);text-decoration:none;padding:0 var(--sp-3);border:1.5px solid var(--line-press);border-radius:var(--r-control);white-space:nowrap;background:var(--surface);box-sizing:border-box}
+.av .av-home:hover,.av .av-solo:hover{background:var(--fill-subtle)}
+.av .av-tabs{display:flex;gap:var(--sp-2);overflow-x:auto;flex:1;min-width:0;padding:3px;scrollbar-width:thin}
+.av .av-tab{display:flex;align-items:center;gap:var(--sp-2);padding:4px 12px 4px 4px;border:1.5px solid var(--line-press);border-radius:var(--r-control);text-decoration:none;color:var(--text-strong);flex-shrink:0;background:var(--surface)}
+.av .av-tab:hover{border-color:var(--accent)}
+.av .av-tab[aria-current=page]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:color-mix(in oklab,var(--accent) 8%,var(--surface))}
+.av .av-home:focus-visible,.av .av-solo:focus-visible,.av .av-tab:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.av .av-tab-img{width:64px;height:40px;object-fit:cover;border-radius:6px;background:var(--fill-subtle);display:block}
+.av .av-tab-text{display:flex;flex-direction:column;line-height:1.3}
+.av .av-tab-name{font-size:var(--fs-small);font-weight:700;white-space:nowrap}
+.av .av-tab-name .ah-numeral{color:var(--accent-text)}
+.av .av-tab-meta{font-size:var(--fs-caption);color:var(--text-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.av .av-frame{flex:1;width:100%;border:0;display:block;background:var(--bg);min-height:0}
+@media (max-width:820px){.av .av-tab-img{display:none}.av .av-solo-text{display:none}}
 </style>
 </head>
 <body class="av-body">
-<div class="av">
-<div class="av-grid" id="av-grid">
+<div class="av dc-lesson ah-root" id="av-grid" data-board="off" data-dc-panel="right" data-dc-topbar="show">
+<header class="dc-topbar"><h1 class="dc-topbar-title">사회과부도 모음</h1><div class="dc-levels"><p class="dc-level"><b class="dc-level-kind">중학교</b><span class="dc-level-part">사회과 부도</span></p></div></header>
+<main class="dc-stage ah-stage" data-dc-layout="one">
 <div class="ah-wrap">
 <a class="av-back" href="../">${iconSvg('back')}사회과 인터랙티브 자료 전체 목록</a>
-<header class="ah-top">
-<div><h1 class="ah-h1">사회과부도 모음</h1><p class="ah-lead">중학 사회과 부도 단원별 인터랙티브 지도 · 지도의 대륙·바다나 카드를 누르면 이 페이지 안에서 열리고, 위 띠에서 다른 단원으로 바로 바꿀 수 있습니다.</p></div>
+<div class="ah-top">
+<p class="ah-lead">단원별 인터랙티브 지도예요. 지도의 대륙과 바다, 또는 카드를 누르면 이 페이지 안에서 열리고, 위 띠에서 다른 단원으로 바로 바꿀 수 있어요.</p>
 <span class="ah-count">공개 ${pub.length}개 단원 / ${units.length}개</span>
-</header>
-<div class="ah-map">${map}</div>
+</div>
+<div class="ah-map" data-theme="light">${map}</div>
 <ul class="ah-grid">
 ${cards}
 </ul>
 </div>
+</main>
 </div>
-<div class="av-view" id="av-view" hidden>
+<div class="av av-view" id="av-view" hidden>
 <div class="av-bar">
 <a class="av-home" href="#" title="단원 카드 모음으로">${iconSvg('grid')}모음</a>
 <nav class="av-tabs" aria-label="단원">${tabs}</nav>
 <a class="av-solo" id="av-solo" href="#" target="_blank" rel="noopener" title="이 단원만 새 창에서">${iconSvg('external')}<span class="av-solo-text">따로 열기</span></a>
 </div>
 <iframe class="av-frame" id="av-frame" title="사회과부도 단원" allow="fullscreen"></iframe>
-</div>
 </div>
 <script>
 (function () {
@@ -129,7 +135,7 @@ ${cards}
     solo.href = '../' + id + '/';
     tabs.forEach(function (t) { if (t.dataset.unit === id) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
     var cur = view.querySelector('.av-tab[aria-current]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    document.title = u.label + ' · 사회과부도 모음';
+    document.title = u.label + ' | 사회과부도 모음';
   }
   // 지도 영역과 카드를 같은 단원끼리 함께 강조(sims/atlas-hub/main.js linkHover 와 같음)
   var hot = null;

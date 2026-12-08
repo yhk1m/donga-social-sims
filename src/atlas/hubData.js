@@ -119,13 +119,19 @@ export function cardTree(u, { href = u.url, thumb = u.thumb, newTab = false, ope
  * @param world  src/atlas/hubWorld.json
  * @param o.hrefOf  카드 → 링크(기본 u.url)   @param o.newTab  새 창
  */
+// 지도 이름표는 작게(약 13px) 그려져 Ⅱ, Ⅲ 한 글자 모양은 막대가 붙어 보인다 → 로마자 글자로 쓰고 글자 사이를 띄운다(v2.css .ah-wnum)
+const ROMAN_ASCII = { 'Ⅰ': 'I', 'Ⅱ': 'II', 'Ⅲ': 'III', 'Ⅳ': 'IV', 'Ⅴ': 'V', 'Ⅵ': 'VI', 'Ⅶ': 'VII', 'Ⅷ': 'VIII', 'Ⅸ': 'IX', 'Ⅹ': 'X', 'Ⅺ': 'XI', 'Ⅻ': 'XII' };
+const asciiNumeral = (n) => String(n).replace(/[Ⅰ-Ⅻ]/g, (c) => ROMAN_ASCII[c]);
+
 export function worldTree(units, world, { hrefOf = (u) => u.url, newTab = false } = {}) {
   const byKey = Object.fromEntries(units.map((u) => [`u${u.order}`, u]));
   const area = (key, shapes, labelAt, extra = {}) => {
     const u = byKey[key];
     if (!u) return null;
-    const label = labelAt ? ['text', { class: 'ah-wlabel', x: labelAt[0], y: labelAt[1], 'text-anchor': 'middle', 'aria-hidden': 'true' },
-      ['tspan', { class: 'ah-wnum' }, `${u.numeral}. `], u.name] : null;
+    // 흰 테(뒤 층)와 글자(앞 층)를 따로: 한 text 에 paint-order 를 쓰면 글자마다 다음 글자의 테가 앞 글자를 덮는다
+    const text = (cls) => ['text', { class: cls, x: labelAt[0], y: labelAt[1], 'text-anchor': 'middle' },
+      ['tspan', { class: 'ah-wnum' }, `${asciiNumeral(u.numeral)}. `], u.name];
+    const label = labelAt ? ['g', { class: 'ah-wlabels', 'aria-hidden': 'true' }, text('ah-wlabel ah-whalo'), text('ah-wlabel')] : null;
     const kids = [...shapes.map((d) => ['path', { class: 'ah-wshape', d }]), label];
     const cls = `ah-warea ah-w-${key}${extra.cls ? ` ${extra.cls}` : ''}`;
     if (u.status !== 'published') return ['g', { class: `${cls} is-planned`, dataset: { unit: u.id } }, ['title', {}, `${u.label} (준비 중)`], ...kids];

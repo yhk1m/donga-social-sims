@@ -91,8 +91,8 @@ test('worldTree: 단원 6 영역, 공개 = SVG 링크(카드와 같은 주소·�
   const order = units.filter((u) => u.status === 'published').map((u) => u.id);
   assert.deepEqual(tabbable, order);
   const labels = [];
-  walk(tree, (n) => { if (n[0] === 'text') labels.push(n); });
-  assert.equal(labels.length, 6);
+  walk(tree, (n) => { if (n[0] === 'text' && !/ah-whalo/.test(n[1].class)) labels.push(n); });
+  assert.equal(labels.length, 6); // 이름표 하나에 흰 테 층(ah-whalo)과 글자 층
 });
 
 test('worldTree hrefOf: Pages 보기 페이지는 #<id>', () => {
