@@ -5,7 +5,6 @@
 import { geoNaturalEarth1, geoPath, geoArea, geoGraticule } from 'd3-geo';
 import { createShell, addBlock } from '../../src/shared/shell.js';
 import { h, s, icon } from '../../src/shared/dom.js';
-import '../../src/shared/donga.css';
 import { addViewBlock, boardK } from '../../src/shared/dongaUi.js';
 import './style.css';
 import world from './land-110m.json';
@@ -23,7 +22,7 @@ const infoIcon = () => s('svg', { class: 'tnc-ti', viewBox: '0 0 24 24', 'aria-h
 const facName = (f) => f.name ?? TYPES[f.type].short ?? TYPES[f.type].name;
 
 export default function mount(root) {
-  const { stage, panel } = createShell(root, 's1-u5-tnc');
+  const { stage, panel } = createShell(root, 's1-u5-tnc', { dark: true });
 
   // ---------- 지도 투영 (태평양 중심, 우리 교과서 세계 지도처럼) ----------
   const proj = geoNaturalEarth1().rotate([-150, 0]).scale(100).translate([0, 0]);

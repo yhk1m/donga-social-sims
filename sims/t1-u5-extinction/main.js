@@ -5,7 +5,6 @@
 // 규칙(EMBED_RULES.md): DOM 은 h() 로만 만들고, 검색은 root 안에서만, fetch 없이 자료는 정적 import.
 import { createShell, addBlock } from '../../src/shared/shell.js';
 import { h, icon, clear } from '../../src/shared/dom.js';
-import '../../src/shared/donga.css';
 import { addViewBlock, boardK } from '../../src/shared/dongaUi.js';
 import './style.css';
 import data from './data/extinction.json';
@@ -43,7 +42,7 @@ function ringD(a, b, t) {
 }
 
 export default function mount(root) {
-  const { stage, panel } = createShell(root, 't1-u5-extinction');
+  const { stage, panel } = createShell(root, 't1-u5-extinction', { dark: true });
   // 같은 자료를 여러 번 띄워도 서로 섞이지 않게 지역 객체를 새로 만든다
   const R = data.regions.map((r, i) => ({ ...r, i }));
 

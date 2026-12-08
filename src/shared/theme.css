@@ -1,70 +1,161 @@
 /* © 2026 김용현 */
-/* 모든 자료가 함께 쓰는 디자인 토큰과 기본 부품.
+/* 모든 자료가 함께 쓰는 수업 화면 틀 (동아 디자인 v2, donga-design 스킬 references/lesson.md).
+   토큰과 부품은 donga2.css(스킬 tokens.css 를 옮긴 것). 이 파일은
+     1. 예전 변수 이름(--ink, --panel 등)을 v2 역할 변수에 잇고
+     2. 틀(상단바 + 무대 카드 + 조작 패널 카드)을 지도, 3D 자료에 맞게 배치하고
+     3. 예전 공통 부품(ds-btn, ds-seg 등)을 v2 부품 모양으로 그린다.
    규칙(EMBED_RULES.md): 모든 선택자는 .ds-sim 으로 시작(빌드 때 .ds-<자료id> 로 바뀜),
-   태그 선택자·*·:root·!important·position:fixed 금지, z-index 는 100 이하.
-   외부 글꼴 CDN 은 쓰지 않는다(피할 수 있으므로) — 시스템 글꼴 순서로 지정. */
+   태그 선택자, *, :root, !important, position:fixed 금지, z-index 100 이하. 글꼴 파일은 싣지 않는다(시스템 글꼴). */
 
-.ds-sim {
-  --bg: #f6f5f1;
-  --panel: #ffffff;
-  --ink: #1d2126;
-  --ink-2: #5b636d;
-  --line: #e2e0d9;
-  --accent: #1f6feb;
-  --accent-soft: #e6efff;
-  --warn: #d9480f;
-  --radius: 12px;
-  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
-  --font: Pretendard, 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+/* ===== 1. 예전 변수 이름 ===== */
+.ds-sim, .ds-sim [data-theme] {
+  --ink: var(--text-strong);
+  --ink-2: var(--text-muted);
+  --panel: var(--surface);
+  --accent-soft: var(--accent-weak);
+  --warn: var(--critical);
+  --line-soft: var(--line);
+  --radius: var(--r-card);
+  --shadow: var(--shadow-2);
+  --map-sea: #e9f0f3;
+  --map-land: #fbfaf7;
+  --map-border: #c9cdd3;
+  --map-coast: #7d8a94;
+  --map-halo: #fbfaf7;
+}
+@media (prefers-color-scheme: dark) {
+  .ds-sim:not([data-theme="light"]) {
+    --map-sea: #13161b; --map-land: #343a45; --map-border: #555d69; --map-coast: #8e97a4; --map-halo: #343a45;
+  }
+}
+.ds-sim[data-theme="dark"], .ds-sim [data-theme="dark"] {
+  --map-sea: #13161b; --map-land: #343a45; --map-border: #555d69; --map-coast: #8e97a4; --map-halo: #343a45;
+}
+.ds-sim [data-theme="light"] {
+  --map-sea: #e9f0f3; --map-land: #fbfaf7; --map-border: #c9cdd3; --map-coast: #7d8a94; --map-halo: #fbfaf7;
+}
+.ds-sim { --bk: 1; --bkp: 1; --panel-w: 22rem; }
 
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  height: 100vh;
-  min-height: 560px;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.5;
-  position: relative;
+/* ===== 2. 틀 배치 =====
+   상단바(.dc-topbar) 아래 무대(.ds-body = .dc-stage): 왼쪽 자료 카드(.ds-stage) + 조작 패널 카드(.ds-panel).
+   지도와 3D 는 넓게 써야 해서 패널은 정해진 폭으로 둔다(스킬 기본 1.35 : 1 대신). */
+.ds-sim.dc-lesson { min-height: 560px; box-sizing: border-box; }
+.ds-sim .ds-body {
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
 }
+.ds-sim.dc-lesson[data-dc-panel="left"] .ds-body { grid-template-columns: var(--panel-w) minmax(0, 1fr); }
+@media (min-width: 1440px) { .ds-sim { --panel-w: 24rem; } }
 
-/* 무대(왼쪽)와 사이드바(오른쪽). 헤더·푸터 없음 */
-.ds-sim .ds-stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.ds-sim .ds-stage {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden;
+  background: var(--surface); border-radius: calc(var(--r-card) * 1.25); box-shadow: var(--shadow-1);
+}
+/* 밝은 바탕으로 그린 자료(3D, 캔버스)는 어두운 화면에서도 자료 카드를 밝게 둔다 (lesson.md 6번) */
+.ds-sim .ds-stage[data-theme="light"] { background: #ffffff; color: var(--text-strong); }
 .ds-sim .ds-canvas { display: block; width: 100%; height: 100%; }
-.ds-sim .ds-panel { box-sizing: border-box; background: var(--panel); border-left: 1px solid var(--line); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.ds-sim .ds-panel {
+  box-sizing: border-box; min-width: 0; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--sp-6);
+  padding: var(--card-pad); background: var(--surface); color: var(--text-strong);
+  border-radius: calc(var(--r-card) * 1.25); box-shadow: var(--shadow-1);
+  font-size: var(--fs-body);
+}
 .ds-sim .ds-panel > .ds-block { flex-shrink: 0; }
-.ds-sim .ds-head { display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.ds-sim .ds-title { font-size: 18px; margin: 0; font-weight: 700; line-height: 1.35; }
-.ds-sim .ds-src { font-size: 12px; color: var(--ink-2); }
 
-/* 태블릿 세로: 사이드바를 무대 아래로 */
-@media (max-width: 820px) {
-  .ds-sim { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .ds-sim .ds-panel { border-left: 0; border-top: 1px solid var(--line); max-height: 45vh; }
+/* 태블릿 세로, 좁은 화면: 자료 위, 패널 아래(두 칸) */
+@media (max-width: 1023px), (orientation: portrait) {
+  .ds-sim.dc-lesson { height: 100vh; height: 100dvh; }
+  .ds-sim .ds-body, .ds-sim.dc-lesson[data-dc-panel="left"] .ds-body {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .ds-sim.dc-lesson[data-dc-panel="left"] .ds-body > .ds-panel { order: 0; }
+  .ds-sim .ds-panel {
+    max-height: 46dvh; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: var(--sp-5) var(--sp-6);
+  }
+  .ds-sim .ds-panel > .ds-note, .ds-sim .ds-panel > .ds-wide { grid-column: 1 / -1; }
+}
+@media (max-width: 743px) {
+  .ds-sim .ds-panel { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* 조작 부품 */
-.ds-sim .ds-ctl { display: flex; flex-direction: column; gap: 6px; }
-.ds-sim .ds-label { font-size: 13px; color: var(--ink-2); display: flex; justify-content: space-between; }
-.ds-sim .ds-out { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.ds-sim .ds-range { width: 100%; accent-color: var(--accent); margin: 0; }
-.ds-sim .ds-btn { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; justify-content: center; }
-.ds-sim .ds-btn:hover { background: #f1f0eb; }
-.ds-sim .ds-btn.ds-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.ds-sim .ds-btn.ds-primary:hover { filter: brightness(1.05); }
-.ds-sim .ds-row { display: flex; gap: 8px; }
-.ds-sim .ds-row > .ds-btn { flex: 1; }
-.ds-sim .ds-seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
-.ds-sim .ds-seg-btn { flex: 1; font: inherit; font-size: 14px; padding: 7px 8px; border: 0; background: var(--panel); cursor: pointer; color: var(--ink-2); }
-.ds-sim .ds-seg-btn + .ds-seg-btn { border-left: 1px solid var(--line); }
-.ds-sim .ds-seg-btn[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-.ds-sim .ds-check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
-.ds-sim .ds-note { font-size: 13px; color: var(--ink-2); background: #faf9f6; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-.ds-sim .ds-h2 { font-size: 14px; margin: 0; font-weight: 700; }
-.ds-sim .ds-stat { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 14px; margin: 0; }
-.ds-sim .ds-stat-k { color: var(--ink-2); }
-.ds-sim .ds-stat-v { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+/* 칠판 모드: 상단바와 설정판은 토큰이 화면 높이에 맞춰 키운다.
+   자료 카드 안 글자는 자료마다 var(--bk) 를 곱한다(1080 높이에서 약 2.15).
+   조작 패널은 교사가 가까이서 누르는 곳이라 --bkp(약 1.5)만큼 통째로 키운다. 패널 안 글자 토큰은 기본값으로 되돌려 두 번 커지지 않게 한다. */
+.ds-sim.dc-lesson[data-board="on"] { --panel-w: calc(22rem * var(--bkp)); }
+.ds-sim.dc-lesson[data-board="on"] .ds-panel {
+  zoom: var(--bkp);
+  --fs-caption: 0.8125rem; --fs-small: 0.875rem; --fs-body: 1rem; --fs-body-lg: 1.125rem;
+  --fs-title-s: 1.25rem; --fs-title: 1.5rem; --fs-title-l: 1.875rem;
+  --btn-h-l: 3.5rem; --btn-fs-l: 1.25rem; --btn-px-l: 1.5rem;
+  --btn-h: 3rem; --btn-fs: 1.125rem; --btn-px: 1.25rem;
+  --btn-h-s: 2.75rem; --btn-fs-s: 1rem; --btn-px-s: 1.125rem;
+  --field-h: 3rem; --field-h-s: 2.75rem; --row-h: 3.5rem;
+  --card-pad: var(--sp-5);
+}
+.ds-sim.dc-lesson[data-board="on"] .ds-body { --panel-w: calc(22rem * var(--bkp)); }
+
+/* 스킬 틀 규칙 가운데 태그 선택자로 된 것(이 저장소 규칙에 걸려 donga2.css 에서 빠짐)을 클래스로 다시 쓴다 */
+.ds-sim .dc-level-kind { padding: 0.1em 0.55em; border-radius: var(--r-badge); background: var(--accent-weak); color: var(--accent-text); font-weight: 700; }
+.ds-sim .dc-level-part + .dc-level-part::before { content: ""; display: inline-block; width: 1px; height: 0.9em; margin-right: 0.5em; vertical-align: -0.1em; background: var(--line-strong); }
+.ds-sim .dc-gear-icon { width: 55%; height: 55%; }
+.ds-sim .dc-sheet-label { margin: 0 0 var(--sp-1); color: var(--text-muted); font-weight: 600; }
+.ds-sim .dc-seg-btn {
+  min-height: var(--touch); padding: 0 0.9em; border: 0; border-radius: var(--r-full); background: none;
+  font: inherit; font-weight: 600; color: var(--text); cursor: pointer;
+}
+.ds-sim .dc-seg-btn[aria-pressed="true"], .ds-sim .dc-seg-btn[aria-selected="true"] { background: var(--surface-raised); color: var(--text-strong); font-weight: 800; box-shadow: var(--shadow-1); }
+.ds-sim .dc-topbar { box-sizing: border-box; }
+.ds-sim .dc-intro { box-sizing: border-box; }
+
+/* ===== 3. 예전 공통 부품을 v2 모양으로 ===== */
+.ds-sim .ds-h2 { margin: 0; font-size: var(--fs-small); font-weight: 700; color: var(--text-muted); line-height: var(--lh-title); }
+.ds-sim .ds-ctl { display: flex; flex-direction: column; gap: var(--sp-2); }
+.ds-sim .ds-label { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-small); color: var(--text-muted); }
+.ds-sim .ds-out { color: var(--text-strong); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ds-sim .ds-range { width: 100%; margin: 0; min-height: var(--touch); accent-color: var(--accent); }
+.ds-sim .ds-check { display: flex; align-items: center; gap: 10px; min-height: var(--touch); font-size: var(--fs-body); color: var(--text-strong); cursor: pointer; accent-color: var(--accent); }
+
+/* 버튼: 누르는 것은 흰 면 + 테두리 (lesson.md 7번). 주요 버튼(ds-primary)은 늘 초록 */
+.ds-sim .ds-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--btn-h-s); padding: 0 var(--btn-px-s);
+  font: inherit; font-size: var(--btn-fs-s); font-weight: var(--btn-fw-s); line-height: 1.4;
+  color: var(--text-strong); background: var(--surface);
+  border: 0; border-radius: var(--r-control); box-shadow: inset 0 0 0 1.5px var(--line-press);
+  cursor: pointer; text-align: center;
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+.ds-sim .ds-btn:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.ds-sim .ds-btn:active { transform: scale(0.97); }
+.ds-sim .ds-btn[aria-pressed="true"] { background: var(--accent-weak); color: var(--accent-text); box-shadow: inset 0 0 0 2px var(--accent); font-weight: 700; }
+.ds-sim .ds-btn:disabled, .ds-sim .ds-btn[aria-disabled="true"] { color: var(--text-disabled); background: var(--btn-gray); box-shadow: none; cursor: default; transform: none; }
+.ds-sim .ds-btn.ds-primary { min-height: var(--btn-h); padding: 0 var(--btn-px); font-size: var(--btn-fs); font-weight: var(--btn-fw); background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.ds-sim .ds-btn.ds-primary:hover { background: var(--accent-hover); }
+.ds-sim .ds-btn.ds-primary:active { background: var(--accent-press); }
+.ds-sim .ds-btn.ds-primary:disabled { background: color-mix(in oklch, var(--accent) 40%, var(--surface)); color: var(--surface); }
+.ds-sim .ds-row { display: flex; gap: var(--sp-2); }
+.ds-sim .ds-row > .ds-btn { flex: 1 1 0; min-width: 0; }
+
+/* 고르기 묶음: 스킬 dc-seg 와 같은 알약 모양 */
+.ds-sim .ds-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 4px; border: 0; border-radius: var(--r-full); background: var(--fill-subtle); flex-shrink: 0; overflow: visible; }
+.ds-sim .ds-seg-btn {
+  min-height: calc(var(--touch) - 4px); padding: 0 0.7em; border: 0; border-radius: var(--r-full); background: transparent;
+  font: inherit; font-size: var(--fs-small); font-weight: 600; color: var(--text); cursor: pointer; line-height: 1.3;
+}
+.ds-sim .ds-seg-btn + .ds-seg-btn { border-left: 0; }
+.ds-sim .ds-seg-btn:hover { color: var(--text-strong); }
+.ds-sim .ds-seg-btn[aria-pressed="true"], .ds-sim .ds-seg-btn[aria-selected="true"] { background: var(--surface-raised); color: var(--text-strong); font-weight: 800; box-shadow: var(--shadow-1), 0 0 0 1px var(--line); }
+
+/* 읽는 정보: 면 없이 가는 선 */
+.ds-sim .ds-note { margin: 0; padding: var(--sp-3) 0; font-size: var(--fs-small); line-height: var(--lh-body); color: var(--text); background: none; border: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); border-radius: 0; }
+.ds-sim .ds-stat { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-1) var(--sp-3); margin: 0; font-size: var(--fs-small); }
+.ds-sim .ds-stat-k { color: var(--text-muted); }
+.ds-sim .ds-stat-v { margin: 0; font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; text-align: right; }
 .ds-sim .ds-icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* 낮은 가로 화면(1280 x 720, 1024 x 576): 패널 간격을 줄인다 */
+@media (min-width: 744px) and (max-height: 760px) {
+  .ds-sim.dc-lesson:not([data-board="on"]) .ds-panel { gap: var(--sp-4); }
+}

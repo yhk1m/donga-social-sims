@@ -4,7 +4,6 @@
 // 계산부는 warp.js(Node 시험), 자료는 data/*.js. 규칙(EMBED_RULES.md): DOM 은 h() 로만, 검색은 root 안에서만.
 import { createShell, addBlock } from '../../src/shared/shell.js';
 import { h, s, icon, clear } from '../../src/shared/dom.js';
-import '../../src/shared/donga.css';
 import { addViewBlock, boardK } from '../../src/shared/dongaUi.js';
 import './style.css';
 import MAP from './data/map.js';
@@ -29,7 +28,7 @@ const pathD = (arr, close) => {
 };
 
 export default function mount(root) {
-  const { stage, panel } = createShell(root, 's1-u1-time-map');
+  const { stage, panel } = createShell(root, 's1-u1-time-map', { dark: true });
   stage.classList.add('tm-stage');
 
   const cities = MAP.cities;

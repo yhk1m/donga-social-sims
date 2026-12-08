@@ -40,7 +40,7 @@ function buildRegions() {
 }
 
 export default function mount(root) {
-  const { stage, panel } = createShell(root, 's1-u2-pyramid');
+  const { stage, panel } = createShell(root, 's1-u2-pyramid', { dark: true });
   root.classList.add('pyr-root');
   const pid = `pyr${++uid}`;
   const { list: REG, byKey } = buildRegions();
