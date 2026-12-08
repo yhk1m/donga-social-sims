@@ -67,7 +67,7 @@ export default function mount(root, opts = {}) {
       h('li', {}, `연료: 12노트로 달리면 하루 약 ${ASSUME.baseFuel}톤. 빠르게 달릴수록 연료가 훨씬 많이 든다(속도의 세제곱에 비례).`),
       h('li', {}, `선박 운영비(선원 인건비, 배 빌리는 값 등): 하루 ${fmt(ASSUME.opsPerDay)}만 원`),
       h('li', {}, `기존 항로: 수에즈 운하 통행료 ${eok(ASSUME.suezToll)}`),
-      h('li', {}, `북동 항로: 쇄빙선 안내·도선료 ${eok(ASSUME.icebreaker)}, 얼음 바다 추가 보험료 ${eok(ASSUME.insurance)}`),
+      h('li', {}, `북동 항로: 쇄빙선 안내와 도선료 ${eok(ASSUME.icebreaker)}, 얼음 바다 추가 보험료 ${eok(ASSUME.insurance)}`),
       h('li', {}, `북동 항로의 얼음 구간(베링 해협 ~ 카라 해협, 약 ${fmt(ROUTES.nsr.iceTo - ROUTES.nsr.iceFrom)}km)에서는 떠다니는 얼음 때문에 최고 ${ASSUME.iceKnot}노트로만 달린다.`)),
     h('label', { class: 'ds-label nr-gap' }, '연료 1톤 값', priceOut),
     priceIn));
@@ -84,7 +84,7 @@ export default function mount(root, opts = {}) {
     h('b', { class: 'nr-b' }, '출처 '),
     '항로 거리: 교과서 113쪽 자료1(『한국무역신문』, 2022. 8. 12.). ',
     '교과서 지도의 운항 일수: 40일 → 30일(한국 해양 수산 개발원, 2021). ',
-    '해빙 범위: 미국 국립 빙설 자료 센터(NSIDC) Sea Ice Index 4판, 1979년·2022년 9월 월평균 해빙 범위. ',
+    '해빙 범위: 미국 국립 빙설 자료 센터(NSIDC) Sea Ice Index 4판, 1979년과 2022년 9월 월평균 해빙 범위. ',
     '지도: Natural Earth 1:110m. 항로선은 교과서 지도를 따라 그린 설명용 경로이고, 운송비는 위의 가정으로 계산한 어림값이다.'));
 
   // ---------- 동작 ----------
@@ -156,7 +156,7 @@ export default function mount(root, opts = {}) {
       h('div', { class: 'nr-crow' }, h('span', { class: 'nr-cname nr-t-suez' }, '기존 항로'), stack(a, true), h('span', { class: 'nr-cval' }, eok(a.total))),
       detail(a),
       w ? [h('div', { class: 'nr-crow' }, h('span', { class: 'nr-cname nr-t-nsr' }, '북동 항로'), stack(b, true), h('span', { class: 'nr-cval' }, eok(b.total))), detail(b)]
-        : h('div', { class: 'nr-crow' }, h('span', { class: 'nr-cname nr-na' }, '북동 항로'), h('div', { class: 'nr-stack nr-stack-off' }), h('span', { class: 'nr-cval nr-na' }, '—'))]);
+        : h('div', { class: 'nr-crow' }, h('span', { class: 'nr-cname nr-na' }, '북동 항로'), h('div', { class: 'nr-stack nr-stack-off' }), h('span', { class: 'nr-cval nr-na' }, '없음'))]);
   }
 
   let lastHud = '';
@@ -174,11 +174,11 @@ export default function mount(root, opts = {}) {
         const done = on && S.day >= p.days;
         let st;
         if (!on) st = '해빙에 막혀 출발 못 함';
-        else if (done) st = `도착 · ${Math.round(p.days)}일 걸림`;
-        else if (S.day === 0) st = `출발 대기 · 약 ${Math.round(p.days)}일 예상`;
+        else if (done) st = `도착, ${Math.round(p.days)}일 걸림`;
+        else if (S.day === 0) st = `출발 대기, 약 ${Math.round(p.days)}일 예상`;
         else {
           const inIce = id === 'nsr' && d > r.iceFrom && d < r.iceTo;
-          st = `남은 거리 ${fmt(r.km - d)}km${inIce ? ' · 얼음 구간' : ''}`;
+          st = `남은 거리 ${fmt(r.km - d)}km${inIce ? ', 얼음 구간' : ''}`;
         }
         return h('div', { class: on ? 'nr-run' : 'nr-run nr-off' },
           h('div', { class: 'nr-run-t' }, h('i', { class: `nr-dot nr-d-${on ? id : 'off'}` }), r.name, h('small', { class: 'nr-run-s' }, st)),

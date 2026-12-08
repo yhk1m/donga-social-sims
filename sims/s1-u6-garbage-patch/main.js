@@ -48,7 +48,7 @@ export default function mount(root) {
   const msgEl = h('span', { class: 'gp-msg' });
   const card = h('div', { class: 'gp-card' },
     h('span', { class: 'gp-time-k' }, '흐른 시간'), timeV,
-    h('span', { class: 'gp-model' }, '모형 · 실제보다 단순하게 나타냄'), msgEl);
+    h('span', { class: 'gp-model' }, '모형, 실제보다 단순하게 나타냄'), msgEl);
   const legend = h('ul', { class: 'gp-legend' });
   const tip = h('div', { class: 'gp-tip', hidden: true });
   const mapHost = h('div', { class: 'gp-maphost' });
@@ -130,14 +130,14 @@ export default function mount(root) {
   addBlock(panel, h('div', { class: 'ds-ctl' },
     h('h2', { class: 'ds-h2' }, '실제 태평양 거대 쓰레기 지대'),
     h('ul', { class: 'gp-facts' },
-      h('li', {}, '넓이 약 160만 km² 이상 — 한반도 면적의 약 7배'),
+      h('li', {}, '넓이 약 160만 km² 이상, 한반도 면적의 약 7배'),
       h('li', {}, '플라스틱 조각의 94% 이상이 0.5 cm보다 작은 미세 플라스틱'),
       h('li', {}, '약 1조 8천억 개, 무게 7만 9천 톤 이상으로 추정'),
       h('li', {}, '단단한 섬이 아니라, 작은 조각이 물속에 흩어진 ‘플라스틱 수프’에 가까워 지도나 위성 사진에 잘 보이지 않음'),
       h('li', {}, '하와이와 캘리포니아 사이(동쪽)와 일본 가까이(서쪽)에 쓰레기가 많이 모인 곳이 있음'))));
 
   addBlock(panel, h('p', { class: 'gp-src' },
-    '출처: 동아출판 중등 사회1 108쪽(『르몽드 디플로마티크』, 2022), 해류 모양은 교과서 지도(미국 해양 대기청, 2023)를 따름. 개수·무게: Lebreton 외(2018), Scientific Reports(The Ocean Cleanup). 쓰레기 지대 위치·특징: 미국 해양 대기청(NOAA) 해양 쓰레기 프로그램. 지도: Natural Earth. ',
+    '출처: 동아출판 중등 사회1 108쪽(『르몽드 디플로마티크』, 2022), 해류 모양은 교과서 지도(미국 해양 대기청, 2023)를 따름. 개수와 무게: Lebreton 외(2018), Scientific Reports(The Ocean Cleanup). 쓰레기 지대 위치와 특징: 미국 해양 대기청(NOAA) 해양 쓰레기 프로그램. 지도: Natural Earth. ',
     h('b', {}, '모형 안내: '),
     '해류는 실제 관측값이 아니라 환류 모양을 흉내 낸 단순한 흐름이고, 점 하나는 실제 쓰레기 한 개가 아니라 많은 쓰레기를 나타낸다.'));
 
@@ -216,8 +216,8 @@ export default function mount(root) {
       h('span', {}, `빠르기 약 ${fmtSpeed(sp)} m/s (하루 약 ${fmt(Math.round(sp * 86.4))} km)`));
     tip.hidden = false;
     const [W, H] = map.size;
-    tip.style.left = `${Math.min(x + 14, W - 230)}px`;
-    tip.style.top = `${Math.min(y + 14, H - 60)}px`;
+    tip.style.left = `${Math.max(0, Math.min(x + 14, W - (tip.offsetWidth || 230) - 6))}px`;
+    tip.style.top = `${Math.max(0, Math.min(y + 14, H - (tip.offsetHeight || 60) - 6))}px`;
   });
   map.canvas.addEventListener('pointerleave', () => { S.hover = null; tip.hidden = true; });
 

@@ -40,17 +40,17 @@ export default function mount(root) {
       ref('hour', h('input', { type: 'range', class: 'ds-range tr-range', min: 0, max: 23, step: 1, value: 8, 'aria-label': '시각' }))),
     h('div', { class: 'ds-seg', role: 'group', 'aria-label': '요일 구분' },
       ref('dayWd', h('button', { type: 'button', class: 'ds-seg-btn', 'aria-pressed': 'true' }, '평일')),
-      ref('dayWe', h('button', { type: 'button', class: 'ds-seg-btn', 'aria-pressed': 'false' }, '주말·공휴일'))),
+      ref('dayWe', h('button', { type: 'button', class: 'ds-seg-btn', 'aria-pressed': 'false' }, '주말, 공휴일'))),
   ));
   const stat = (k, name) => [h('dt', { class: 'ds-stat-k' }, k), ref(name, h('dd', { class: 'ds-stat-v' }, '–'))];
   addBlock(panel, h('dl', { class: 'ds-stat' },
     stat('서울 평균 속도', 'avgAll'),
-    stat('도심(종로·중구 일대) 평균', 'avgUrban'),
+    stat('도심(종로, 중구 일대) 평균', 'avgUrban'),
     stat('정체 구간(15 km/h 미만) 비율', 'jamShare')));
   addBlock(panel, h('section', { class: 'tr-box' },
     h('h2', { class: 'ds-h2' }, '하루 동안의 평균 속도'),
     ref('dayChart', h('canvas', { class: 'tr-chart', width: 640, height: 520, role: 'img', 'aria-label': '시간대별 서울 평균 속도 꺾은선 그래프' })),
-    h('p', { class: 'tr-hint' }, '파란 굵은 토막이 지금 시각입니다. 값은 그 시각부터 1시간 동안의 평균입니다. 평일은 출근(7~9시)·퇴근(18~19시) 무렵 속도가 낮아집니다.')));
+    h('p', { class: 'tr-hint' }, '파란 굵은 토막이 지금 시각입니다. 값은 그 시각부터 1시간 동안의 평균입니다. 평일은 출근(7~9시)과 퇴근(18~19시) 무렵 속도가 낮아집니다.')));
   addBlock(panel, h('section', { class: 'tr-box' },
     h('h2', { class: 'ds-h2' }, '도로 구간'),
     ref('linkHint', h('p', { class: 'tr-hint' }, '지도에서 도로를 누르면 그 구간의 하루 속도 변화를 볼 수 있습니다.')),
@@ -351,7 +351,7 @@ export default function mount(root) {
     const h = Math.floor(state.t);
     const mm = Math.floor(((state.t - h) * 60) / 10) * 10;
     $('clock').textContent = state.playing ? `${pad(h)}:${pad(mm)}` : `${pad(h)}:00`;
-    $('clockTag').textContent = `${state.day === 'we' ? '주말·공휴일' : '평일'} ${tagFor(state.t, state.day)}`;
+    $('clockTag').textContent = `${state.day === 'we' ? '주말, 공휴일' : '평일'} ${tagFor(state.t, state.day)}`;
     $('hourOut').textContent = `${pad(h)}시~${pad((h + 1) % 24)}시`;
     if (+$('hour').value !== h) $('hour').value = h;
     $('avgAll').textContent = fmt(avgAt(state.day, state.t, false));
@@ -382,7 +382,7 @@ export default function mount(root) {
     const a = h === 23 ? 22 : h;
     return {
       label: '지금', values: arr.map((v, i) => (i === a || i === a + 1 ? (v == null ? null : Math.round(v * 10) / 10) : null)),
-      stroke: '#1f6feb', lineWidth: 12, lineStyle: 'solid',
+      stroke: '#0050b8', lineWidth: 12, lineStyle: 'solid',
     };
   }
   const r1 = (a) => a.map((v) => (v == null ? null : Math.round(v * 10) / 10));
@@ -391,7 +391,7 @@ export default function mount(root) {
     const h = Math.floor(state.t);
     d.series = [
       { label: '평일', lineStyle: 'solid', values: r1(wd), stroke: state.day === 'wd' ? '#1d2126' : '#999', lineWidth: state.day === 'wd' ? 3 : 2 },
-      { label: '주말·공휴일', lineStyle: 'dashed', values: r1(we), stroke: state.day === 'we' ? '#1d2126' : '#999', lineWidth: state.day === 'we' ? 3 : 2 },
+      { label: '주말, 공휴일', lineStyle: 'dashed', values: r1(we), stroke: state.day === 'we' ? '#1d2126' : '#999', lineWidth: state.day === 'we' ? 3 : 2 },
       markerSeries(state.day === 'wd' ? wd : we, h),
     ];
     d.xLabels = X_LABELS;
@@ -415,7 +415,7 @@ export default function mount(root) {
     $('linkHint').hidden = !!l;
     if (l) {
       $('linkName').textContent = `${l.road} (${l.from} → ${l.to})`;
-      $('linkSub').textContent = `${l.gu} · ${l.func} · ${l.lanes}차로 · ${(l.len / 1000).toFixed(2)} km`;
+      $('linkSub').textContent = `${l.gu}, ${l.func}, ${l.lanes}차로, ${(l.len / 1000).toFixed(2)} km`;
       $('linkNow').textContent = fmt(speedAt(prof(l), state.t));
       drawLinkChart();
     }
@@ -443,7 +443,7 @@ export default function mount(root) {
   // 자료 설명(글은 textContent 로)
   const para = (label, text) => h('p', { class: 'tr-note-p' }, label ? [h('strong', { class: 'tr-strong' }, label), ' '] : null, text);
   $('note').append(
-    para('자료', `서울시 교통정보센터(TOPIS) 「서울시 차량통행속도」 2026년 9월 — 도로 구간(링크)별 시간대 평균 속도(실측). 평일 ${DATA.daysWeekday}일, 주말·공휴일 ${DATA.daysWeekend}일(추석 연휴 9월 24~26일 포함)을 각각 평균했습니다.`),
+    para('자료', `서울시 교통정보센터(TOPIS) 「서울시 차량통행속도」 2026년 9월, 도로 구간(링크)별 시간대 평균 속도(실측). 평일 ${DATA.daysWeekday}일, 주말과 공휴일 ${DATA.daysWeekend}일(추석 연휴 9월 24~26일 포함)을 각각 평균했습니다.`),
     para('도로망', `국토교통부 표준노드링크(2026-09-14 판). 속도 자료 ${DATA.nSource.toLocaleString('ko-KR')}개 구간 중 도로 도형과 이어 붙인 ${links.length.toLocaleString('ko-KR')}개 구간을 그렸습니다. 서울 시내 주요 도로만 들어 있고, 서울 밖은 속도 자료가 없어 비어 있습니다.`),
     para('읽는 법', '한 도로의 두 방향은 진행 방향 오른쪽에 나란히 그렸습니다. 움직이는 점은 그 구간 평균 속도로 달리는 가상의 차량(30배속)입니다. 평균 속도는 구간 길이를 가중치로 한 값이고, 도심은 TOPIS의 ‘도심권’ 구간입니다.'),
     para('', '바탕: 행정동 경계 통계청 SGIS(vuski/admdongkor 가공, CC BY 4.0), 하천 © OpenStreetMap contributors(ODbL)'),

@@ -97,7 +97,7 @@ export function plan(route, knot, fuelPrice) {
   const opsCost = days * ASSUME.opsPerDay;
   const extra = route.id === 'suez'
     ? [{ k: '수에즈 운하 통행료', v: ASSUME.suezToll }]
-    : [{ k: '쇄빙선 안내·도선료', v: ASSUME.icebreaker }, { k: '얼음 바다 추가 보험료', v: ASSUME.insurance }];
+    : [{ k: '쇄빙선 안내와 도선료', v: ASSUME.icebreaker }, { k: '얼음 바다 추가 보험료', v: ASSUME.insurance }];
   const extraCost = extra.reduce((s, e) => s + e.v, 0);
   // 출발 후 t일에 간 거리(km)
   const distAt = (t) => {

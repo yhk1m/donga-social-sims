@@ -165,3 +165,11 @@
 .ds-sim[data-theme="dark"] .dc-seg-btn[aria-pressed="true"], .ds-sim[data-theme="dark"] .dc-seg-btn[aria-selected="true"] {
   background: color-mix(in oklab, var(--text-strong) 20%, var(--surface));
 }
+
+/* 밝게 고정한 무대(어두운 화면 안): 어두운 화면의 그림자 없음, 어두운 테두리 값이 내려오지 않게 다시 정한다 */
+.ds-sim [data-theme="light"] {
+  --shadow-1: 0 1px 4px rgba(16, 24, 40, 0.06);
+  --shadow-2: 0 4px 16px rgba(16, 24, 40, 0.08);
+  --shadow-3: 0 12px 32px rgba(16, 24, 40, 0.12);
+  --line-press: color-mix(in oklab, var(--text-strong) 22%, var(--surface));
+}

@@ -1,7 +1,7 @@
 // © 2026 김용현
 // 북극 영유권 주장 지도 (중등 사회1 115쪽 「북극 신문」)
 // 북극 중심 정거 방위 도법 지도(SVG, km 단위)를 구역으로 나누고, 구역을 누르면 주장·근거·자료와 출처를 보여 준다.
-import { createShell, addBlock } from '../../src/shared/shell.js';
+import { createShell, addBlock, boardK } from '../../src/shared/shell.js';
 import { h, s, clear, append, icon } from '../../src/shared/dom.js';
 import GEO from './geo.js';
 import { COUNTRIES, SOURCES, TERMS, WHY, REGIONS, MARKERS, LABELS, LOMONOSOV } from './data.js';
@@ -131,9 +131,9 @@ export default function mount(root) {
         h('span', { class: 'arc-leg-pair' }, sw(c.color), sw(c.soft)), `${c.name}${c.sub ? `(${c.sub})` : ''}`)),
       h('div', { class: 'arc-leg-row' }, h('span', { class: 'arc-leg-pair' }, sw(`url(#${makePattern(['ru', 'ca'], false, true)})`), sw(`url(#${makePattern(['ru', 'dk'], false, true)})`)), '줄무늬: 주장이 겹치는 곳'),
     ),
-    h('div', { class: 'arc-leg-note' }, '진한 색: 200해리 밖 대륙붕 연장 주장 · 연한 색: 200해리 배타적 경제 수역'),
+    h('div', { class: 'arc-leg-note' }, '진한 색: 200해리 밖 대륙붕 연장 주장, 연한 색: 200해리 배타적 경제 수역'),
   );
-  const credit = h('div', { class: 'arc-credit' }, '경계: Marine Regions(2023·2024) 자료를 단순화 · 육지: Natural Earth · 북극 중심 정거 방위 도법');
+  const credit = h('div', { class: 'arc-credit' }, '경계: Marine Regions(2023, 2024) 자료를 단순화, 육지: Natural Earth, 북극 중심 정거 방위 도법');
   const tip = h('div', { class: 'arc-tip', hidden: true });
   stage.append(layers, zoomBox, legend, credit, tip);
 
@@ -154,16 +154,17 @@ export default function mount(root) {
   }
   function applyScale() {
     const k = kmPerPx();
+    const t = k * boardK(root); // 글자와 점: 칠판 모드에서 --bk 배만큼 키운다
     svg.style.setProperty('--k', k);
-    gLabels.setAttribute('font-size', (13 * k).toFixed(1));
-    lomoText.setAttribute('font-size', (11.5 * k).toFixed(1));
+    gLabels.setAttribute('font-size', (13 * t).toFixed(1));
+    lomoText.setAttribute('font-size', (11.5 * t).toFixed(1));
     for (const g of markerEls.values()) {
       const [dot, hit, text] = [g.querySelector('.arc-mk-dot'), g.querySelector('.arc-mk-hit'), g.querySelector('.arc-mk-text')];
-      dot.setAttribute('r', (5.5 * k).toFixed(1));
-      hit.setAttribute('r', (13 * k).toFixed(1));
-      text.setAttribute('font-size', (12.5 * k).toFixed(1));
-      text.setAttribute('x', (9 * k).toFixed(1));
-      text.setAttribute('y', (-8 * k).toFixed(1));
+      dot.setAttribute('r', (5.5 * t).toFixed(1));
+      hit.setAttribute('r', (13 * t).toFixed(1));
+      text.setAttribute('font-size', (12.5 * t).toFixed(1));
+      text.setAttribute('x', (9 * t).toFixed(1));
+      text.setAttribute('y', (-8 * t).toFixed(1));
     }
     for (const p of defs.querySelectorAll('.arc-pat')) {
       const n = p.querySelectorAll('rect').length;
@@ -184,6 +185,7 @@ export default function mount(root) {
     return [view.cx + (ev.clientX - b.left - b.width / 2) * k, view.cy + (ev.clientY - b.top - b.height / 2) * k];
   };
   new ResizeObserver(() => setView(view.cx, view.cy, view.half)).observe(stage);
+  root.addEventListener('dc:layout', () => applyScale()); // 칠판 모드를 켜고 끄면 지도 글자 크기를 다시 잡는다
   setView(HOME.cx, HOME.cy, HOME.half);
 
   svg.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = toMap(e); zoomBy(e.deltaY > 0 ? 1.15 : 1 / 1.15, x, y); }, { passive: false });
@@ -238,7 +240,7 @@ export default function mount(root) {
   const chip = (o) => h('span', { class: 'arc-chip', style: `--c: ${COUNTRIES[o].color}` }, h('span', { class: 'arc-chip-dot' }), COUNTRIES[o].name);
   const srcLine = (ids) => h('div', { class: 'arc-src' },
     h('span', { class: 'arc-src-k' }, '출처'),
-    h('span', {}, ids.map((id, i) => [i ? ' · ' : '', SOURCES[id].org, ', ', SOURCES[id].date])),
+    h('span', {}, ids.map((id, i) => [i ? ' / ' : '', SOURCES[id].org, ', ', SOURCES[id].date])),
   );
   const factEl = (f) => h('div', { class: 'arc-fact' },
     f.h ? h('div', { class: 'arc-fact-h' }, f.h) : null,
@@ -249,7 +251,7 @@ export default function mount(root) {
   const detail = addBlock(panel, h('section', { class: 'arc-detail', 'aria-live': 'polite' }));
   function showIntro() {
     append(clear(detail), [
-      h('p', { class: 'arc-intro' }, '지도에서 색칠된 구역이나 점(북극점·다산 과학 기지·한스섬)을 눌러 보세요. 그곳을 누가, 어떤 근거로 주장하는지 출처와 함께 나타납니다.'),
+      h('p', { class: 'arc-intro' }, '지도에서 색칠된 구역이나 점(북극점, 다산 과학 기지, 한스섬)을 눌러 보세요. 그곳을 누가, 어떤 근거로 주장하는지 출처와 함께 나타납니다.'),
       h('div', { class: 'arc-h' }, '먼저 알아 둘 말'),
       TERMS.map((t) => factEl({ h: t.term, text: t.text, src: t.src })),
     ]);
@@ -268,10 +270,10 @@ export default function mount(root) {
         h('button', { class: 'arc-x', type: 'button', 'aria-label': '선택 해제', on: { click: unselect } }, '닫기'),
       ),
       h('h2', { class: 'arc-d-title' }, it.name),
-      it.owners ? h('div', { class: 'arc-d-own' }, h('span', { class: 'arc-d-own-k' }, it.owners.length > 1 ? '주장하는 나라' : '관할·주장 나라'), it.owners.map(chip)) : null,
+      it.owners ? h('div', { class: 'arc-d-own' }, h('span', { class: 'arc-d-own-k' }, it.owners.length > 1 ? '주장하는 나라' : '관할하거나 주장하는 나라'), it.owners.map(chip)) : null,
       h('p', { class: 'arc-lead' }, it.lead),
       it.facts.map(factEl),
-      GEO.regions[id] ? h('div', { class: 'arc-geo-note' }, '지도의 경계: ', it.kind === 'eez' || it.kind === 'dis' ? `${SOURCES.mrEez.org} ${SOURCES.mrEez.date}` : `${SOURCES.mrEcs.org} ${SOURCES.mrEcs.date}`, ' — 화면용으로 단순화하였으며 법적 효력이 없습니다.') : null,
+      GEO.regions[id] ? h('div', { class: 'arc-geo-note' }, '지도의 경계: ', it.kind === 'eez' || it.kind === 'dis' ? `${SOURCES.mrEez.org} ${SOURCES.mrEez.date}` : `${SOURCES.mrEcs.org} ${SOURCES.mrEcs.date}`, ', 화면용으로 단순화하였으며 법적 효력이 없습니다.') : null,
     ]);
     panel.scrollTop = 0;
   }
@@ -312,7 +314,7 @@ export default function mount(root) {
     panel.scrollTop += whySec.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8;
   }
   const whySec = addBlock(panel, h('section', { class: 'arc-why' },
-    h('div', { class: 'arc-h' }, '나라별로 정리하기 — 왜 북극을 주장할까?'),
+    h('div', { class: 'arc-h' }, '나라별로 정리하기: 왜 북극을 주장할까?'),
     h('div', { class: 'arc-why-btns' }, Object.entries(COUNTRIES).map(([k, c]) => {
       const b = h('button', { class: 'arc-why-btn', type: 'button', 'aria-pressed': 'false', dataset: { k }, style: `--c: ${c.color}`, on: { click: () => showWhy(k) } }, h('span', { class: 'arc-chip-dot' }), c.name);
       whyBtns.push(b);
@@ -346,7 +348,7 @@ export default function mount(root) {
   // 전체 출처
   addBlock(panel, h('details', { class: 'arc-all-src' },
     h('summary', { class: 'arc-all-src-s' }, `이 자료에 쓴 출처 전체 (${Object.keys(SOURCES).length}개)`),
-    h('ol', { class: 'arc-all-src-ol' }, Object.values(SOURCES).map((x) => h('li', { class: 'arc-all-src-li' }, h('b', {}, x.org), ' — ', x.date))),
+    h('ol', { class: 'arc-all-src-ol' }, Object.values(SOURCES).map((x) => h('li', { class: 'arc-all-src-li' }, h('b', {}, x.org), ', ', x.date))),
     h('p', { class: 'arc-all-src-p' }, '지도 경계는 Marine Regions 자료를 화면에 맞게 단순화한 것으로, 실제 경계와 조금 다를 수 있고 법적 효력이 없습니다. 로모노소프 해령 선은 대략적인 위치입니다.'),
   ));
 
