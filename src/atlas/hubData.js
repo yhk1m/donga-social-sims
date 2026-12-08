@@ -90,10 +90,11 @@ export const topicTitles = (topics) => topics.map((t) => ({ title: t.title, page
  * @param o.thumb  썸네일 주소(기본 u.thumb)
  * @param o.newTab true 면 새 창(target=_blank rel=noopener)
  * @param o.openText  열기 글(기본 '열기')
+ * @param o.sep    쪽수, 주제 수, 갱신 날짜 사이 글(기본 ' · ' — Pages 보기 페이지. 조각은 v2 규칙대로 ', ')
  */
-export function cardTree(u, { href = u.url, thumb = u.thumb, newTab = false, openText = '열기' } = {}) {
+export function cardTree(u, { href = u.url, thumb = u.thumb, newTab = false, openText = '열기', sep = ' · ' } = {}) {
   const planned = u.status !== 'published';
-  const meta = [pagesText(u.pages), u.topics.length ? `주제 ${u.topics.length}개` : null, planned ? null : `${u.latest.date} 갱신`].filter(Boolean).join(' · ');
+  const meta = [pagesText(u.pages), u.topics.length ? `주제 ${u.topics.length}개` : null, planned ? null : `${u.latest.date} 갱신`].filter(Boolean).join(sep);
   const thumbNode = ['div', { class: 'ah-thumb' },
     planned
       ? ['div', { class: 'ah-ph' }, ['@icon', 'globe'], '준비 중']

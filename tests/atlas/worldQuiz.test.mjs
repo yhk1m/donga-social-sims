@@ -135,12 +135,12 @@ test('누르기 → 그 대륙 select + 무대 보기 칸「이 대륙의 이름
 test('맞힘 → 꼬리표가 이름(「대륙」 붙음 그대로)·점수 1/1 · 틀림 → 그 보기만 막고 다시 고름(점수는 첫 답만), 맞힌 꼬리표를 다시 누르면 보기 없음', () => {
   const { g, stage, L } = make();
   const score = () => one(stage, 'at-quiz-score').textContent;
-  assert.equal(score(), `맞힌 수 0 / 푼 수 0 · 꼬리표 ${TAGS.length}`);
+  assert.equal(score(), `맞힌 수 0 / 푼 수 0, 꼬리표 ${TAGS.length}`);
   click(tagOf(g, 'asia')); answer(stage, '아시아');
   assert.equal(tagText(tagOf(g, 'asia')), '아시아 대륙');
   assert.ok(tagOf(g, 'asia').classList.contains('is-solved'));
   assert.match(one(stage, 'at-quiz-feedback').textContent, /정답/);
-  assert.equal(score(), `맞힌 수 1 / 푼 수 1 · 꼬리표 ${TAGS.length}`);
+  assert.equal(score(), `맞힌 수 1 / 푼 수 1, 꼬리표 ${TAGS.length}`);
   click(tagOf(g, 'indian'));
   const wrong = optBtns(stage).map((b) => b.getAttribute('data-v')).find((x) => x !== '인도양');
   answer(stage, wrong);
@@ -151,7 +151,7 @@ test('맞힘 → 꼬리표가 이름(「대륙」 붙음 그대로)·점수 1/1 
   assert.match(one(stage, 'at-quiz-feedback').textContent, /다시/);
   answer(stage, '인도양');
   assert.equal(tagText(tagOf(g, 'indian')), '인도양');
-  assert.equal(score(), `맞힌 수 1 / 푼 수 2 · 꼬리표 ${TAGS.length}`);
+  assert.equal(score(), `맞힌 수 1 / 푼 수 2, 꼬리표 ${TAGS.length}`);
   assert.deepEqual(L.quiz.score, { right: 1, total: 2, solved: 2 });
   click(tagOf(g, 'asia'));
   assert.equal(optBtns(stage).length, 0, '이미 맞힌 꼬리표');

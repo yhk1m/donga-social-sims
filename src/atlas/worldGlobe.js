@@ -162,7 +162,7 @@ export function withGlobeButtons(layer, set, { map = null, idleHidden = false, m
     iconPic(pic); // 그림 확인 전·실패면 선 아이콘
     const el = h('button', {
       class: 'at-wg-btn', type: 'button', 'data-id': spec.id, 'aria-pressed': 'false',
-      'aria-label': `${spec.label} — 지구본으로 돌려 보기`, title: `${spec.label} — 지구본으로 돌려 보기`,
+      'aria-label': `${spec.label}: 지구본으로 돌려 보기`, title: `${spec.label}: 지구본으로 돌려 보기`,
       on: { click: (e) => { e.stopPropagation?.(); press(spec.id, { focus: kb(e) }); } },
     }, pic, h('span', { class: 'at-wg-name' }, spec.label));
     return { spec, el, pic };

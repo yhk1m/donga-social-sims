@@ -13,8 +13,9 @@
 .ds-sim .at-wg-list { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .ds-sim .at-wg-flat {
   display: inline-flex; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 700; padding: 4px 6px; white-space: nowrap;
-  background: rgba(255, 255, 255, .96); box-shadow: var(--shadow); border-radius: 8px;
+  min-height: 36px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-press), var(--shadow-2); border-radius: var(--r-control);
 }
+.ds-sim .at-wg-flat:hover { box-shadow: inset 0 0 0 2px var(--accent), var(--shadow-2); }
 .ds-sim .at-wg-flat .ds-icon { width: 14px; height: 14px; }
 .ds-sim .at-wg-flat.is-off { visibility: hidden; } /* 자리는 그대로(열이 뛰지 않게) */
 .ds-sim .at-wg-btn {
@@ -30,13 +31,13 @@
 .ds-sim .at-wg-pic.is-icon .ds-icon { width: 60%; height: 60%; stroke-width: 1.6; }
 .ds-sim .at-wg-name {
   position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 800; line-height: 1.25;
-  color: #1b6e2e; background: rgba(255, 255, 255, .9); padding: 0 4px; border-radius: 4px; pointer-events: none;
+  color: var(--accent-text); background: rgba(255, 255, 255, .9); padding: 0 4px; border-radius: 4px; pointer-events: none;
 }
 .ds-sim .at-wg-btn:hover .at-wg-pic { transform: scale(1.06); }
 .ds-sim .at-wg-btn:focus-visible { outline: none; }
-.ds-sim .at-wg-btn:focus-visible .at-wg-pic { box-shadow: 0 0 0 3px var(--accent); }
+.ds-sim .at-wg-btn:focus-visible .at-wg-pic { outline: 3px solid var(--focus); outline-offset: 3px; }
 .ds-sim .at-wg-btn.is-active .at-wg-pic { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 1px 6px rgba(0, 0, 0, .3); }
-.ds-sim .at-wg-btn.is-active .at-wg-name { background: var(--accent); color: #fff; }
+.ds-sim .at-wg-btn.is-active .at-wg-name { background: var(--accent); color: var(--on-accent); }
 /* 작은 열: 40px 그림 + 이름은 아래 */
 .ds-sim .at-wg[data-mode="s"] .at-wg-list, .ds-sim .at-wg[data-mode="row"] .at-wg-list { gap: 3px; }
 .ds-sim .at-wg[data-mode="s"] .at-wg-pic, .ds-sim .at-wg[data-mode="row"] .at-wg-pic { width: 40px; height: 40px; }
@@ -56,12 +57,11 @@
 }
 .ds-sim .at-wg-toggle .ds-icon { width: 20px; height: 20px; stroke-width: 1.8; }
 .ds-sim .at-wg-toggle-text { font-size: 9px; font-weight: 800; line-height: 1; margin-top: 1px; text-shadow: 0 0 2px rgba(0, 0, 0, .5); }
-.ds-sim .at-wg-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent); }
 .ds-sim .at-wg-toggle[aria-expanded="true"] { border-color: var(--accent); }
 .ds-sim .at-wg.is-narrow:not(.is-open) .at-wg-pop { display: none; }
 .ds-sim .at-wg.is-narrow .at-wg-flat.is-off { display: none; } /* 펼친 칸에서 꺼진 「평면 지도로」는 빈 줄을 남기지 않음 */
 .ds-sim .at-wg.is-narrow .at-wg-pop {
-  position: absolute; top: 50px; left: 0; padding: 6px; background: rgba(255, 255, 255, .96); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+  position: absolute; top: 50px; left: 0; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-2);
 }
 .ds-sim .at-wg.is-narrow[data-place="right"] .at-wg-pop { left: auto; right: 0; }
 .ds-sim .at-wg.is-narrow[data-place="bottom"] .at-wg-pop { top: auto; bottom: 50px; }

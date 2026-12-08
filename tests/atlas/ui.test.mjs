@@ -58,7 +58,7 @@ test('topicNav: 주제 8개·쪽 표시, update 로 지금 주제 강조, 누르
   const nav = topicNav(panel, topics, (id) => picked.push(id), { current: 'climate' });
   const btns = findAll(nav.el, byClass('at-toc-btn'));
   assert.equal(btns.length, 8);
-  assert.match(btns[0].textContent, /일반도.*16·18·19쪽/);
+  assert.match(btns[0].textContent, /일반도.*16, 18, 19쪽/);
   assert.equal(btns[3].getAttribute('aria-current'), 'true');
   nav.update('heritage');
   assert.equal(btns[3].getAttribute('aria-current'), null);
@@ -253,7 +253,7 @@ test('pageViewer: 쪽 이미지·부분(bbox) 보기, Esc·닫기, destroy', () 
   assert.equal(v.open, false);
   const vn = charts['p24-vietnam-2021'];
   v.show({ title: vn.title, chart: vn });
-  assert.equal(find(v.el, byClass('at-viewer-title')).textContent, '베트남의 주요 수출품 변화 — 2021년 주요 수출품', '같은 제목 그래프는 부제로 가름');
+  assert.equal(find(v.el, byClass('at-viewer-title')).textContent, '베트남의 주요 수출품 변화: 2021년 주요 수출품', '같은 제목 그래프는 부제로 가름');
   assert.ok(find(v.el, byClass('at-chart')));
   v.destroy();
   assert.equal(stage.childNodes.length, 0);
@@ -838,10 +838,10 @@ test('coloringQuiz 칠한 수(U4-9): 지역(region) 항목이 있으면 「칠�
   const text = (q) => find(q.el, byClass('at-quiz-score')).textContent;
   const map = fakeMap();
   const q = coloringQuiz(map, coloringLayer([sq('AAA', 0), sq('BBB', 2), sq('SAH', 4)]), names, { seed: 1 });
-  assert.equal(text(q), '칠한 나라 0 / 2 · 지역 0 / 1');
+  assert.equal(text(q), '칠한 나라 0 / 2, 지역 0 / 1');
   map.emit('click', { feature: { properties: { iso: 'SAH' } }, layerId: 'basemap' });
   map.emit('click', { feature: { properties: { iso: 'AAA' } }, layerId: 'basemap' });
-  assert.equal(text(q), '칠한 나라 1 / 2 · 지역 1 / 1');
+  assert.equal(text(q), '칠한 나라 1 / 2, 지역 1 / 1');
   q.destroy();
   const map2 = fakeMap();
   const q2 = coloringQuiz(map2, coloringLayer([sq('AAA', 0), sq('BBB', 2)]), names.slice(0, 2), { seed: 1 });

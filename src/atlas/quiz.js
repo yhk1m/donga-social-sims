@@ -210,7 +210,7 @@ export function coloringQuiz(map, layer, names, { seed = Date.now() % 1e9, onSco
   const nReg = names.filter((n) => n.region).length;
   const updatePainted = () => {
     const p = [...layer.painted.keys()].filter((k) => known.has(k)), r = p.filter((k) => known.get(k).region).length;
-    paintedOut.textContent = `칠한 나라 ${p.length - r} / ${names.length - nReg}${nReg ? ` · 지역 ${r} / ${nReg}` : ''}`;
+    paintedOut.textContent = `칠한 나라 ${p.length - r} / ${names.length - nReg}${nReg ? `, 지역 ${r} / ${nReg}` : ''}`;
   };
   const clearBtn = h('button', { class: 'ds-btn', type: 'button', on: { click: () => { for (const iso of known.keys()) layer.paint(iso, null); updatePainted(); refresh(); } } }, '모두 지우기');
   const paintPane = h('div', { class: 'at-quiz-pane' },
@@ -356,7 +356,7 @@ export function heritageQuiz(markers, { seed = Date.now() % 1e9, onFocus = null 
       else if (b === btn) b.classList.add('is-wrong');
       b.disabled = true;
     }
-    feedback.textContent = `${ok ? '정답!' : '아쉽다.'} ${cur.title}: ${cur.quiz.country} · ${(cur.quiz.religions || []).join(', ')}`;
+    feedback.textContent = `${ok ? '정답!' : '아쉽다.'} ${cur.title}: ${cur.quiz.country}(${(cur.quiz.religions || []).join(', ')})`;
     if (capEl) capEl.textContent = `${cur.photo?.pin ?? ''} ${cur.title ?? ''}`.trim();
     updateScore();
   }

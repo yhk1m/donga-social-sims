@@ -4,7 +4,7 @@
    자리(left·top)는 worldPaint.placePalette 가 인라인으로. */
 .ds-sim .at-wp {
   position: absolute; left: 10px; bottom: 10px; z-index: 14; display: flex; align-items: center; gap: 8px; width: max-content; white-space: nowrap;
-  padding: 6px 10px; background: rgba(255, 255, 255, .96); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); font-size: 13px;
+  padding: 6px 12px; background: var(--surface); color: var(--text-strong); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-2); font-size: 13px;
 }
 .ds-sim .at-wp[style*="top"] { bottom: auto; }
 .ds-sim .at-wp-title { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 13.5px; }
@@ -14,13 +14,12 @@
   width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .28); cursor: pointer; padding: 0; margin: 0;
   flex-shrink: 0; transition: box-shadow .12s ease-out;
 }
-.ds-sim .at-wp-erase { display: grid; place-items: center; background: #fff; color: var(--ink); }
+.ds-sim .at-wp-erase { display: grid; place-items: center; background: var(--surface); color: var(--text-strong); }
 .ds-sim .at-wp-erase .ds-icon { width: 17px; height: 17px; }
 .ds-sim .at-wp-color[aria-pressed=true], .ds-sim .at-wp-erase[aria-pressed=true] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
-.ds-sim .at-wp-color:focus-visible, .ds-sim .at-wp-erase:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.ds-sim .at-wp-clear { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; padding: 5px 8px; }
+.ds-sim .at-wp-clear { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; font-size: 12.5px; padding: 0 10px; }
 .ds-sim .at-wp-clear .ds-icon { width: 15px; height: 15px; }
-.ds-sim .at-wp-count { font-size: 12px; color: var(--muted, #666); min-width: 5.5em; }
+.ds-sim .at-wp-count { font-size: 12px; color: var(--text-muted); min-width: 5.5em; }
 /* 세로 열(휴대폰) */
 .ds-sim .at-wp[data-mode="col"] { flex-direction: column; gap: 6px; padding: 8px 6px; }
 .ds-sim .at-wp[data-mode="col"] .at-wp-palette { flex-direction: column; }

@@ -134,7 +134,7 @@ test('단추: 교과서 차례 이름·그림 주소(u1/globe/<id>-160.webp, 2x 
   assert.match(img.getAttribute('src'), /u1\/globe\/asia-160\.webp$/);
   assert.match(img.getAttribute('srcset'), /asia-320\.webp 2x/);
   assert.equal(img.getAttribute('alt'), '');
-  assert.equal(list[0].getAttribute('aria-label'), '아시아 — 지구본으로 돌려 보기');
+  assert.equal(list[0].getAttribute('aria-label'), '아시아: 지구본으로 돌려 보기');
   assert.equal(list[0].getAttribute('aria-pressed'), 'false');
   const flat = one(a.stage, 'at-wg-flat');
   assert.equal(flat.disabled, true); assert.ok(flat.classList.contains('is-off'));

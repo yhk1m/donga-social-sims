@@ -141,7 +141,7 @@ export function mountFrame(root, { title, levels = [], body, hasPanel = false })
       emit(root, 'dc:intro-done');
     }, mq('(prefers-reduced-motion: reduce)') ? 900 : 2800);
   }
-  if (typeof window === 'undefined' || document.readyState === 'complete') setTimeout(play, 0); else window.addEventListener('load', play, { once: true });
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function' || document.readyState === 'complete') setTimeout(play, 0); else window.addEventListener('load', play, { once: true });
   setTimeout(play, 8000)?.unref?.();   // unref: 시험(Node)에서 프로세스를 붙잡지 않게
 
   return { topbar, intro };

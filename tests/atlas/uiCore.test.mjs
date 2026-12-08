@@ -70,7 +70,7 @@ test('pageCrop: 쪽 이미지(110dpi)에서 bbox(pt) 부분만 보이게 하는 
 });
 
 test('pagesLabel·assetUrl', () => {
-  assert.equal(pagesLabel([16, 18, 19]), '16·18·19쪽');
+  assert.equal(pagesLabel([16, 18, 19]), '16, 18, 19쪽');
   assert.equal(pagesLabel([21]), '21쪽');
   assert.equal(pagesLabel([]), '');
   assert.equal(assetUrl('u2/photo/p20-1.jpg'), `${ASSET_BASE}u2/photo/p20-1.jpg`);

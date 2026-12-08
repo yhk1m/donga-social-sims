@@ -10,6 +10,7 @@ import { installFakeDom } from './helpers/fakeDom.mjs';
 
 register('./helpers/cssHooks.mjs', import.meta.url);
 const dom = installFakeDom();
+globalThis.window.addEventListener = () => {}; // v2 틀(shell.js mountFrame)이 열림 화면을 load 뒤로 미룸 — 가짜 DOM 에는 load 가 없음
 class FakeImage { addEventListener() {} set src(v) { this._src = v; } } // 음영·고도 색·밀도 이미지: 불러오지도 실패하지도 않음
 globalThis.Image = FakeImage;
 const { mountAtlas } = await import('../../src/atlas/mountAtlas.js');
@@ -48,7 +49,9 @@ test('아시아 자료로 조립: 8개 주제를 모두 펼치고 묶음마다 �
   const { r, handle } = mountAndWalk(ASIA);
   assert.equal(topics.length, 8);
   for (const k of ['atlasMap', 'atlasUi', 'atlasShowTopic', 'atlasCharts', 'atlasDestroy']) assert.ok(r[k], k);
-  assert.equal(r.childNodes.length, 2, '무대 + 사이드바');
+  // v2 수업 화면 틀(shell.js mountFrame): 상단바 + 무대(main: 자료 카드 + 조작 패널) + 열림 화면
+  assert.deepEqual(r.childNodes.map((c) => c.getAttribute('class')), ['dc-topbar', 'dc-stage ds-body', 'dc-intro'], '상단바 + 무대 + 열림 화면');
+  assert.deepEqual(r.childNodes[1].childNodes.map((c) => c.getAttribute('class').split(' ')[0]), ['ds-stage', 'ds-panel'], '무대 = 자료 카드 + 조작 패널');
   handle.destroy();
 });
 
@@ -62,13 +65,13 @@ test('주제별 바탕 색 기본값(baseColor): 일반도 = 고도 색, 지형 
 test('destroy: 지도가 부서지고 무대·사이드바 부품이 떨어지며 예약 rAF 가 남지 않는다', () => {
   const { r, handle } = mountAndWalk(ASIA);
   const map = r.atlasMap;
-  const stage = r.childNodes[0];
+  const [stage, panel] = r.childNodes[1].childNodes; // 상단바 다음 main 안의 자료 카드, 조작 패널
   handle.destroy();
   assert.equal(map.destroyed, true);
   dom.flushRaf();
   assert.equal(dom.rafPending, 0);
   assert.equal(stage.childNodes.length, 0, '무대 부품(캔버스·SVG·도구·범례 칸·말풍선·원본 쪽 보기)이 모두 떨어짐');
-  const body = r.childNodes[1].childNodes.find((c) => c.getAttribute?.('class')?.includes('at-topic'));
+  const body = panel.childNodes.find((c) => c.getAttribute?.('class')?.includes('at-topic'));
   assert.equal(body.childNodes.length, 0, '주제 칸이 빔');
 });
 

@@ -8,7 +8,9 @@ import { SIMS } from '../../src/registry.js';
 import { hubUnits, cardTree, worldTree, PAGES_BASE } from '../../src/atlas/hubData.js';
 import world from '../../src/atlas/hubWorld.json';
 import versions from '../../docs/versions.json';
-import './style.css';
+import './style.css';   // Pages 보기 페이지와 같이 쓰는 카드 모양(그대로 둠)
+import { mountFrame } from '../../src/shared/shell.js'; // v2 틀(donga2.css, theme.css) — style.css 뒤에 들어가야 v2 토큰이 이김
+import './v2.css';      // 조각에서만: 카드와 지도 색인을 v2 카드로
 
 // { '../atlas-u2-asia/data/topics.json': [{title, pages}], … }
 const TOPICS = import.meta.glob('../atlas-u*/data/topics.json', { eager: true, query: '?titles', import: 'default' });
@@ -53,17 +55,16 @@ export default function mount(root) {
   const units = hubUnits({ sims: SIMS, versions, topicsOf });
   const published = units.filter((u) => u.status === 'published');
   const wrap = h('div', { class: 'ah-wrap' },
-    h('header', { class: 'ah-top' },
-      h('div', {},
-        h('h1', { class: 'ah-h1' }, '사회과부도 모음'),
-        h('p', { class: 'ah-lead' }, '중학 사회과 부도 단원별 인터랙티브 지도 · 지도의 대륙·바다나 카드를 누르면 그 단원의 최신 버전이 새 창에서 열립니다.'),
-      ),
+    h('div', { class: 'ah-top' },
+      h('p', { class: 'ah-lead' }, '단원별 인터랙티브 지도입니다. 지도의 대륙과 바다, 또는 카드를 누르면 그 단원의 최신 버전이 새 창에서 열립니다.'),
       h('span', { class: 'ah-count' }, `공개 ${published.length}개 단원 / ${units.length}개`),
     ),
-    h('div', { class: 'ah-map' }, render(worldTree(units, world, { newTab: true }))),
-    h('ul', { class: 'ah-grid' }, units.map((u) => h('li', { class: 'ah-cell' }, render(cardTree(u, { newTab: true, openText: '새 창에서 열기' }))))),
+    h('div', { class: 'ah-map', 'data-theme': 'light' }, render(worldTree(units, world, { newTab: true }))),
+    h('ul', { class: 'ah-grid' }, units.map((u) => h('li', { class: 'ah-cell' }, render(cardTree(u, { newTab: true, openText: '새 창에서 열기', sep: ', ' }))))),
   );
-  root.append(wrap);
+  // v2 수업 화면 틀: 상단바(제목, 학교급), 설정판, 열림 화면. 옆 패널은 없음
+  const body = h('main', { class: 'dc-stage ah-stage', 'data-dc-layout': 'one' }, wrap);
+  mountFrame(root, { title: '사회과부도 모음', levels: [{ level: '중학교', parts: ['사회과 부도'] }], body, hasPanel: false });
   linkHover(wrap);
   root.atlasHubUnits = units; // 확인용(헤드리스 캡처)
   return { units };

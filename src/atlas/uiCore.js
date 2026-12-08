@@ -95,7 +95,7 @@ export function pageCrop(bbox, { pageW, dpi } = PAGE_IMAGE) {
 
 /** [16, 18, 19] → '16·18·19쪽' */
 export function pagesLabel(pages) {
-  return pages?.length ? `${pages.join('·')}쪽` : '';
+  return pages?.length ? `${pages.join(', ')}쪽` : '';
 }
 
 /** 방향키 → 새 화면 가운데로 삼을 화면 좌표(가로 20%·세로 20% 비켜). 방향키가 아니면 null. */

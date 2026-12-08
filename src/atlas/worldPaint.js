@@ -92,7 +92,7 @@ export function paintToolLayer(id, data, { map = null, countryFeatures = null, l
     on: { click: (e) => { e.stopPropagation?.(); pick(c); } },
   }));
   const eraser = h('button', {
-    class: 'at-wp-erase', type: 'button', 'aria-pressed': 'false', 'aria-label': '지우개', title: '지우개 — 누른 나라의 색을 지움',
+    class: 'at-wp-erase', type: 'button', 'aria-pressed': 'false', 'aria-label': '지우개', title: '지우개: 누른 나라의 색을 지움',
     on: { click: (e) => { e.stopPropagation?.(); pick(null); } },
   }, eraserIcon());
   const clearBtn = h('button', {

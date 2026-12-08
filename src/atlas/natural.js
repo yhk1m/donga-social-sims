@@ -27,7 +27,7 @@ export const NATURAL_CREDIT = '자연색 지형: Natural Earth II (naturalearthd
 export const NATURAL_STYLE = Object.freeze({ saturate: 1.3, seaFade: 0.55 });
 
 /** 바탕 색 방식(지도 도구 한 단추 묶음): 없음 · 고도 색(tint.js) · 자연색(이 파일). 렌더러 옵션 { tint, natural } 두 개로 담는다. */
-export const BASE_MODES = Object.freeze([['none', '없음', '바탕 색 없음(옅은 바탕 + 음영)'], ['tint', '고도 색', '교과서 일반도처럼 높이·깊이에 따라 색(범례는 사이드바)'], ['natural', '자연색', '교과서 20쪽 지형처럼 자연색 위성 느낌 화상(Natural Earth)']]);
+export const BASE_MODES = Object.freeze([['none', '없음', '바탕 색 없음(옅은 바탕 + 음영)'], ['tint', '고도 색', '교과서 일반도처럼 높이와 깊이에 따라 색(범례는 사이드바)'], ['natural', '자연색', '교과서 20쪽 지형처럼 자연색 위성 느낌 화상(Natural Earth)']]);
 /** 렌더러 옵션 → 방식(자연색이 앞섬) */
 export const baseModeOf = (o = {}) => (o.natural ? 'natural' : o.tint ? 'tint' : 'none');
 /** 방식 → 렌더러 옵션(모르는 값은 없음) */

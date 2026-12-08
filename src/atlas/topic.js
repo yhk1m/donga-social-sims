@@ -213,7 +213,7 @@ export function buildTopic({
     body.append(quiz.el);
   } else if (topic.quiz?.type === 'heritage') {
     quiz = keep(heritageQuiz(topic.markers || [], { ...(seed !== undefined ? { seed } : {}), onFocus: (m) => pins?.select(m.id) }));
-    body.append(h('h3', { class: 'ds-h2' }, '어느 나라·어느 종교?'), quiz.el);
+    body.append(h('h3', { class: 'ds-h2' }, '어느 나라, 어느 종교?'), quiz.el);
   }
 
   // ---- 4 사이드바 블록 ----
@@ -221,7 +221,7 @@ export function buildTopic({
   const viewBtn = (b) => {
     const v = b.view ? viewOf(b.view) : null;
     if (!v) return null;
-    return h('button', { class: 'ds-btn at-view-btn', type: 'button', title: `지도: ${v.label}`, on: { click: () => goView(v) } }, icon('globe'), `지도에서 보기 — ${v.label}`);
+    return h('button', { class: 'ds-btn at-view-btn', type: 'button', title: `지도: ${v.label}`, on: { click: () => goView(v) } }, icon('globe'), `지도에서 보기: ${v.label}`);
   };
   for (const b of topic.blocks || []) {
     if (b.type === 'text' || b.type === 'activity') {
@@ -262,7 +262,7 @@ export function buildTopic({
       body.append(h('button', {
         class: 'ds-btn at-page-btn', type: 'button',
         on: { click: () => viewer?.show({ url: b.url, page: b.page, title: b.title ? `${b.title} (교과서 ${b.page}쪽)` : `교과서 ${b.page}쪽`, bbox: b.bbox }) },
-      }, icon('page'), b.bbox ? `원본 쪽 보기 — ${b.title || '부분'} (${b.page}쪽)` : `원본 쪽 보기 (${b.page}쪽)`));
+      }, icon('page'), b.bbox ? `원본 쪽 보기: ${b.title || '부분'} (${b.page}쪽)` : `원본 쪽 보기 (${b.page}쪽)`));
     }
   }
 

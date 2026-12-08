@@ -535,7 +535,7 @@ export function pageViewer(stage) {
     if (o.chart) {
       // 그래프 제목은 창 머리에 — 부제(「2010년 주요 수출품」 등, 같은 제목 그래프를 가름)도 함께
       const sub = o.chart.subtitle && !title.textContent.includes(o.chart.subtitle) ? o.chart.subtitle : '';
-      if (sub) title.textContent = title.textContent ? `${title.textContent} — ${sub}` : sub;
+      if (sub) title.textContent = title.textContent ? `${title.textContent}: ${sub}` : sub;
       chart = renderChart(body, o.chart, { title: false });
     } else if (o.node) {
       body.append(o.node);
@@ -587,7 +587,7 @@ export function tooltip(stage, { map = null, offset = 14 } = {}) {
 export function creditBlock(panel) {
   const list = h('ul', { class: 'at-credits-list' });
   const natural = h('p', { class: 'at-credits-base at-credits-natural', hidden: true }, NATURAL_CREDIT);
-  const el = h('footer', { class: 'at-credits' }, h('p', { class: 'at-credits-base' }, '바탕 지도: Natural Earth (공공 저작물) · 지형 음영: Natural Earth'), natural, list);
+  const el = h('footer', { class: 'at-credits' }, h('p', { class: 'at-credits-base' }, '바탕 지도: Natural Earth (공공 저작물), 지형 음영: Natural Earth'), natural, list);
   if (panel) addBlock(panel, el);
   function update(credits = []) {
     list.replaceChildren(...[...new Set(credits.filter(Boolean))].map((c) => h('li', { class: 'at-credits-item' }, c)));

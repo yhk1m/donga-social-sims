@@ -190,7 +190,7 @@ function tableEl(spec) {
 /** 그래프 아래 덧붙임(세계 인구: 인쇄된 합계·2021/2100년 몫 — csat 꺾은선에는 해 위 글자 자리가 없어 글로) */
 function extraNote(spec) {
   if (spec.type === 'stackedArea' && spec.printed?.totals) {
-    const t = Object.entries(spec.printed.totals).map(([y, v]) => `${y}년 ${v}`).join(' · ');
+    const t = Object.entries(spec.printed.totals).map(([y, v]) => `${y}년 ${v}`).join(', ');
     return `세계 인구 합계(억 명): ${t}`;
   }
   return null;

@@ -173,3 +173,7 @@
   --shadow-3: 0 12px 32px rgba(16, 24, 40, 0.12);
   --line-press: color-mix(in oklab, var(--text-strong) 22%, var(--surface));
 }
+/* 위 규칙이 밝게 고정한 자료 카드 안까지 걸리지 않게 */
+.ds-sim[data-theme="dark"] [data-theme="light"] .ds-seg-btn[aria-pressed="true"], .ds-sim[data-theme="dark"] [data-theme="light"] .ds-seg-btn[aria-selected="true"] {
+  background: var(--surface-raised);
+}

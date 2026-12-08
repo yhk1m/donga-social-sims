@@ -100,8 +100,8 @@ export function withContinentQuiz(layer, data, { map = null, countryFeatures = n
     h('div', { class: 'at-wq-actions' },
       h('button', { class: 'ds-btn at-wq-reveal', type: 'button', on: { click: () => revealAll() } }, icon('eye'), '정답 모두 보기'),
       h('button', { class: 'ds-btn at-wq-reset', type: 'button', on: { click: () => reset() } }, icon('reset'), '다시 하기')));
-  const panel = h('section', { class: 'at-wq', 'aria-label': '대륙·대양 이름 맞히기' },
-    h('div', { class: 'at-wq-head' }, h('h2', { class: 'at-wq-title' }, h('span', { class: 'at-wq-title-long' }, '대륙·대양 '), '이름 맞히기'), toggle), bodyEl);
+  const panel = h('section', { class: 'at-wq', 'aria-label': '대륙과 대양 이름 맞히기' },
+    h('div', { class: 'at-wq-head' }, h('h2', { class: 'at-wq-title' }, h('span', { class: 'at-wq-title-long' }, '대륙과 대양 '), '이름 맞히기'), toggle), bodyEl);
   let collapsed = false;
   function collapse(on) {
     collapsed = !!on;
@@ -170,7 +170,7 @@ export function withContinentQuiz(layer, data, { map = null, countryFeatures = n
     x.el.classList.toggle('is-solved', done);
     x.el.classList.toggle('is-revealed', !done && revealed.all);
     x.el.classList.toggle('is-current', cur === x.t.cls);
-    x.el.setAttribute('aria-label', `대륙·대양 이름 맞히기: ${label}${done ? '(맞힘)' : ''}`);
+    x.el.setAttribute('aria-label', `대륙과 대양 이름 맞히기: ${label}${done ? '(맞힘)' : ''}`);
   }
   const paintAll = () => { for (const x of els.values()) paintTag(x); };
 
@@ -183,7 +183,7 @@ export function withContinentQuiz(layer, data, { map = null, countryFeatures = n
     place();
   }
   function updateScore() {
-    scoreOut.textContent = `맞힌 수 ${score.right} / 푼 수 ${score.total} · 꼬리표 ${tags.length}`;
+    scoreOut.textContent = `맞힌 수 ${score.right} / 푼 수 ${score.total}, 꼬리표 ${tags.length}`;
   }
   function open(cls, { focus = false } = {}) {
     const t = tags.find((x) => x.cls === cls);
@@ -194,7 +194,7 @@ export function withContinentQuiz(layer, data, { map = null, countryFeatures = n
     cur = cls; answered = tried.has(cls);
     feedback.textContent = '';
     if (solved.has(cls) || revealed.all) {
-      qText.textContent = `${nameText(t)}${solved.has(cls) ? ' — 맞혔어요.' : ''}`;
+      qText.textContent = `${nameText(t)}${solved.has(cls) ? ' (맞혔어요)' : ''}`;
       opts.replaceChildren();
     } else {
       qText.textContent = `이 ${kind(cls)}의 이름은? (${t.text})`;
@@ -247,7 +247,7 @@ export function withContinentQuiz(layer, data, { map = null, countryFeatures = n
     if (typeof cls === 'string' && cls.startsWith('group:')) cls = null; // 묶음 고름(3f 지구본 단추 「아메리카」)은 한 대륙 목록이 아님
     const list = cls && !isOcean(cls) ? (layer.names?.[cls] || []) : [];
     namesTitle.textContent = cls && !isOcean(cls) ? `${labelOf.get(cls)}의 나라 ${list.length}` : '대륙별 나라';
-    namesHint.textContent = !cls ? '대륙을 고르면(꼬리표·범례·지도의 나라 누르기) 그 대륙에 있는 나라 이름이 여기에 보입니다.'
+    namesHint.textContent = !cls ? '대륙을 고르면(꼬리표, 범례, 지도의 나라 누르기) 그 대륙에 있는 나라 이름이 여기에 보입니다.'
       : isOcean(cls) ? `${labelOf.get(cls)}은 대양이에요. 대륙을 고르면 나라 이름이 보입니다.`
         : list.length ? '이름을 누르면 지도가 그 나라로 옮겨 갑니다.' : '교과서 지도에 쓰인 나라 이름이 없습니다.';
     namesList.replaceChildren(...list.map((nm) => h('button', {
