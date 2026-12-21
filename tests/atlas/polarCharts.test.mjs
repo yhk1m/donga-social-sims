@@ -46,7 +46,7 @@ test('등록 전: 두 축 선·반원은 svg 길(chartPlan)이지만 그리는 �
     for (const spec of [DUAL, HALF]) {
       const box = h('div', {});
       renderChart(box, spec);
-      assert.match(textOf(box), /그래프를 그리지 못했습니다/);
+      assert.match(textOf(box), /그래프를 그리지 못했어요/);
     }
   } finally { console.error = err; }
 });

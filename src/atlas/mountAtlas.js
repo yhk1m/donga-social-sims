@@ -13,7 +13,7 @@
 //   coloring    {smallPx, smallMetric?, markAt?} — 색칠하기에서 화면 상자(smallMetric 'area' 면 가장 큰 조각 넓이의 제곱근)가 smallPx 보다 작은 나라를 동그라미로 그리고 누를 수 있게(quiz.js coloringLayer, 없으면 0)
 // 규칙(EMBED_RULES.md): DOM 은 h() 로만, 검색은 root 안에서만, 사진·쪽·음영은 공개 Pages 절대 주소.
 import { feature } from 'topojson-client';
-import { createShell, addBlock } from '../shared/shell.js';
+import { createShell, addBlock, boardK } from '../shared/shell.js';
 import { h } from '../shared/dom.js';
 import { createMap } from './renderer.js';
 import { attachRelief } from './relief.js';
@@ -28,6 +28,11 @@ export function mountAtlas(root, {
 }) {
   const { stage, panel } = createShell(root, simId);
   const map = createMap(stage, { basemap, places, unitBoxes });
+  // 칠판 모드(동아 디자인 board.md): 지도 속 지명, 기호, 선, 레이어 글자를 --bk 배로 다시 그린다(같은 범위). 무대 위 카드는 CSS 가 --bkp 로 키운다.
+  // 첫 주제를 펼치기 전에 맞춰 둔다(첫 범위 맞춤이 칠판 배율에서 일어나게)
+  const onLayout = () => { if (!map.destroyed) map.setScale(boardK(root)); };
+  root.addEventListener('dc:layout', onLayout);
+  onLayout();
   attachRelief(map).then((d) => { root.atlasRelief = d; }); // 공개 Pages 의 음영 이미지(실패하면 음영 없이 그대로)
   attachTint(map).then((d) => { root.atlasTint = d; });     // 공개 Pages 의 고도 색 분류 화상(실패하면 고도 색 없이 그대로)
 
@@ -77,8 +82,10 @@ export function mountAtlas(root, {
   root.atlasShowTopic = show;
   root.atlasCharts = charts;
 
+
   /** 조각을 떼어 낼 때(개발 미리보기·시험용): 주제·구독·도구·지도를 모두 푼다 */
   function destroy() {
+    root.removeEventListener('dc:layout', onLayout);
     current?.destroy(); current = null;
     natural.destroy();
     tools.destroy(); legends.destroy(); tip.destroy(); viewer.destroy(); nav.destroy(); credits.destroy();

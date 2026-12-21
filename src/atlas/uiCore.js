@@ -43,7 +43,10 @@ export function scaleBarSpec(kmPerPx, { maxPx = 120 } = {}) {
 export function hoverLabel(e) {
   const p = e?.feature?.properties;
   if (!p) return null;
-  return p.label || p.name || p.ko || null;
+  const t = p.label || p.name || p.ko || null;
+  // 레이어 자료의 말풍선 글은 「이름 · 항목」꼴로 이어 붙여 두었다 → 보이는 글에 가운데 점을 쓰지 않는다(동아 디자인 문구 규칙).
+  // 띄어 쓴 「 · 」만 바꾼다(교과서 용어 「중국·인도」처럼 붙여 쓴 점은 원문 그대로).
+  return t ? String(t).replace(/ · /g, ', ') : null;
 }
 
 /** 씨앗 고정 난수(0 ≤ x < 1). 테스트·되풀이 가능한 퀴즈용. */

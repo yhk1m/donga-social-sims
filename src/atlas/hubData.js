@@ -125,26 +125,29 @@ const asciiNumeral = (n) => String(n).replace(/[Ⅰ-Ⅻ]/g, (c) => ROMAN_ASCII[c
 
 export function worldTree(units, world, { hrefOf = (u) => u.url, newTab = false } = {}) {
   const byKey = Object.fromEntries(units.map((u) => [`u${u.order}`, u]));
+  // 이름표는 모든 영역과 국경선 뒤(맨 위)에 따로 모아 그린다: 영역 안에 두면 뒤에 그리는 영역의 국경선(흰 선)이 앞 영역 이름 글자를 가로지른다
+  const labels = [];
   const area = (key, shapes, labelAt, extra = {}) => {
     const u = byKey[key];
     if (!u) return null;
     // 흰 테(뒤 층)와 글자(앞 층)를 따로: 한 text 에 paint-order 를 쓰면 글자마다 다음 글자의 테가 앞 글자를 덮는다
     const text = (cls) => ['text', { class: cls, x: labelAt[0], y: labelAt[1], 'text-anchor': 'middle' },
       ['tspan', { class: 'ah-wnum' }, `${asciiNumeral(u.numeral)}. `], u.name];
-    const label = labelAt ? ['g', { class: 'ah-wlabels', 'aria-hidden': 'true' }, text('ah-wlabel ah-whalo'), text('ah-wlabel')] : null;
-    const kids = [...shapes.map((d) => ['path', { class: 'ah-wshape', d }]), label];
+    if (labelAt) labels.push(['g', { class: `ah-wlabels${u.status !== 'published' ? ' is-planned' : ''}`, 'aria-hidden': 'true' }, text('ah-wlabel ah-whalo'), text('ah-wlabel')]);
+    const kids = shapes.map((d) => ['path', { class: 'ah-wshape', d }]);
     const cls = `ah-warea ah-w-${key}${extra.cls ? ` ${extra.cls}` : ''}`;
     if (u.status !== 'published') return ['g', { class: `${cls} is-planned`, dataset: { unit: u.id } }, ['title', {}, `${u.label} (준비 중)`], ...kids];
     return ['@sa', { class: cls, href: hrefOf(u), ...(newTab ? { target: '_blank', rel: 'noopener' } : {}), 'aria-label': `${u.label} ${pagesText(u.pages)} 열기`, dataset: { unit: u.id }, ...extra.attrs }, ...kids];
   };
   const W = world.units;
-  return ['svg', { class: 'ah-world', viewBox: `0 0 ${world.w} ${world.h}`, role: 'group', 'aria-label': '세계 지도 — 대륙이나 바다를 누르면 그 단원이 열립니다' },
+  return ['svg', { class: 'ah-world', viewBox: `0 0 ${world.w} ${world.h}`, role: 'group', 'aria-label': '세계 지도: 대륙이나 바다를 누르면 그 단원이 열려요' },
     area('u1', [world.sphere], world.labelU1),
     // 북극해(Ⅵ)는 육지 밑에 깔아야 해서 앞에 그리고, 탭 순서는 아래 Ⅵ 육지 하나만(Ⅰ→Ⅱ→…→Ⅵ)
     area('u6', [world.arctic], null, { cls: 'is-arctic', attrs: { tabindex: '-1', 'aria-hidden': 'true' } }),
     ...['u2', 'u3', 'u4', 'u5', 'u6'].map((k) => area(k, [W[k].d], W[k].label)),
     ['path', { class: 'ah-wborders', d: world.borders, 'aria-hidden': 'true' }],
     ['path', { class: 'ah-wedge', d: world.sphere, 'aria-hidden': 'true' }],
+    ['g', { class: 'ah-wlabels-top', 'aria-hidden': 'true' }, ...labels],
   ];
 }
 

@@ -22,6 +22,7 @@ import { tintLegend } from './tint.js';
 import { nestedCircles, valueIconPath } from './layerStyle.js';
 import { BASE_MODES, baseModeOf, baseOptions, NATURAL_CREDIT } from './natural.js';
 import { scaleBarSpec, hoverLabel, pageCrop, pagesLabel, assetUrl, panTarget, ASSET_BASE } from './uiCore.js';
+import { cssZoom } from './layerCommon.js';
 import './ui.css';
 
 export { ASSET_BASE };
@@ -89,7 +90,7 @@ export function mapTools(stage, map, { relief = true, tint = true } = {}) {
   const base = tint ? segButtons(BASE_MODES, { label: '바탕 색', className: 'at-tools-seg at-tools-base', btnClass: 'at-tools-seg-btn', current: baseModeOf(map.options),
     onPick: (m) => { baseNote.hidden = true; map.setOptions(baseOptions(m)); base.set(baseModeOf(map.options)); } }) : null;
   // 바탕 화상 알림 한 줄(범례 이미지 실패 알림과 같은 꼴 — role status): 자연색 화상을 못 불러와 앞 바탕으로 돌아갔을 때
-  const baseNote = h('p', { class: 'at-legend-fail at-tools-note', role: 'status' }, '자연색 화상을 불러오지 못해 앞의 바탕으로 돌아갔습니다.');
+  const baseNote = h('p', { class: 'at-legend-fail at-tools-note', role: 'status' }, '자연색 화상을 불러오지 못해 앞의 바탕으로 돌아갔어요.');
   baseNote.hidden = true;
   /** 바탕 단추 상태: 'loading'(단추 바쁨 — aria-busy) | 'failed'(바쁨 풀고 알림) | 'ready'·그 밖(바쁨·알림 풂) */
   function setBaseState(mode, state) {
@@ -118,7 +119,7 @@ export function mapTools(stage, map, { relief = true, tint = true } = {}) {
         check('graticule', '경위선'), check('labels', '지명'), relief ? check('relief', '음영') : null),
       base ? h('div', { class: 'at-tools-row' }, h('span', { class: 'at-tools-label' }, '바탕'), base.el) : null,
       base ? baseNote : null),
-    h('div', { class: 'at-tools-zoom', role: 'group', 'aria-label': '확대·축소' },
+    h('div', { class: 'at-tools-zoom', role: 'group', 'aria-label': '확대와 축소' },
       btn('plus', '확대', () => zoomBy(2)), btn('minus', '축소', () => zoomBy(0.5)), btn('globe', '세계 전체 보기', whole)));
   const barLine = h('div', { class: 'at-scale-bar' });
   const barText = h('span', { class: 'at-scale-text' });
@@ -128,10 +129,10 @@ export function mapTools(stage, map, { relief = true, tint = true } = {}) {
   // 접근성: 무대에 초점을 줄 수 있게, 바탕 캔버스·SVG 에 이름
   const hadTab = stage.getAttribute('tabindex');
   stage.setAttribute('tabindex', '0');
-  stage.setAttribute('aria-label', '지도 — 초점이 있을 때 방향키로 이동, + − 로 확대·축소, 0 으로 전체 보기');
+  stage.setAttribute('aria-label', '지도: 초점이 있을 때 방향키로 이동, + − 로 확대와 축소, 0 으로 전체 보기');
   for (const c of stage.children || []) {
-    if (c.classList?.contains('at-base')) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', '지도 바탕(바다·육지·국경·지형 음영·주제 면)'); }
-    if (c.classList?.contains('at-overlay')) { c.setAttribute('role', 'group'); c.setAttribute('aria-label', '지명·기호·핀'); }
+    if (c.classList?.contains('at-base')) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', '지도 바탕(바다, 육지, 국경, 지형 음영, 주제 면)'); }
+    if (c.classList?.contains('at-overlay')) { c.setAttribute('role', 'group'); c.setAttribute('aria-label', '지명, 기호, 핀'); }
   }
   function onKey(e) {
     if (e.target !== stage || e.altKey || e.ctrlKey || e.metaKey) return; // 무대 자체에 초점이 있을 때만(도구 버튼 등은 제 기능)
@@ -154,7 +155,8 @@ export function mapTools(stage, map, { relief = true, tint = true } = {}) {
     if (!v) return;
     if (projSel.value !== v.key) projSel.value = v.key;
     center.set(v.centerLon);
-    const sp = scaleBarSpec(v.kmPerPx, { maxPx: 110 });
+    // 칠판 모드: 지도 px 1 = 무대 CSS v.scale px, 축척 칸은 zoom(--bkp) — 칸 안 1px 의 km 로 바꿔 잰다
+    const sp = scaleBarSpec(v.kmPerPx / (v.scale || 1) * cssZoom(scale), { maxPx: 110 });
     scale.hidden = !sp;
     if (sp) { barLine.style.width = `${Math.round(sp.px)}px`; barText.textContent = sp.label; }
   }
@@ -212,8 +214,8 @@ export function tintLegendBlock(panel, { title = '높이와 깊이', note = null
     h('div', { class: 'at-tint-cols' },
       h('div', { class: 'at-tint-caption' }, h('span', {}, '육지 높이 (m)'), h('span', {}, '바다 깊이 (m)')),
       pick
-        ? h('div', { class: 'at-tint-ramp', role: 'group', 'aria-label': '높이·깊이 단계 — 누르면 그 단계만 색칠' }, items)
-        : h('div', { class: 'at-tint-ramp', role: 'img', 'aria-label': '육지 높이 0·100·200·500·1,000·2,000·3,000·4,000·5,000 m, 빙하, 해수면 아래 땅, 바다 깊이 200·1,000·2,000·4,000·6,000·8,000 m' },
+        ? h('div', { class: 'at-tint-ramp', role: 'group', 'aria-label': '높이와 깊이 단계: 누르면 그 단계만 색칠' }, items)
+        : h('div', { class: 'at-tint-ramp', role: 'img', 'aria-label': '육지 높이 0, 100, 200, 500, 1,000, 2,000, 3,000, 4,000, 5,000 m, 빙하, 해수면 아래 땅, 바다 깊이 200, 1,000, 2,000, 4,000, 6,000, 8,000 m' },
           items)),
     reset,
     note ? h('p', { class: 'at-legend-note' }, note) : null);
@@ -253,7 +255,7 @@ export function legendPanel(stage, { title = '범례' } = {}) {
   }, icon('chevron'));
   const head = h('div', {
     class: 'at-legend-panel-head', tabindex: '0', role: 'group',
-    'aria-label': '범례 칸 — 끌거나 방향키로 옮기기, 두 번 누르거나 Home 키로 제자리', title: '끌어서 옮기기(두 번 누르면 제자리)',
+    'aria-label': '범례 칸: 끌거나 방향키로 옮기기, 두 번 누르거나 Home 키로 제자리', title: '끌어서 옮기기(두 번 누르면 제자리)',
   }, h('h2', { class: 'at-legend-panel-title' }, title), toggle);
   const el = h('section', { class: 'at-legend-panel', 'aria-label': title }, head, body);
   stage.append(el);
@@ -264,7 +266,8 @@ export function legendPanel(stage, { title = '범례' } = {}) {
     const sr = stageRect(), r = el.getBoundingClientRect?.() || { width: 0, height: 0 };
     const maxL = Math.max(0, sr.width - r.width), maxT = Math.max(0, sr.height - r.height);
     pos = { left: Math.round(Math.min(maxL, Math.max(0, left))), top: Math.round(Math.min(maxT, Math.max(0, top))) };
-    Object.assign(el.style, { left: `${pos.left}px`, top: `${pos.top}px`, right: 'auto', bottom: 'auto' });
+    const zk = cssZoom(el); // 칠판 모드: 칸에 건 zoom 이 left·top 까지 키우므로 나눔
+    Object.assign(el.style, { left: `${pos.left / zk}px`, top: `${pos.top / zk}px`, right: 'auto', bottom: 'auto' });
     el.classList.add('is-moved');
   }
   /** 옮긴 칸을 무대 안으로 다시 맞춤(무대·칸 크기가 바뀔 때). 숨었거나 크기를 모르면(0) 그대로 — 0 으로 재면 옮긴 자리를 잃는다. 자리는 저장한 pos 기준. */
@@ -343,7 +346,8 @@ export function legendPanel(stage, { title = '범례' } = {}) {
   }
   sync();
   // 휴대폰(폭 560px 이하 — worldQuiz 맞히기 칸과 같은 기준)은 접힌 채 시작: 펼친 칸이 지도를 많이 가림(교사 답 2026-10-24, U1-10t)
-  if (globalThis.matchMedia?.('(max-width: 560px)').matches) collapse(true);
+  // 낮은 가로 화면(1024 x 576 등, 높이 640px 이하)도 접은 채 시작: 펼친 칸이 위 지도 도구 카드를 덮는다(동아 디자인 1024 x 576 잘림 점검)
+  if (globalThis.matchMedia?.('(max-width: 560px), (max-height: 640px)').matches) collapse(true);
   return {
     el, body, sync, collapse, reclamp, resetPosition,
     get collapsed() { return collapsed; },
@@ -448,7 +452,7 @@ export function legendBlock(panel, legend, items, opts = {}) {
   const nested = nestItems.length > 1;
   const listFills = nested ? fills.filter((e) => !nestItems.includes(e)) : fills;
   const reset = h('button', { class: 'ds-btn at-legend-reset', type: 'button', on: { click: () => legend?.reset() } }, '전체 보기');
-  const notice = h('p', { class: 'at-legend-fail', role: 'status' }, '이미지를 불러오지 못했습니다. 지도의 다른 내용은 그대로 볼 수 있습니다.');
+  const notice = h('p', { class: 'at-legend-fail', role: 'status' }, '이미지를 불러오지 못했어요. 지도의 다른 내용은 그대로 볼 수 있어요.');
   reset.hidden = true; notice.hidden = true;
   const widthItem = lines.find((e) => e.kind === 'flow' && Array.isArray(e.widths) && Array.isArray(e.values));
   const widthRow = widthItem ? h('div', { class: 'at-legend-widths', 'aria-label': '선 굵기' },
@@ -542,7 +546,7 @@ export function pageViewer(stage) {
     } else if (o.url) {
       // loading:'lazy' 를 쓰지 않는다 — 부분 보기의 이미지는 불러오기 전 높이 0 인 채 멀리(음수 %) 놓여 화면과 겹치지 않아 lazy 면 끝내 불러오지 않는다.
       // 누를 때만 여는 창이라 미리 불러올 까닭도 없다.
-      const img = h('img', { class: 'at-viewer-img', src: imageUrl(o.url), alt: title.textContent, on: { error: () => { img.hidden = true; body.append(h('p', { class: 'ds-note' }, '쪽 이미지를 불러오지 못했습니다.')); } } });
+      const img = h('img', { class: 'at-viewer-img', src: imageUrl(o.url), alt: title.textContent, on: { error: () => { img.hidden = true; body.append(h('p', { class: 'ds-note' }, '쪽 이미지를 불러오지 못했어요.')); } } });
       const crop = pageCrop(o.bbox);
       if (crop) {
         Object.assign(img.style, { position: 'absolute', width: `${crop.width}%`, maxWidth: 'none', left: `${crop.left}%`, top: `${crop.top}%` });
@@ -570,13 +574,15 @@ export function tooltip(stage, { map = null, offset = 14 } = {}) {
     el.textContent = text;
     el.hidden = false;
     const W = stage.getBoundingClientRect?.().width || 0;
-    const w = el.offsetWidth || 0;
+    const zk = cssZoom(el); // 칠판 모드: 말풍선 zoom(--bkp) — 화면 크기 = 요소 크기 × zk, left·top 도 zk 배가 되므로 나눔
+    const w = (el.offsetWidth || 0) * zk;
     const left = W && x + offset + w > W - 4 ? x - offset - w : x + offset;
-    el.style.left = `${Math.max(4, Math.round(left))}px`;
-    el.style.top = `${Math.max(4, Math.round(y + offset))}px`;
+    el.style.left = `${Math.max(4, Math.round(left)) / zk}px`;
+    el.style.top = `${Math.max(4, Math.round(y + offset)) / zk}px`;
   }
   function hide() { el.hidden = true; }
-  const off = map ? map.on('hover', (e) => { const t = hoverLabel(e); if (t && e.xy) show(t, e.xy); else hide(); }) : null;
+  // 지도 xy 는 지도 px — 칠판 모드 배율(map.scale)을 곱해 무대 CSS px 로
+  const off = map ? map.on('hover', (e) => { const t = hoverLabel(e); const k = map.scale || 1; if (t && e.xy) show(t, [e.xy[0] * k, e.xy[1] * k]); else hide(); }) : null;
   // 보기가 바뀌면(주제 바꿈·fitBounds·퀴즈 이동 등 포인터 없이 움직여도) 포인터 아래가 달라졌으니 숨긴다 — 렌더러는 포인터가 움직였을 때만
   // hover 를 다시 내므로, 숨기지 않으면 옛 이름이 엉뚱한 땅 위에 남는다. 끌기는 멈춘 뒤 렌더러가 마지막 자리로 다시 내어 돌아온다.
   const offView = map ? map.on('viewchange', hide) : null;

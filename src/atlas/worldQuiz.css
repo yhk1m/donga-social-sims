@@ -20,18 +20,18 @@
 .ds-sim .at-wq.is-collapsed .at-wq-head { border-bottom: 0; }
 .ds-sim .at-wq.is-collapsed { width: auto; } /* 접으면 머리 글자만큼(휴대폰에서 지도 도구 칸을 비킴) */
 .ds-sim .at-wq-title { margin: 0; font-size: 13.5px; font-weight: 800; }
-.ds-sim .at-wq-toggle { width: 36px; height: 36px; min-height: 0; padding: 0; }
+.ds-sim .at-wq-toggle { width: 44px; height: 44px; min-height: 0; padding: 0; }
 .ds-sim .at-wq-toggle .ds-icon { width: 18px; height: 18px; transition: transform .15s ease-out; }
 .ds-sim .at-wq.is-collapsed .at-wq-toggle .ds-icon { transform: rotate(180deg); }
 .ds-sim .at-wq-body { overflow-y: auto; overscroll-behavior: contain; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .ds-sim .at-wq-body[hidden] { display: none; }
 .ds-sim .at-wq-body .at-quiz-q { font-size: 13.5px; }
 .ds-sim .at-wq-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.ds-sim .at-wq-actions .ds-btn { min-height: 36px; font-size: 12.5px; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px; }
+.ds-sim .at-wq-actions .ds-btn { min-height: var(--touch); font-size: 12.5px; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px; }
 .ds-sim .at-wq-actions .ds-icon { width: 14px; height: 14px; }
 /* 대륙 나라 목록(사이드바 — 주제 칸 끝) */
 .ds-sim .at-wq-name-list { display: flex; flex-wrap: wrap; gap: 4px; }
-.ds-sim .at-wq-name { min-height: 34px; font-size: 12.5px; padding: 0 10px; }
+.ds-sim .at-wq-name { min-height: var(--touch); font-size: 12.5px; padding: 0 10px; }
 @media (max-width: 560px) {
   .ds-sim .at-wq { width: 220px; max-width: calc(100% - 20px); }
   .ds-sim .at-wq.is-collapsed { width: auto; }
@@ -39,3 +39,6 @@
   .ds-sim .at-wq.is-collapsed .at-wq-head { padding-left: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .ds-sim .at-wq-toggle .ds-icon { transition: none; } }
+
+/* 칠판 모드: 지도 위 카드라 조작 패널과 같은 --bkp 로 통째로 키운다(자리는 worldQuiz.js 가 zoom 으로 나눔) */
+.ds-sim.dc-lesson[data-board="on"] .at-wq { zoom: var(--bkp); }

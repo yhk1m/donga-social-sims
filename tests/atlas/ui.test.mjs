@@ -301,7 +301,7 @@ test('renderChart: 17개 모두 그림 요소(캔버스·SVG·표)가 생기고 
       const r = renderChart(box, spec);
       const body = find(r.el, (n) => ['canvas', 'svg', 'table'].includes(n.tagName));
       assert.ok(body, id);
-      assert.ok(!/그리지 못했습니다/.test(r.el.textContent), id);
+      assert.ok(!/그리지 못했어요/.test(r.el.textContent), id);
       r.destroy();
     }
   } finally { console.error = orig; }
@@ -407,14 +407,14 @@ test('퀴즈: 빈 목록이면 문제를 내지 않고 알림(오류 없음) —
   const q = coloringQuiz(map, layer, [], { seed: 1 });
   q.setMode('name');
   assert.equal(q.current, null);
-  assert.match(find(q.el, byClass('at-quiz-feedback')).textContent, /없습니다/);
+  assert.match(find(q.el, byClass('at-quiz-feedback')).textContent, /없어요/);
   q.answer('아무 나라');
   assert.deepEqual(q.score, { right: 0, total: 0 });
   q.destroy();
   const hq = heritageQuiz([], { seed: 1 });
   hq.setKind('religion');
   assert.equal(hq.current, null);
-  assert.match(find(hq.el, byClass('at-quiz-feedback')).textContent, /없습니다/);
+  assert.match(find(hq.el, byClass('at-quiz-feedback')).textContent, /없어요/);
   hq.destroy();
 });
 
@@ -482,7 +482,7 @@ test('legendPanel 휴대폰(U1-10t): 폭 560px 이하(matchMedia)면 접힌 채 
       assert.equal(btn.getAttribute('aria-expanded'), String(!want));
       if (want) { btn.dispatch('click'); assert.equal(P.body.hidden, false, '펼치기 단추로 펼침'); }
     }
-    assert.deepEqual(asked, ['(max-width: 560px)', '(max-width: 560px)']);
+    assert.deepEqual(asked, ['(max-width: 560px), (max-height: 640px)', '(max-width: 560px), (max-height: 640px)']); // 낮은 가로 화면(1024 x 576)도 접힘
     delete globalThis.matchMedia;
     assert.equal(legendPanel(div()).collapsed, false);
   } finally {

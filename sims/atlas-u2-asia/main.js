@@ -19,7 +19,7 @@ const INSETS = { 'layer-p22-singapore': singaporeOutline };
 // Natural Earth 자연색 화상), 나머지 주제도 = 없음(주제 색이 잘 보이게)
 const BASE_COLOR = { general: 'tint', relief: 'natural' };
 // 작은 위치도(교과서 22쪽 카슈미르 지도 오른쪽 위의 인도 위치도) — 레이어의 type 'locator' 면(분쟁 지역)을 분홍으로
-const LOCATORS = { 'layer-p22-kashmir': { bounds: [60, 5, 99, 38], names: { PAK: '파키스탄', IND: '인도' }, title: '인도 위치 — 분홍이 카슈미르' } };
+const LOCATORS = { 'layer-p22-kashmir': { bounds: [60, 5, 99, 38], names: { PAK: '파키스탄', IND: '인도' }, title: '인도 위치: 분홍이 카슈미르' } };
 
 export default function mount(root) {
   return mountAtlas(root, {

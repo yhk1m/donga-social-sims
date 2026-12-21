@@ -86,7 +86,7 @@ test('등록 전: paintTool 은 모르는 레이어 종류 → installWorldExtra
   assert.equal(sw.length, 6);
   assert.deepEqual(sw.map((b) => b.style.background), PALETTE, 'quiz.js PALETTE 6색 그대로');
   assert.deepEqual(sw.map((b) => b.getAttribute('aria-pressed')), ['true', 'false', 'false', 'false', 'false', 'false'], '처음 = 첫 색');
-  assert.ok(sw.every((b) => /^색 \d — /.test(b.getAttribute('aria-label'))), sw.map((b) => b.getAttribute('aria-label')).join());
+  assert.ok(sw.every((b) => /^색 \d: /.test(b.getAttribute('aria-label'))), sw.map((b) => b.getAttribute('aria-label')).join());
   const er = one(panel, 'at-wp-erase');
   assert.ok(er && er.getAttribute('aria-label') === '지우개' && er.getAttribute('aria-pressed') === 'false');
   assert.ok(one(er, 'ds-icon'), '지우개 = 선 아이콘 SVG');

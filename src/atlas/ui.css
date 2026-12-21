@@ -12,7 +12,7 @@
 .ds-sim .at-toc-item { margin: 0; }
 .ds-sim .at-toc-btn {
   width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: inherit; font-size: var(--fs-small); font-weight: 600;
-  padding: 8px 12px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-strong); cursor: pointer; text-align: left;
+  min-height: var(--touch); padding: 8px 12px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-strong); cursor: pointer; text-align: left;
   transition: background-color var(--dur-fast) var(--ease);
 }
 .ds-sim .at-toc-btn:hover { background: var(--fill-subtle); }
@@ -37,7 +37,7 @@
 }
 /* 지도 카드는 늘 밝게(data-theme="light"): theme.css 의 다크용 「고른 칸 한 단계 밝게」가 지도 위 도구까지 회색으로 칠하지 않게 되돌림 */
 .ds-sim [data-theme="light"] .ds-seg-btn[aria-pressed="true"], .ds-sim [data-theme="light"] .ds-seg-btn[aria-selected="true"] { background: var(--surface-raised); }
-.ds-sim .at-tools-seg-btn { min-height: 32px; font-size: 12.5px; padding: 0 9px; white-space: nowrap; }
+.ds-sim .at-tools-seg-btn { min-height: calc(var(--touch) - 4px); font-size: 12.5px; padding: 0 9px; white-space: nowrap; }
 .ds-sim .at-tools-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ds-sim .at-tools-check { font-size: 12px; gap: 4px; }
 .ds-sim .at-tools-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
@@ -45,7 +45,7 @@
 .ds-sim .at-tools-select-wrap { position: relative; display: inline-flex; align-items: center; }
 .ds-sim .at-tools-select {
   font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-strong); background: var(--surface); border: 1px solid var(--line-control); border-radius: var(--r-control);
-  min-height: 32px; padding: 4px 26px 4px 10px; margin: 0; min-width: 96px; cursor: pointer; -webkit-appearance: none; -moz-appearance: none; appearance: none;
+  min-height: var(--touch); padding: 4px 26px 4px 10px; margin: 0; min-width: 96px; cursor: pointer; -webkit-appearance: none; -moz-appearance: none; appearance: none;
 }
 .ds-sim .at-tools-select:hover { border-color: var(--accent); }
 .ds-sim .at-tools-select-wrap .ds-icon { position: absolute; right: 8px; width: 12px; height: 12px; pointer-events: none; color: var(--icon-muted); }
@@ -54,7 +54,7 @@
 @media (prefers-reduced-motion: reduce) { .ds-sim .at-tools-seg-btn.is-busy { animation: none; } }
 .ds-sim .at-tools-zoom { display: flex; flex-direction: column; gap: 4px; }
 /* 확대, 축소, 세계 전체: 누르는 것 = 흰 면 + 테두리, 지도 위라 옅은 그림자 */
-.ds-sim .at-tools-btn { min-height: 0; width: 40px; height: 40px; padding: 0; border-radius: var(--r-control); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-press), var(--shadow-2); }
+.ds-sim .at-tools-btn { min-height: 0; width: 44px; height: 44px; padding: 0; border-radius: var(--r-control); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-press), var(--shadow-2); }
 .ds-sim .at-tools-btn:hover { box-shadow: inset 0 0 0 2px var(--accent), var(--shadow-2); }
 
 /* 축척 막대(무대 왼쪽 아래) */
@@ -63,7 +63,7 @@
   background: rgba(255, 255, 255, .8); border-radius: 4px; padding: 3px 6px 2px;
 }
 .ds-sim .at-scale-bar { height: 5px; border: 1.5px solid #333; border-top: 0; box-sizing: border-box; }
-.ds-sim .at-scale-text { font-size: 11px; color: #333; font-variant-numeric: tabular-nums; }
+.ds-sim .at-scale-text { font-size: 12px; color: #333; font-variant-numeric: tabular-nums; }
 
 /* 말풍선 */
 .ds-sim .at-tip {
@@ -88,7 +88,7 @@
 .ds-sim .at-legend-nest-item { cursor: pointer; outline: none; }
 .ds-sim .at-legend-nest-circle { stroke-width: 0.8; }
 .ds-sim .at-legend-nest-leader { fill: none; stroke: #231f20; stroke-width: 0.6; }
-.ds-sim .at-legend-nest-label { font-size: 11px; fill: #231f20; }
+.ds-sim .at-legend-nest-label { font-size: 12px; fill: #231f20; }
 .ds-sim .at-legend-nest-item[aria-pressed=true] .at-legend-nest-circle { stroke: #111111; stroke-width: 1.6; }
 .ds-sim .at-legend-nest-item[aria-pressed=true] .at-legend-nest-label { font-weight: 700; fill: var(--accent-text); }
 .ds-sim .at-legend-nest-item:focus-visible .at-legend-nest-label { text-decoration: underline; }
@@ -113,11 +113,11 @@
 .ds-sim .at-swatch-sym { width: 14px; height: 14px; margin: 0 4px; }
 .ds-sim .at-legend-widths { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--text-muted); align-items: center; }
 .ds-sim .at-legend-width { display: inline-flex; align-items: center; gap: 3px; }
-.ds-sim .at-legend-reset { align-self: flex-start; min-height: 36px; font-size: 12.5px; padding: 0 12px; }
+.ds-sim .at-legend-reset { align-self: flex-start; min-height: var(--touch); font-size: 12.5px; padding: 0 12px; }
 .ds-sim .at-legend-note, .ds-sim .at-legend-credit { font-size: 12px; color: var(--text-muted); margin: 0; }
 .ds-sim .at-legend-fail { font-size: 12px; color: var(--critical); margin: 0; }
 .ds-sim .at-badge {
-  display: inline-block; font-size: 11px; font-weight: 600; color: var(--warning); background: var(--warning-weak); border: 0; border-radius: var(--r-badge);
+  display: inline-block; font-size: 12px; font-weight: 600; color: var(--warning); background: var(--warning-weak); border: 0; border-radius: var(--r-badge);
   padding: 0 7px; line-height: 18px; vertical-align: middle; margin-left: 6px;
 }
 
@@ -129,11 +129,11 @@
 .ds-sim .at-card-text { font-size: var(--fs-small); margin: 0; line-height: 1.6; color: var(--text); }
 .ds-sim .at-card-credit { font-size: 12px; color: var(--text-muted); margin: 0; }
 .ds-sim .at-card-chart { display: flex; flex-direction: column; gap: 4px; }
-.ds-sim .at-expand { align-self: flex-end; min-height: 36px; font-size: 12.5px; padding: 0 12px; }
+.ds-sim .at-expand { align-self: flex-end; min-height: var(--touch); font-size: 12.5px; padding: 0 12px; }
 .ds-sim .at-photo { margin: 0; display: flex; flex-direction: column; gap: 2px; }
 .ds-sim .at-photo-img { display: block; width: 100%; height: auto; border-radius: var(--r-control); background: var(--fill-subtle); }
 .ds-sim .at-photo-circle .at-photo-img { width: 60%; align-self: center; border-radius: 50%; aspect-ratio: 1 / 1; object-fit: cover; }
-.ds-sim .at-photo-credit { font-size: 11px; color: var(--text-muted); text-align: right; }
+.ds-sim .at-photo-credit { font-size: 12px; color: var(--text-muted); text-align: right; }
 
 /* ---------- 원본 쪽 보기(겹침 창) ---------- */
 .ds-sim .at-viewer {
@@ -143,20 +143,22 @@
 .ds-sim .at-viewer[hidden] { display: none; }
 .ds-sim .at-viewer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 20px; border-bottom: 1px solid var(--line-strong); }
 .ds-sim .at-viewer-title { font-size: var(--fs-body-lg); margin: 0; font-weight: 700; }
-.ds-sim .at-viewer-close { width: 40px; height: 40px; min-height: 0; padding: 0; }
+.ds-sim .at-viewer-close { width: 44px; height: 44px; min-height: 0; padding: 0; }
 .ds-sim .at-viewer-body { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; align-items: center; }
 .ds-sim .at-viewer-img { display: block; max-width: 100%; height: auto; }
 .ds-sim .at-viewer-crop { position: relative; width: min(100%, 760px); overflow: hidden; }
 .ds-sim .at-viewer-body .at-chart { width: min(100%, 820px); align-items: center; }
-.ds-sim .at-viewer-body .at-chart-canvas { width: auto; max-width: 100%; max-height: calc(100vh - 180px); }
-.ds-sim .at-viewer-body .at-chart-svg { max-height: calc(100vh - 180px); }
+.ds-sim .at-viewer-body .at-chart-canvas { width: auto; max-width: 100%; }
+/* 그래프 높이는 창 본문 높이(컨테이너 단위)에 맞춘다: 100vh 는 휴대폰 주소창, 칠판 모드 zoom 에서 창 밖으로 넘친다 */
+.ds-sim .at-viewer-body { container-type: size; }
+.ds-sim .at-viewer-body .at-chart-canvas, .ds-sim .at-viewer-body .at-chart-svg { max-height: calc(100cqh - 130px); }
 
 /* ---------- 그래프 ---------- */
 .ds-sim .at-chart { margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .ds-sim .at-chart-title { font-size: 13.5px; font-weight: 700; }
 .ds-sim .at-chart-sub { font-weight: 400; color: var(--text-muted); }
 .ds-sim .at-chart-canvas, .ds-sim .at-chart-svg { display: block; width: 100%; height: auto; background: #fff; }
-.ds-sim .at-chart-src, .ds-sim .at-chart-note { font-size: 11.5px; color: var(--text-muted); }
+.ds-sim .at-chart-src, .ds-sim .at-chart-note { font-size: 12px; color: var(--text-muted); }
 .ds-sim .at-chart-src { text-align: right; }
 .ds-sim .at-ct { font-family: 'HY신명조', 'HYSinMyeongJo-Medium', 'Noto Serif KR', 'Batang', '바탕', serif; fill: #231f20; font-size: 11.5px; }
 .ds-sim .at-ct-tick { font-size: 11px; }
@@ -186,7 +188,7 @@
 .ds-sim .at-chart-td { padding: 6px 8px; border-bottom: 1px solid #c9bf9e; }
 
 /* ---------- 출처 ---------- */
-.ds-sim .at-credits { font-size: 11.5px; color: var(--text-muted); border-top: 1px solid var(--line-strong); padding-top: 8px; }
+.ds-sim .at-credits { font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--line-strong); padding-top: 8px; }
 .ds-sim .at-credits-base { margin: 0 0 4px; }
 .ds-sim .at-credits-list { margin: 0; padding-left: 16px; }
 
@@ -194,17 +196,21 @@
 .ds-sim .at-quiz { display: flex; flex-direction: column; gap: 10px; }
 .ds-sim .at-quiz-palette { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .ds-sim .at-quiz-color {
-  width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; padding: 0;
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; padding: 0;
 }
 .ds-sim .at-quiz-color[aria-pressed=true] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
-.ds-sim .at-quiz-erase { min-height: 36px; font-size: 12.5px; padding: 0 12px; }
+.ds-sim .at-quiz-erase { min-height: var(--touch); font-size: 12.5px; padding: 0 12px; }
 .ds-sim .at-quiz-q { font-size: var(--fs-body); font-weight: 700; margin: 0; color: var(--text-strong); }
 .ds-sim .at-quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .ds-sim .at-quiz-opt { font-size: var(--fs-small); padding: 8px 6px; }
 /* 맞음, 틀림: v2 알림 색(초록 버튼과 다른 positive, critical) */
 .ds-sim .at-quiz-opt.is-right { background: var(--positive-weak); box-shadow: inset 0 0 0 2px var(--positive); color: var(--positive); font-weight: 700; }
 .ds-sim .at-quiz-opt.is-wrong { background: var(--critical-weak); box-shadow: inset 0 0 0 2px var(--critical); color: var(--critical); }
-.ds-sim .at-quiz-feedback { font-size: var(--fs-small); margin: 0; min-height: 1.5em; color: var(--text-strong); }
+.ds-sim .at-quiz-feedback { display: flex; align-items: flex-start; gap: 6px; font-size: var(--fs-small); margin: 0; min-height: 1.5em; color: var(--text-strong); }
+/* 맞음, 틀림: 색만으로 알리지 않게 선 아이콘 + 문구(quiz.js setFeedback) */
+.ds-sim .at-quiz-mark { width: 1.25em; height: 1.25em; flex-shrink: 0; margin-top: 0.1em; }
+.ds-sim .at-quiz-mark.is-right { color: var(--positive); }
+.ds-sim .at-quiz-mark.is-wrong { color: var(--critical); }
 .ds-sim .at-quiz-score { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .ds-sim .at-quiz-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ds-sim .at-quiz-foot .ds-btn { font-size: var(--fs-small); }
@@ -221,7 +227,7 @@
 /* 지도 고르기, 막대 고르기처럼 여러 줄로 넘치는 고르기 묶음: 알약 묶음 대신 칩(누르는 것 = 흰 면 + 테두리, 고르면 연초록 면 + 초록 테두리) */
 .ds-sim .at-seg-wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
 .ds-sim .at-seg-wrap .ds-seg-btn {
-  flex: 0 1 auto; max-width: 100%; min-height: 36px; padding: 4px 12px; border: 0; border-radius: var(--r-control); font-size: 12.5px; text-align: left;
+  flex: 0 1 auto; max-width: 100%; min-height: var(--touch); padding: 4px 12px; border: 0; border-radius: var(--r-control); font-size: 12.5px; text-align: left;
   background: var(--surface); color: var(--text-strong); box-shadow: inset 0 0 0 1.5px var(--line-press);
 }
 .ds-sim .at-seg-wrap .ds-seg-btn:hover { box-shadow: inset 0 0 0 2px var(--accent); }
@@ -232,7 +238,7 @@
 /* 활동, 목표 글: 읽는 정보라 면 없이 위아래 가는 선 */
 .ds-sim .at-text-activity, .ds-sim .at-text-goal { background: none; border: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); border-radius: 0; padding: 10px 0; }
 .ds-sim .at-page-btn { justify-content: flex-start; font-size: var(--fs-small); text-align: left; }
-.ds-sim .at-view-btn { align-self: flex-start; min-height: 36px; font-size: 13px; padding: 4px 12px; gap: 6px; text-align: left; }
+.ds-sim .at-view-btn { align-self: flex-start; min-height: var(--touch); font-size: 13px; padding: 4px 12px; gap: 6px; text-align: left; }
 .ds-sim .at-view-btn .ds-icon { width: 15px; height: 15px; }
 /* 바로가기 단추: 이름이 길면 줄을 바꿔 다음 줄로(글자 중간에서 끊지 않음) */
 .ds-sim .at-topic-views { flex-wrap: wrap; }
@@ -243,10 +249,10 @@
 .ds-sim .at-tint-caption { display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; color: var(--text-muted); padding: 2px 0; }
 .ds-sim .at-tint-ramp { display: flex; flex-direction: column; }
 .ds-sim .at-tint-row { display: grid; grid-template-columns: 40px 28px auto; align-items: center; height: 13px; position: relative; }
-.ds-sim .at-tint-top { font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; padding-right: 5px; transform: translateY(-50%); align-self: start; line-height: 1; color: var(--text-strong); }
+.ds-sim .at-tint-top { font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; padding-right: 5px; transform: translateY(-50%); align-self: start; line-height: 1; color: var(--text-strong); }
 .ds-sim .at-tint-sw { grid-column: 2; height: 13px; border-left: 1px solid rgba(0, 0, 0, .18); border-right: 1px solid rgba(0, 0, 0, .18); box-sizing: border-box; }
 .ds-sim .at-tint-glacier .at-tint-sw { border-top: 1px solid rgba(0, 0, 0, .18); }
-.ds-sim .at-tint-label { grid-column: 3; font-size: 11px; color: var(--text-muted); padding-left: 6px; white-space: nowrap; }
+.ds-sim .at-tint-label { grid-column: 3; font-size: 12px; color: var(--text-muted); padding-left: 6px; white-space: nowrap; }
 .ds-sim .at-tint-last .at-tint-sw { border-bottom: 1px solid rgba(0, 0, 0, .18); }
 .ds-sim .at-tint-below + .at-tint-sea .at-tint-sw { border-top: 1px solid rgba(0, 0, 0, .3); }
 /* 단계 고르기(map 을 준 범례): 줄이 단추 — 누르면 그 단계만 색칠, 고른 줄은 견본에 짙은 테두리·이름 굵게 */
@@ -260,7 +266,7 @@
 /* ---------- 떠 있는 범례 칸(ui.js legendPanel) — 무대 오른쪽 아래, z 14(지도 도구 10 · 위치도 12 위, 확대 창 16 · 말풍선 17 · 원본 쪽 보기 20 아래).
    너비는 싱가포르 확대 창(왼쪽 위, 오른쪽 300px 비움) 옆에 들어가게, 높이는 오른쪽 위 도구 카드·확대 단추(v2 도구 카드에서 세계 전체 단추 아래 끝 288px) 밑까지(넘치면 안에서 스크롤) ---------- */
 .ds-sim .at-legend-panel {
-  position: absolute; right: 10px; bottom: 10px; z-index: 14; width: 248px; max-width: calc(100% - 20px); max-height: calc(100% - 298px); min-height: 0;
+  position: absolute; right: 10px; bottom: 10px; z-index: 14; width: 248px; max-width: calc(100% - 20px); max-height: calc(100% - 316px); min-height: 0;
   display: flex; flex-direction: column; background: var(--surface); color: var(--text-strong); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-2);
   font-size: 13px; overflow: hidden; overscroll-behavior: contain;
 }
@@ -272,8 +278,8 @@
 .ds-sim .at-legend-panel.is-dragging .at-legend-panel-head { cursor: grabbing; }
 .ds-sim .at-legend-panel-head:focus-visible { outline-offset: -3px; }
 .ds-sim .at-legend-panel.is-collapsed .at-legend-panel-head { border-bottom: 0; }
-.ds-sim .at-legend-panel-title { margin: 0; font-size: 14px; font-weight: 800; }
-.ds-sim .at-legend-panel-toggle { width: 36px; height: 36px; min-height: 0; padding: 0; }
+.ds-sim .at-legend-panel-title { margin: 0; font-size: 15px; font-weight: 800; } /* 칸 제목(h2)은 안의 범례 제목(h3, 13~14px)보다 크게. 칠판 모드는 칸 zoom 이 키우므로 글자 토큰(rem, 칠판에서 커짐)을 쓰지 않는다 */
+.ds-sim .at-legend-panel-toggle { width: 44px; height: 44px; min-height: 0; padding: 0; }
 .ds-sim .at-legend-panel-toggle .ds-icon { width: 18px; height: 18px; transition: transform .15s ease-out; }
 .ds-sim .at-legend-panel.is-collapsed .at-legend-panel-toggle .ds-icon { transform: rotate(180deg); }
 .ds-sim .at-legend-panel-body { overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
@@ -317,7 +323,7 @@
 }
 .ds-sim .at-inset-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 6px 6px 14px; border-bottom: 1px solid var(--line-strong); }
 .ds-sim .at-inset-title { font-size: 14px; margin: 0; font-weight: 700; }
-.ds-sim .at-inset-close { width: 36px; height: 36px; min-height: 0; padding: 0; }
+.ds-sim .at-inset-close { width: 44px; height: 44px; min-height: 0; padding: 0; }
 .ds-sim .at-inset-svg { display: block; width: 100%; height: auto; }
 .ds-sim .at-inset-sea { fill: #d8ecf2; }
 .ds-sim .at-inset-land-path { fill: #f2efe9; stroke: #8fb5c2; stroke-width: 1; }
@@ -333,10 +339,39 @@
 .ds-sim .at-inset-leader { fill: none; stroke: #231f20; stroke-width: .8; }
 .ds-sim .at-inset-name-text { font-size: 12px; font-weight: 700; fill: #231f20; paint-order: stroke fill; stroke: #fff; stroke-width: 3px; }
 .ds-sim .at-inset-scale-line { fill: none; stroke: #231f20; stroke-width: 1.2; }
-.ds-sim .at-inset-scale-text { font-size: 10.5px; fill: #231f20; }
+.ds-sim .at-inset-scale-text { font-size: 12px; fill: #231f20; }
 .ds-sim .at-inset-legend { list-style: none; margin: 0; padding: 6px 12px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
 .ds-sim .at-inset-legend-item { display: inline-flex; align-items: center; gap: 4px; }
 .ds-sim .at-inset-legend-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); }
-.ds-sim .at-inset-credit { font-size: 11.5px; color: var(--text-muted); margin: 0; padding: 4px 12px 8px; text-align: right; }
+.ds-sim .at-inset-credit { font-size: 12px; color: var(--text-muted); margin: 0; padding: 4px 12px 8px; text-align: right; }
 .ds-sim .at-inset-box { fill: rgba(255, 146, 43, .12); stroke: #e8590c; stroke-width: 2; cursor: pointer; pointer-events: all; }
 .ds-sim .at-inset-box-text { font-size: 12px; font-weight: 700; fill: #c2410c; paint-order: stroke fill; stroke: #fff; stroke-width: 3px; cursor: pointer; pointer-events: all; }
+
+/* ---------- 칠판 모드(동아 디자인 board.md) ----------
+   지도 속 지명, 기호, 선, 레이어 글자는 렌더러가 --bk 배로 다시 그린다(mountAtlas → map.setScale, 같은 범위).
+   지도 위에 떠 있는 카드(도구, 축척, 말풍선, 범례, 위치도, 확대 창)는 --bk 로 키우면 지도를 절반 넘게 가려 조작 패널과 같은 --bkp 로 통째로 키운다
+   (인라인 자리 left·top 은 ui.js 가 zoom 으로 나눠 준다). 원본 쪽 보기와 큰 그래프 창은 무대를 덮는 창이라 --bk. */
+.ds-sim.dc-lesson[data-board="on"] .at-tools, .ds-sim.dc-lesson[data-board="on"] .at-scale, .ds-sim.dc-lesson[data-board="on"] .at-tip,
+.ds-sim.dc-lesson[data-board="on"] .at-legend-panel, .ds-sim.dc-lesson[data-board="on"] .at-locator, .ds-sim.dc-lesson[data-board="on"] .at-inset { zoom: var(--bkp); }
+.ds-sim.dc-lesson[data-board="on"] .at-viewer { zoom: var(--bkp); }
+/* 글자 위계: 주제 칸 안 작은 제목(h3.ds-h2 — 「아시아」, 「학습 목표」)은 목차, 범례 칸 제목(h2)보다 한 단계 작게 */
+.ds-sim .at-topic .ds-h2 { font-size: 13px; }
+/* 칠판 모드: zoom 으로 통째로 키운 지도 위 칸, 큰 그래프 창 안에서는 글자, 단추 토큰을 기본값으로 되돌린다
+   (칠판 토큰은 vh 기준이라 zoom 안에서 한 번 더 커져 제목이 두 배가 된다, theme.css .ds-panel 과 같은 방식) */
+.ds-sim.dc-lesson[data-board="on"] .at-tools,
+.ds-sim.dc-lesson[data-board="on"] .at-scale,
+.ds-sim.dc-lesson[data-board="on"] .at-tip,
+.ds-sim.dc-lesson[data-board="on"] .at-legend-panel,
+.ds-sim.dc-lesson[data-board="on"] .at-locator,
+.ds-sim.dc-lesson[data-board="on"] .at-inset,
+.ds-sim.dc-lesson[data-board="on"] .at-viewer,
+.ds-sim.dc-lesson[data-board="on"] .at-wg,
+.ds-sim.dc-lesson[data-board="on"] .at-wp,
+.ds-sim.dc-lesson[data-board="on"] .at-wq {
+  --fs-caption: 0.8125rem; --fs-small: 0.875rem; --fs-body: 1rem; --fs-body-lg: 1.125rem;
+  --fs-title-s: 1.25rem; --fs-title: 1.5rem; --fs-title-l: 1.875rem;
+  --btn-h-l: 3.5rem; --btn-fs-l: 1.25rem; --btn-px-l: 1.5rem;
+  --btn-h: 3rem; --btn-fs: 1.125rem; --btn-px: 1.25rem;
+  --btn-h-s: 2.75rem; --btn-fs-s: 1rem; --btn-px-s: 1.125rem;
+  --field-h: 3rem; --field-h-s: 2.75rem; --row-h: 3.5rem;
+}

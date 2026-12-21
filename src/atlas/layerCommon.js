@@ -51,3 +51,16 @@ export function hoverClass(itemOf) {
   onHover.current = () => hovered;
   return onHover;
 }
+
+/** 칠판 모드: 요소 자신에 걸린 CSS zoom(무대 위 카드는 --bkp 로 키운다). 자리(left·top)를 인라인으로 줄 때 나눈다 — zoom 이 left 까지 키우므로. 없으면 1. */
+export function cssZoom(el) {
+  if (!el || typeof getComputedStyle !== 'function') return 1;
+  try { const z = parseFloat(getComputedStyle(el).zoom); return z > 0 ? z : 1; } catch { return 1; }
+}
+
+/** 칠판 모드: 무대 지도 SVG(.at-overlay)의 지도 px → 무대 CSS px 배율(렌더러 setScale). 레이어 기호 상자(labelObstacles)를 무대 부품과 견줄 때 곱한다. */
+export function mapScaleIn(stageEl) {
+  const svg = stageEl?.querySelector?.('.at-overlay');
+  const vb = svg?.viewBox?.baseVal, w = svg?.getBoundingClientRect?.().width;
+  return vb && vb.width > 0 && w > 0 ? w / vb.width : 1;
+}

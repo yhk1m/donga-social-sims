@@ -95,7 +95,7 @@ export function symbolInset(stage, { outline, points, legend = null, legendItems
   const scale = s('g', { class: 'at-inset-scale', transform: `translate(12,${P.height - 14})` },
     s('path', { class: 'at-inset-scale-line', d: `M0,-5V0H${barW.toFixed(1)}V-5` }),
     s('text', { class: 'at-inset-scale-text', x: 0, y: -8 }, '0'), s('text', { class: 'at-inset-scale-text', x: barW.toFixed(1), y: -8, 'text-anchor': 'middle' }, `${km}km`));
-  const svg = s('svg', { class: 'at-inset-svg', viewBox: `0 0 ${P.width} ${P.height}`, role: 'img', 'aria-label': `${title} — 기호 ${feats.length}개` },
+  const svg = s('svg', { class: 'at-inset-svg', viewBox: `0 0 ${P.width} ${P.height}`, role: 'img', 'aria-label': `${title}: 기호 ${feats.length}개` },
     s('rect', { class: 'at-inset-sea', x: 0, y: 0, width: P.width, height: P.height }), land, roads, names, syms.map((q) => q.c), scale);
   const close = h('button', { class: 'ds-btn at-inset-close', type: 'button', 'aria-label': '확대 창 닫기', title: '닫기(Esc)', on: { click: () => hide() } }, icon('close'));
   const legendRow = legendItems.length ? h('ul', { class: 'at-inset-legend', 'aria-label': '범례' }, legendItems.map((e) => h('li', { class: 'at-inset-legend-item' },

@@ -13,7 +13,7 @@
 .ds-sim .at-wg-list { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .ds-sim .at-wg-flat {
   display: inline-flex; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 700; padding: 4px 6px; white-space: nowrap;
-  min-height: 36px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-press), var(--shadow-2); border-radius: var(--r-control);
+  min-height: var(--touch); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-press), var(--shadow-2); border-radius: var(--r-control);
 }
 .ds-sim .at-wg-flat:hover { box-shadow: inset 0 0 0 2px var(--accent), var(--shadow-2); }
 .ds-sim .at-wg-flat .ds-icon { width: 14px; height: 14px; }
@@ -66,3 +66,6 @@
 .ds-sim .at-wg.is-narrow[data-place="right"] .at-wg-pop { left: auto; right: 0; }
 .ds-sim .at-wg.is-narrow[data-place="bottom"] .at-wg-pop { top: auto; bottom: 50px; }
 @media (prefers-reduced-motion: reduce) { .ds-sim .at-wg-pic { transition: none; } .ds-sim .at-wg-btn:hover .at-wg-pic { transform: none; } }
+
+/* 칠판 모드: 지도 위 카드라 조작 패널과 같은 --bkp 로 통째로 키운다(자리는 worldGlobe.js 가 zoom 으로 나눔) */
+.ds-sim.dc-lesson[data-board="on"] .at-wg { zoom: var(--bkp); }

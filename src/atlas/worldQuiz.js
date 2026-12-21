@@ -18,6 +18,8 @@ import { h, s, icon } from '../shared/dom.js';
 import { registerLayerType } from './layerRef.js';
 import { countryLevel } from './countryClass.js';
 import { mulberry32, quizOptions } from './uiCore.js';
+import { cssZoom, mapScaleIn } from './layerCommon.js';
+import { setFeedback } from './quiz.js';
 import './worldQuiz.css';
 
 /** 꼬리표 상자(px): 글자 크기·안쪽 여백·글자 폭 어림(한글 1em, 그 밖 0.6em) */
@@ -143,9 +145,10 @@ export function withContinentQuiz(layer, data, { map = null, countryFeatures = n
     if (!sr || !pr || !(sr.width > 0) || !(pr.width > 0)) return;
     const ui = allIn(stageEl, Object.keys(STAGE_UI), panel).filter((x) => !x.hidden).map((x) => [x.getBoundingClientRect(), STAGE_UI[Object.keys(STAGE_UI).find((c) => x.classList.contains(c))]])
       .filter(([r]) => r.width > 0 && r.height > 0).map(([r, wt]) => [r.left - sr.left, r.top - sr.top, r.left - sr.left + r.width, r.top - sr.top + r.height, wt]);
-    const p = placePanel(sr.width, sr.height, pr.width, pr.height, [...boxes, ...ui], { prefer: corner });
+    const mk = mapScaleIn(stageEl), zk = cssZoom(panel); // 칠판 모드: 꼬리표 상자는 지도 px, 칸 자리는 zoom 으로 나눔
+    const p = placePanel(sr.width, sr.height, pr.width, pr.height, [...boxes.map((b) => b.map((v) => v * mk)), ...ui], { prefer: corner });
     corner = p.corner;
-    panel.style.left = `${p.left}px`; panel.style.top = `${p.top}px`;
+    panel.style.left = `${p.left / zk}px`; panel.style.top = `${p.top / zk}px`;
     panel.setAttribute('data-corner', p.corner);
   }
   function tagEl(t) {
@@ -216,10 +219,10 @@ export function withContinentQuiz(layer, data, { map = null, countryFeatures = n
       solved.add(cur);
       for (const b of opts.children) { b.disabled = true; if (b === btn) b.classList.add('is-right'); }
       const t = tags.find((x) => x.cls === cur);
-      feedback.textContent = `정답! ${nameText(t)}`;
+      setFeedback(feedback, true, `정답이에요. ${nameText(t)}`);
     } else {
       btn.disabled = true; btn.classList.add('is-wrong');
-      feedback.textContent = '아쉽다. 다른 보기를 다시 골라 보자.';
+      setFeedback(feedback, false, '아쉬워요. 다른 보기를 다시 골라 보세요.');
     }
     updateScore();
     paintAll();
@@ -247,9 +250,9 @@ export function withContinentQuiz(layer, data, { map = null, countryFeatures = n
     if (typeof cls === 'string' && cls.startsWith('group:')) cls = null; // 묶음 고름(3f 지구본 단추 「아메리카」)은 한 대륙 목록이 아님
     const list = cls && !isOcean(cls) ? (layer.names?.[cls] || []) : [];
     namesTitle.textContent = cls && !isOcean(cls) ? `${labelOf.get(cls)}의 나라 ${list.length}` : '대륙별 나라';
-    namesHint.textContent = !cls ? '대륙을 고르면(꼬리표, 범례, 지도의 나라 누르기) 그 대륙에 있는 나라 이름이 여기에 보입니다.'
-      : isOcean(cls) ? `${labelOf.get(cls)}은 대양이에요. 대륙을 고르면 나라 이름이 보입니다.`
-        : list.length ? '이름을 누르면 지도가 그 나라로 옮겨 갑니다.' : '교과서 지도에 쓰인 나라 이름이 없습니다.';
+    namesHint.textContent = !cls ? '대륙을 고르면(꼬리표, 범례, 지도의 나라 누르기) 그 대륙에 있는 나라 이름이 여기에 보여요.'
+      : isOcean(cls) ? `${labelOf.get(cls)}은 대양이에요. 대륙을 고르면 나라 이름이 보여요.`
+        : list.length ? '이름을 누르면 지도가 그 나라로 옮겨 가요.' : '교과서 지도에 쓰인 나라 이름이 없어요.';
     namesList.replaceChildren(...list.map((nm) => h('button', {
       class: 'ds-btn at-wq-name', type: 'button', title: `지도: ${nm}`, on: { click: () => fly(nm) },
     }, nm)));

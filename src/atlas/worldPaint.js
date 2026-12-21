@@ -18,6 +18,7 @@ import { registerLayerType } from './layerRef.js';
 import { coloringLayer, largestPart, areaPx, PALETTE } from './quiz.js';
 import { countryLevel } from './countryClass.js';
 import { topicViewLayer } from './polarExtra.js';
+import { cssZoom } from './layerCommon.js';
 import './worldPaint.css';
 
 /** 칠하기 설정: 작은 나라 동그라미(넓이 기준 — 아프리카 U4-3e 꼴), 키리바시 = 타라와(오세아니아 U6-9 와 같은 값), 칠 불투명도 */
@@ -88,7 +89,7 @@ export function paintToolLayer(id, data, { map = null, countryFeatures = null, l
   // ── 팔레트 칸 ──
   const swatches = PALETTE.map((c, i) => h('button', {
     class: 'at-wp-color', type: 'button', style: { background: c }, 'aria-pressed': 'false',
-    'aria-label': `색 ${i + 1} — ${COLOR_NAMES[i] ?? c}`, title: `${COLOR_NAMES[i] ?? c}으로 칠하기`,
+    'aria-label': `색 ${i + 1}: ${COLOR_NAMES[i] ?? c}`, title: `${COLOR_NAMES[i] ?? c}으로 칠하기`,
     on: { click: (e) => { e.stopPropagation?.(); pick(c); } },
   }));
   const eraser = h('button', {
@@ -146,7 +147,8 @@ export function paintToolLayer(id, data, { map = null, countryFeatures = null, l
     placed = p;
     panel.setAttribute('data-mode', p.mode);
     panel.setAttribute('data-place', p.place);
-    panel.style.left = `${p.left}px`; panel.style.top = `${p.top}px`;
+    const zk = cssZoom(panel); // 칠판 모드: zoom 이 left·top 까지 키우므로 나눔
+    panel.style.left = `${p.left / zk}px`; panel.style.top = `${p.top / zk}px`;
   }
 
   // 나라 누르기: 바탕 지도 나라(layerId 'basemap') 또는 이 레이어의 작은 나라 동그라미(hit)
@@ -162,6 +164,7 @@ export function paintToolLayer(id, data, { map = null, countryFeatures = null, l
     const proj = path.projection?.();
     if (!proj) return;
     const W = view?.width ?? Infinity, H = view?.height ?? Infinity, cands = [];
+    const lim = PAINT.smallPx / (view?.scale || 1); // 「작다」는 화면 CSS px 기준(칠판 모드 배율 view.scale)
     for (const f of countries) {
       const iso = f?.properties?.iso;
       if (!iso) continue;
@@ -169,7 +172,7 @@ export function paintToolLayer(id, data, { map = null, countryFeatures = null, l
       const big = parts.get(iso);
       if (!big || proj.hidden?.(big.c)) continue;
       const px = areaPx(proj, big);
-      if (px == null || px >= PAINT.smallPx) continue;
+      if (px == null || px >= lim) continue;
       const q = proj(big.c);
       if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) continue;
       cands.push({ iso, x: q[0], y: q[1], px, c: layer.colorOf(iso) });

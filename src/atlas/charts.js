@@ -203,7 +203,7 @@ function extraNote(spec) {
 export function renderChart(container, spec, { title = undefined, source = true } = {}) {
   const plan = chartPlan(spec);
   const name = title === false ? null : (title ?? spec.title);
-  const label = [spec.title, spec.subtitle].filter(Boolean).join(' — ') || spec.id;
+  const label = [spec.title, spec.subtitle].filter(Boolean).join(': ') || spec.id;
   let body;
   try {
     if (plan.via === 'csat') body = csatCanvas(spec, plan, label);
@@ -216,7 +216,7 @@ export function renderChart(container, spec, { title = undefined, source = true 
     else body = h('p', { class: 'ds-note' }, `그릴 수 없는 그래프 종류: ${spec?.type}`);
   } catch (err) {
     console.error(`그래프 ${spec?.id} 그리기 실패`, err);
-    body = h('p', { class: 'ds-note' }, '그래프를 그리지 못했습니다.');
+    body = h('p', { class: 'ds-note' }, '그래프를 그리지 못했어요.');
   }
   const note = extraNote(spec);
   const el = h('figure', { class: `at-chart at-chart-${plan.via}`, 'data-chart': spec.id },
@@ -267,7 +267,7 @@ export function barPicker(container, spec, { onExpand = null, current = 0, title
     const ticks = [0, 25, 50, 75, 100].filter((v) => v <= total).map((v) => s('g', {},
       s('line', { class: 'at-ct-grid', x1: x(v), x2: x(v), y1: top + barH, y2: top + barH + 4 }),
       txt(x(v), top + barH + 15, String(v), { 'text-anchor': v === 0 ? 'start' : v === total ? 'end' : 'middle', class: 'at-ct at-ct-tick' })));
-    const svg = s('svg', { class: 'at-chart-svg at-barpick-svg', viewBox: `0 0 ${W} ${top + barH + 20}`, role: 'img', 'aria-label': `${spec.title} — ${r.category}` }, cells, ticks);
+    const svg = s('svg', { class: 'at-chart-svg at-barpick-svg', viewBox: `0 0 ${W} ${top + barH + 20}`, role: 'img', 'aria-label': `${spec.title}: ${r.category}` }, cells, ticks);
     const tot = totalText(r.total);
     box.replaceChildren(
       h('div', { class: 'at-barpick-head' }, h('span', { class: 'at-barpick-cat' }, r.category), tot ? h('span', { class: 'at-barpick-total' }, tot) : null),

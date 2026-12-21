@@ -71,7 +71,7 @@ export function flyInterpolator(a, b, width, height) {
  * 반환: { get(), set(t)(이벤트 없음), extent([[0,0],[w,h]]), translateExtent(te), constrain(t), flyTo(t, ms), interrupt(), destroy() }
  * 끌기·두 손가락은 Pointer Events(touch-action: none 필요), 끌기가 시작될 때만 포인터를 잡는다(그냥 누르면 레이어 요소의 click 이 그대로 감).
  */
-export function createZoomer(el, { scaleExtent = [1, 40], slack = () => [0, 0], onStart = () => {}, onZoom = () => {}, onEnd = () => {}, pan } = {}) {
+export function createZoomer(el, { scale = () => 1, scaleExtent = [1, 40], slack = () => [0, 0], onStart = () => {}, onZoom = () => {}, onEnd = () => {}, pan } = {}) {
   let T = { k: 1, x: 0, y: 0 };
   let ext = [[0, 0], [1, 1]], tex = [[-Infinity, -Infinity], [Infinity, Infinity]];
   const pointers = new Map(); // id → [x, y]
@@ -79,7 +79,8 @@ export function createZoomer(el, { scaleExtent = [1, 40], slack = () => [0, 0], 
   let wheelTimer = 0, wheeling = false, suppressUntil = 0;
   let anim = null; // {raf, src}
 
-  const local = (e) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  // scale(): 칠판 모드 배율(렌더러 setScale) — 화면 CSS px 를 지도 px 로
+  const local = (e) => { const r = el.getBoundingClientRect(), k = scale() || 1; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
   const constrain = (t) => constrainTransform(t, ext, tex, scaleExtent, slack(clamp(t.k, scaleExtent[0], scaleExtent[1])));
   const apply = (t, src) => {
     const c = constrain(t);

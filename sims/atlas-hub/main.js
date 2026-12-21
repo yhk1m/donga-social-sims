@@ -56,7 +56,7 @@ export default function mount(root) {
   const published = units.filter((u) => u.status === 'published');
   const wrap = h('div', { class: 'ah-wrap' },
     h('div', { class: 'ah-top' },
-      h('p', { class: 'ah-lead' }, '단원별 인터랙티브 지도입니다. 지도의 대륙과 바다, 또는 카드를 누르면 그 단원의 최신 버전이 새 창에서 열립니다.'),
+      h('p', { class: 'ah-lead' }, '단원별 인터랙티브 지도예요. 지도의 대륙과 바다, 또는 카드를 누르면 그 단원의 최신 버전이 새 창에서 열려요.'),
       h('span', { class: 'ah-count' }, `공개 ${published.length}개 단원 / ${units.length}개`),
     ),
     h('div', { class: 'ah-map', 'data-theme': 'light' }, render(worldTree(units, world, { newTab: true }))),

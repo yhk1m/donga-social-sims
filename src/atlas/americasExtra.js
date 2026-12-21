@@ -463,7 +463,8 @@ export function compareOutlineLayer(id, data, { map = null, layerId = id, z = LA
   let at = home.slice(), shape = null, root = null, path = null, text = null, svg = null, btn = null, drag = null;
   const geometry = () => shape || (shape = mapGeom(geom, moveTo(c0, at)));
   const go = (p) => { at = p; shape = null; map?.refreshLayer(layerId); };
-  const local = (e) => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  // 칠판 모드: 화면 CSS px → 지도 px(viewBox 배율)
+  const local = (e) => { const r = svg.getBoundingClientRect(), vb = svg.viewBox?.baseVal, k = vb && vb.width > 0 && r.width > 0 ? r.width / vb.width : 1; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
   const stop = (e) => { e.stopPropagation(); e.preventDefault(); };
   const ring = (on) => { setAttr(path, 'stroke', on ? '#1a73e8' : '#3c4f5e'); setAttr(path, 'stroke-width', on ? 2.5 : 1); };
 
@@ -491,7 +492,7 @@ export function compareOutlineLayer(id, data, { map = null, layerId = id, z = LA
         click: stop,
       } });
     text = s('g', { class: 'at-outline-label', 'pointer-events': 'none' });
-    root = s('g', { class: 'at-outline', role: 'button', tabindex: 0, 'aria-label': `${name} — 끌거나 방향키로 옮김`, style: { outline: 'none' },
+    root = s('g', { class: 'at-outline', role: 'button', tabindex: 0, 'aria-label': `${name}: 끌거나 방향키로 옮김`, style: { outline: 'none' },
       on: {
         keydown(e) {
           const d = OUTLINE_KEYS[e.key];

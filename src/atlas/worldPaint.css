@@ -17,7 +17,7 @@
 .ds-sim .at-wp-erase { display: grid; place-items: center; background: var(--surface); color: var(--text-strong); }
 .ds-sim .at-wp-erase .ds-icon { width: 17px; height: 17px; }
 .ds-sim .at-wp-color[aria-pressed=true], .ds-sim .at-wp-erase[aria-pressed=true] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
-.ds-sim .at-wp-clear { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; font-size: 12.5px; padding: 0 10px; }
+.ds-sim .at-wp-clear { display: inline-flex; align-items: center; gap: 4px; min-height: var(--touch); font-size: 12.5px; padding: 0 10px; }
 .ds-sim .at-wp-clear .ds-icon { width: 15px; height: 15px; }
 .ds-sim .at-wp-count { font-size: 12px; color: var(--text-muted); min-width: 5.5em; }
 /* 세로 열(휴대폰) */
@@ -31,3 +31,6 @@
 }
 .ds-sim .at-wp[data-mode="col"] .at-wp-clear { padding: 5px; }
 @media (prefers-reduced-motion: reduce) { .ds-sim .at-wp-color, .ds-sim .at-wp-erase { transition: none; } }
+
+/* 칠판 모드: 지도 위 카드라 조작 패널과 같은 --bkp 로 통째로 키운다(자리는 worldPaint.js 가 zoom 으로 나눔) */
+.ds-sim.dc-lesson[data-board="on"] .at-wp { zoom: var(--bkp); }

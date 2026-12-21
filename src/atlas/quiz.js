@@ -8,11 +8,21 @@
 // 색칠하기: 팔레트 색을 고르고 지도에서 나라를 누르면 그 색으로 칠한다(같은 색으로 다시 누르면 지움, 지우개). 17쪽 나라(46개)만 칠한다.
 // 이름 맞히기: 무작위 나라 하나를 칠해 강조하고 그 둘레로 화면을 옮긴 뒤 보기 4개. 맞힌 수/푼 수.
 import { geoArea, geoBounds, geoCentroid } from 'd3-geo';
-import { h, icon } from '../shared/dom.js';
+import { h, s as svgEl, icon } from '../shared/dom.js';
 import { indexGeometry, clipIndexed } from './geoClip.js';
 import { mulberry32, quizOptions, pickNext, shuffle, photoCropStyle } from './uiCore.js';
 import { imageUrl } from './ui.js';
 import { segButtons } from './seg.js';
+
+/**
+ * 맞음, 틀림 알림 한 줄: 색만으로 알리지 않게(동아 디자인) 선 아이콘(맞음 ✓ 초록 positive, 틀림 × critical) + 문구.
+ * 다음 문제에서 textContent 를 비우면 아이콘도 함께 지워진다.
+ */
+export function setFeedback(el, ok, text) {
+  const mark = svgEl('svg', { class: `at-quiz-mark ${ok ? 'is-right' : 'is-wrong'}`, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+    ok ? svgEl('polyline', { points: '20 6 9 17 4 12' }) : [svgEl('line', { x1: 6, y1: 6, x2: 18, y2: 18 }), svgEl('line', { x1: 18, y1: 6, x2: 6, y2: 18 })]);
+  el.replaceChildren(mark, h('span', {}, text));
+}
 
 export const PALETTE = ['#f4a3a8', '#f9c784', '#fbe79a', '#b8dea0', '#9ccbe8', '#c3b1e1'];
 const TARGET = { fill: '#ff922b', stroke: '#c2410c' };
@@ -119,12 +129,13 @@ export function coloringLayer(features, { id = 'coloring', z = 12, alpha = 0.85,
     // 뒷면(u5·u6 지구본·극 중심 — hidden 있음)은 투영 못 함(null)으로: raw 투영은 뒷면 점을 원판 안 거울 자리에 돌려줌
     const proj = p0.hidden ? (ll) => (p0.hidden(ll) ? null : p0(ll)) : p0;
     const W = view?.width ?? Infinity, H = view?.height ?? Infinity;
+    const lim = smallPx / (view?.scale || 1); // 「작다」는 화면 CSS px 기준(칠판 모드에서 지도 px 1 = CSS scale px) — 동그라미 크기는 지도 px 그대로(칠판에서 더 큼)
     for (const iso of smallIsos || [...(byIso['50']?.keys() || [])]) {
       const inf = infoOf(iso, view);
       if (!inf) continue;
       if (smallMetric === 'area') {
         const big = inf.big, px = big && areaPx(proj, big);
-        if (px == null || px >= smallPx) continue;
+        if (px == null || px >= lim) continue;
         drawMark(ctx, iso, proj(big.c), W, H);
         continue;
       }
@@ -136,7 +147,7 @@ export function coloringLayer(features, { id = 'coloring', z = 12, alpha = 0.85,
         if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) { ok = false; break; }
         x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]);
       }
-      if (!ok || Math.max(x1 - x0, y1 - y0) >= smallPx) continue;
+      if (!ok || Math.max(x1 - x0, y1 - y0) >= lim) continue;
       drawMark(ctx, iso, proj(inf.c), W, H);
     }
   }
@@ -232,7 +243,7 @@ export function coloringQuiz(map, layer, names, { seed = Date.now() % 1e9, onSco
   updateScore();
 
   function ask() {
-    if (!names.length) { cur = null; opts.replaceChildren(); feedback.textContent = '문제로 낼 나라가 없습니다.'; return; } // 빈 목록 지킴
+    if (!names.length) { cur = null; opts.replaceChildren(); feedback.textContent = '문제로 낼 나라가 없어요.'; return; } // 빈 목록 지킴
     cur = pickNext(names, rand, cur);
     answered = false;
     feedback.textContent = '';
@@ -255,7 +266,7 @@ export function coloringQuiz(map, layer, names, { seed = Date.now() % 1e9, onSco
       else if (b === btn) b.classList.add('is-wrong');
       b.disabled = true;
     }
-    feedback.textContent = ok ? `정답! ${cur.name}의 수도는 ${cur.capital ?? '—'}이다.` : `아쉽다. 정답은 ${cur.name}(수도 ${cur.capital ?? '—'})이다.`;
+    setFeedback(feedback, ok, ok ? `정답이에요. ${cur.name} 수도: ${cur.capital ?? '없음'}` : `아쉬워요. 정답은 ${cur.name}(수도 ${cur.capital ?? '없음'})`);
     updateScore();
   }
 
@@ -329,7 +340,7 @@ export function heritageQuiz(markers, { seed = Date.now() % 1e9, onFocus = null 
   const kindSeg = segButtons([['country', '어느 나라?'], ['religion', '어느 종교?']], { onPick: (v) => setKind(v), label: '묻는 것', current: kind });
   const updateScore = () => { scoreOut.textContent = `맞힌 수 ${score.right} / ${score.total}`; };
   function ask() {
-    if (!order.length) { cur = null; opts.replaceChildren(); photoBox.replaceChildren(); feedback.textContent = '문제로 낼 세계유산이 없습니다.'; return; } // 빈 목록 지킴
+    if (!order.length) { cur = null; opts.replaceChildren(); photoBox.replaceChildren(); feedback.textContent = '문제로 낼 세계유산이 없어요.'; return; } // 빈 목록 지킴
     k = (k + 1) % order.length;
     if (k === 0 && cur) order = shuffle(items, rand);
     cur = order[k];
@@ -356,7 +367,7 @@ export function heritageQuiz(markers, { seed = Date.now() % 1e9, onFocus = null 
       else if (b === btn) b.classList.add('is-wrong');
       b.disabled = true;
     }
-    feedback.textContent = `${ok ? '정답!' : '아쉽다.'} ${cur.title}: ${cur.quiz.country}(${(cur.quiz.religions || []).join(', ')})`;
+    setFeedback(feedback, ok, `${ok ? '정답이에요.' : '아쉬워요.'} ${cur.title}: ${cur.quiz.country}(${(cur.quiz.religions || []).join(', ')})`);
     if (capEl) capEl.textContent = `${cur.photo?.pin ?? ''} ${cur.title ?? ''}`.trim();
     updateScore();
   }

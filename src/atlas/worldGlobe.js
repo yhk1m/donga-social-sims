@@ -21,6 +21,7 @@ import { specialView } from './polarExtra.js';
 import { baseOptions, baseModeOf } from './natural.js';
 import { imageUrl } from './ui.js';
 import { withContinentQuiz } from './worldQuiz.js';
+import { cssZoom, mapScaleIn } from './layerCommon.js';
 import './worldGlobe.css';
 
 /** 교과서 차례 단추 묶음. cls 가 배열이면 그 대륙들을 함께 고름(legendState.toggleGroup), center 가 있으면 자료 centers 대신(까닭은 GLOBE_WHY). */
@@ -228,7 +229,8 @@ export function withGlobeButtons(layer, set, { map = null, idleHidden = false, m
       .map(([r, x]) => [r.left - sr.left, r.top - sr.top, r.right - sr.left, r.bottom - sr.top, STAGE_UI[cls.find((c) => x.classList.contains(c))], x]);
     const zoom = ui.find((o) => o[5].classList.contains('at-tools-zoom')) || ui.find((o) => o[5].classList.contains('at-tools-card'));
     const anchorTop = zoom ? Math.round(zoom[3] + 8) : GAP;
-    const tags = (layer.labelObstacles?.() || []).map((b) => [b[0], b[1], b[2], b[3], TAG_WEIGHT]);
+    const mk = mapScaleIn(stageEl); // 칠판 모드: 레이어 상자는 지도 px
+    const tags = (layer.labelObstacles?.() || []).map((b) => [b[0] * mk, b[1] * mk, b[2] * mk, b[3] * mk, TAG_WEIGHT]);
     setNarrow(sr.width < GLOBE_NARROW);
     const sizes = {};
     if (narrow) { // 접기 단추만 자리를 차지(펼친 칸은 그 아래로 떠 있음)
@@ -248,7 +250,8 @@ export function withGlobeButtons(layer, set, { map = null, idleHidden = false, m
     place0 = p;
     box.setAttribute('data-mode', p.mode);
     box.setAttribute('data-place', p.side);
-    box.style.left = `${p.left}px`; box.style.top = `${p.top}px`;
+    const zk = cssZoom(box); // 칠판 모드: zoom 이 left·top 까지 키우므로 나눔
+    box.style.left = `${p.left / zk}px`; box.style.top = `${p.top / zk}px`;
   }
 
   // ── 회전 ──

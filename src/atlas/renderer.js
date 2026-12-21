@@ -27,6 +27,9 @@
 //   map.setOptions({ graticule, labels, relief, tint, natural, tintSelection }), map.options(사본), map.setReliefDrawer(fn), map.setTintDrawer(fn), map.tintReady,
 //   map.setNaturalDrawer(fn), map.naturalReady(자연색 — natural 이 켜져 있고 붙었으면 고도 색 대신 그 자리에, 음영 훅에는 natural: true),
 //   map.redraw()(전체 다시 그림 + 지명), map.destroy(), map.destroyed
+//   map.setScale(k)  칠판 모드 배율(동아 디자인 board.md): 지도 좌표 1px 을 화면 CSS k px 로 그린다(지명·기호·선·레이어 글자가 모두 k 배, 같은 범위).
+//     W, H 와 레이어가 받는 view·xy 는 이 「지도 px」 단위다(무대 CSS px ÷ k). 캔버스는 장치 화소를 그대로 써서 흐려지지 않는다.
+//     map.scale(지금 k) — 무대 위 DOM(말풍선 등)에 지도 xy 를 놓을 때 곱한다. flyTo·fitBounds 의 offset 은 무대 CSS px 로 받는다. k = 1 이면 예전과 같다.
 //     (destroy 뒤에는 setOptions·setReliefDrawer·setPlaces·invalidate·refreshLayer 가 아무것도 하지 않는다)
 //   map.layers(읽기 전용 getter, z 순서 배열 사본), map.stats(읽기 전용 getter, 시간 측정: render[{ms, detail, k, key, parts}]·labels·
 //     morphFrames·interactiveFrames·countryIndexMs)
@@ -110,6 +113,7 @@ export function createMap(stage, { basemap, places = [], unitBoxes, unitBounds, 
 
   // ---------- 상태 ----------
   let W = 0, H = 0, dpr = 1;
+  let sk = 1; // 칠판 모드 배율(setScale) — 지도 px 1 = 무대 CSS sk px
   let key = projection, cLon = centerLon;
   let base = null; // 무대에 지구 전체를 맞춘 기준 투영
   let baseId = 0;   // 기준 투영을 새로 만들 때마다(setBase — 도법·중심 경도·크기) 1 늘림. view.baseId → relief.sameView 가 견줌(격자 나눠 쓰기)
@@ -206,8 +210,8 @@ export function createMap(stage, { basemap, places = [], unitBoxes, unitBounds, 
   // 확대하면(k ≥ 2) 화면의 30% 까지 지도 밖 빈 곳 허용 — 구드·로빈슨에서 아시아를 가운데에 둘 수 있게. k=1 은 세계 전체 고정.
   const slack = (k) => { const f = Math.min(1, Math.max(0, k - 1)) * SLACK; return [f * W, f * H]; };
   // 끌기: 등록 도법이 pan 을 가지면(지구본 — americasExtra) 옮기는 대신 그 도법 상태(회전)를 바꾸고 기준 투영을 다시 만든다(rebase 는 undefined → !rebase() 참)
-  const zb = createZoomer(svg, { scaleExtent: [K_MIN, K_MAX], slack, onStart: onZoomStart, onZoom, onEnd: onZoomEnd, pan: (dx, dy) => PROJECTIONS[key].pan?.(dx, dy, T.k) && !rebase() });
-  const local = (e) => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const zb = createZoomer(svg, { scale: () => sk, scaleExtent: [K_MIN, K_MAX], slack, onStart: onZoomStart, onZoom, onEnd: onZoomEnd, pan: (dx, dy) => PROJECTIONS[key].pan?.(dx, dy, T.k) && !rebase() });
+  const local = (e) => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / sk, (e.clientY - r.top) / sk]; };
   svg.addEventListener('click', onClick);
   svg.addEventListener('pointermove', onPointerMove);
   svg.addEventListener('pointerleave', onPointerLeave);
@@ -542,7 +546,7 @@ export function createMap(stage, { basemap, places = [], unitBoxes, unitBounds, 
     const pv = vp, w = W, hh = H;
     let c, cDone = false, km, kmDone = false;
     viewCache = {
-      key, centerLon: cLon, k: T.k, x: T.x, y: T.y, width: w, height: hh, detail, moving: mode !== 'idle', projection: pv, geoRect: rect, baseId,
+      key, centerLon: cLon, k: T.k, x: T.x, y: T.y, width: w, height: hh, scale: sk, detail, moving: mode !== 'idle', projection: pv, geoRect: rect, baseId,
       get center() { if (!cDone) { c = pv ? centerOf(pv, w, hh) : null; cDone = true; } return c; },
       get kmPerPx() { if (!kmDone) { km = pv ? kmPerPx(pv, [w / 2, hh / 2]) : null; kmDone = true; } return km; },
     };
@@ -629,7 +633,7 @@ export function createMap(stage, { basemap, places = [], unitBoxes, unitBounds, 
       for (let i = 0; i <= 4 && !any; i++) for (let j = 0; j <= 4 && !any; j++) any = !!project0(base, [w0 + ((e1 - w0) * i) / 4, s0 + ((n0 - s0) * j) / 4]);
       if (!any) { warnOnce(`fitBounds: 이 도법(${key})에서 투영할 수 없는 범위라 보기를 그대로 둠: ${JSON.stringify(target.bounds)}`); return null; }
       const t = fitBoundsTransform(base, b, W, H, target.pad ?? FIT_PAD, { minK: K_MIN, maxK: K_MAX });
-      if (target.offset) { t.x += target.offset[0] || 0; t.y += target.offset[1] || 0; }
+      if (target.offset) { t.x += (target.offset[0] || 0) / sk; t.y += (target.offset[1] || 0) / sk; } // offset 은 무대 CSS px
       return constrain(t);
     }
     const center = target.center || (vp && nearCenter(vp, W, H)) || [cLon, 0];
@@ -637,7 +641,9 @@ export function createMap(stage, { basemap, places = [], unitBoxes, unitBounds, 
     if (!t) { warnOnce(`flyTo: 이 도법(${key})에서 투영할 수 없는 가운데라 보기를 그대로 둠: ${JSON.stringify(center)}`); return null; }
     return constrain(t);
   }
+  let lastFly = null; // 마지막 flyTo 목표(setScale 이 애니메이션 중에 배율을 바꿀 때 다시 잡음)
   function flyTo(target, ms = 700) {
+    lastFly = target;
     if (morph) morph.finish();
     if (!W) { pendingView = { target, ms: 0 }; return; }
     const t = targetTransform(target);
@@ -650,8 +656,8 @@ export function createMap(stage, { basemap, places = [], unitBoxes, unitBounds, 
   // ---------- 크기 ----------
   function resize() {
     const r = stage.getBoundingClientRect();
-    const nw = Math.round(r.width), nh = Math.round(r.height);
-    const nd = Math.min(3, window.devicePixelRatio || 1);
+    const nw = Math.round(r.width / sk), nh = Math.round(r.height / sk);
+    const nd = Math.min(3, window.devicePixelRatio || 1) * sk; // 지도 px 하나에 든 장치 화소(칠판 배율까지)
     if (!nw || !nh || (nw === W && nh === H && nd === dpr)) return;
     if (morph) morph.finish(); // 보간 목표 변환(nt)은 옛 크기 기준 — 먼저 끝내고 새 크기에서 가운데·k 를 지킨다
     const center = vp ? nearCenter(vp, W, H) : null, k = T.k, first = !W;
@@ -770,6 +776,20 @@ export function createMap(stage, { basemap, places = [], unitBoxes, unitBounds, 
   return {
     setProjection, setCenterLon, flyTo, fitBounds, rebase, addLayer, removeLayer, clearLayers, project, invert, invalidate, refreshLayer,
     get view() { return viewState(); },
+    /** 칠판 모드 배율(지도 px 1 = 무대 CSS scale px) */
+    get scale() { return sk; },
+    /** 칠판 모드 배율 바꾸기: 같은 가운데·확대 비율로 다시 그린다(글자, 기호, 선이 k 배) */
+    setScale(k) {
+      const nk = Number.isFinite(k) && k > 0 ? Math.round(k * 1000) / 1000 : 1;
+      if (destroyed || nk === sk) return;
+      sk = nk;
+      viewCache = null;
+      // 움직이는 중(범위 맞춤 애니메이션)이면 옛 배율의 목표로 끝나지 않게 목표를 새 배율에서 다시 잡는다
+      const fly = zb.active && lastFly ? lastFly : null;
+      zb.interrupt();
+      resize();
+      if (fly) flyTo(fly, 0);
+    },
     get layers() { return sortLayers(layers.map((x) => x.layer)); },
     get stats() { return stats; },
     /** 음영·고도 색 공유 격자 기록 { hits, misses, renders: [{hits, misses, hookMs, step}] } (확인용) */
