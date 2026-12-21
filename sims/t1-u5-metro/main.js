@@ -1,5 +1,6 @@
 // © 2026 김용현
 // 대도시권 형성 과정 — 가상 도시의 1960~2020년 변화를 시간 슬라이더로 본다.
+// 「가상 도시 | 서울」 세그먼트로 실제 수도권(서울 버전, seoulView.js)으로 바꿔 볼 수 있다. 기본은 가상 도시.
 // 규칙(EMBED_RULES.md): mount(root) 안에서만 DOM 을 만들고(root 밖 접근 없음), innerHTML 없이 h() 로 출력한다.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -12,6 +13,7 @@ import {
   YEAR_MIN, YEAR_MAX, N, USE, STAGES, SATS, LINES, cells, stageAt, lineOpen, satActive,
   makeState, computeState, stats, flows, metroBoundary, boundaryOpacity, SUBURB_R, POP_SCALE,
 } from './model.js';
+import { mountSeoul } from './seoulView.js';
 
 const clampYear = (y) => Math.min(YEAR_MAX, Math.max(YEAR_MIN, y));
 
@@ -34,6 +36,16 @@ export default function mount(root) {
     func: params.get('func') !== '0',
   };
   const st = makeState();
+
+  // ---------- 보기 바꾸기: 가상 도시 | 서울 ----------
+  const modeBtns = [['virtual', '가상 도시'], ['seoul', '서울']].map(([m, label]) => h('button', {
+    class: 'ds-seg-btn', type: 'button', 'aria-pressed': String(m === 'virtual'),
+    on: { click: () => setMode(m) },
+  }, label));
+  const modeBlock = addBlock(panel, h('div', { class: 'ds-seg metro-mode', role: 'group', 'aria-label': '도시 고르기' }, modeBtns));
+  let mode = 'virtual';
+  let seoul = null;
+  let virtualBlocks = [], virtualStageEls = [];
 
   // ---------- 무대 위 글자 ----------
   const hudYear = h('span', { class: 'metro-hud-year' });
@@ -506,11 +518,26 @@ export default function mount(root) {
   resize();
   setYear(view.year);
 
+  virtualBlocks = [...panel.children].filter((el) => el !== modeBlock);
+  virtualStageEls = [...stage.children];
+  function setMode(m) {
+    if (m === mode) return;
+    mode = m;
+    modeBtns.forEach((b, k) => b.setAttribute('aria-pressed', String((k === 0) === (m === 'virtual'))));
+    stop();
+    if (m === 'seoul' && !seoul) seoul = mountSeoul({ stage, panel, initial: Number(params.get('stage') || 1) - 1 });
+    for (const el of virtualBlocks) el.hidden = m !== 'virtual';
+    for (const el of virtualStageEls) el.hidden = m !== 'virtual';
+    if (m === 'seoul') seoul.show(); else { seoul.hide(); resize(); }
+  }
+  root.addEventListener('dc:layout', () => seoul?.relayout());
+
   // ---------- 그리기 반복 ----------
   const clock = new THREE.Clock();
   const YEARS_PER_SEC = 2.4;
   function frame() {
     const dt = Math.min(0.1, clock.getDelta());
+    if (mode !== 'virtual') { requestAnimationFrame(frame); return; }   // 서울 보기는 seoulView.js 가 그린다
     if (view.playing) {
       const next = view.year + dt * YEARS_PER_SEC;
       setYear(next);
@@ -523,4 +550,5 @@ export default function mount(root) {
     requestAnimationFrame(frame);
   }
   frame();
+  if (params.get('city') === 'seoul') setMode('seoul');
 }
