@@ -59,7 +59,7 @@ for (const m of modes.length ? modes : ['1280x720:light:off']) {
       const panel = root.querySelector('.ds-panel');
       const mainB = root.querySelector('.wf-main').getBoundingClientRect();
       const cvB = cv.getBoundingClientRect();
-      return { bk: root.style.getPropertyValue('--bk'), over, panelScroll: panel.scrollHeight - panel.clientHeight, mainBottom: Math.round(mainB.bottom), vh: innerHeight, canvas: [Math.round(cvB.width), Math.round(cvB.height)], status: root.querySelector('.wf-status').textContent };
+      return { bk: root.style.getPropertyValue('--bk'), over, panelScroll: panel.scrollHeight - panel.clientHeight, mainBottom: Math.round(mainB.bottom), vh: innerHeight, canvas: [Math.round(cvB.width), Math.round(cvB.height)], map: (() => { const z = Math.max(4, Math.floor(Math.min(cvB.width / 60, cvB.height / 40) * 4) / 4); return [z * 60, z * 40, Math.round(z * 60 / root.querySelector('.ds-stage').clientWidth * 100) + '%']; })(), status: root.querySelector('.wf-status').textContent };
     })()`);
     const f = `${OUT}/${scene}${process.env.SCROLL ? '-scroll' : ''}-${w}x${h}-${theme}-${board}.png`;
     writeFileSync(f, await c.screenshot());

@@ -25,7 +25,8 @@ const WINDK_NAME = Object.fromEntries(WINDK_ITEMS);
 const DRY_NAME = Object.fromEntries(DRY_ITEMS);
 const TIME_NAME = { day: '낮', night: '밤' };
 const BY_NAME = { cctv: 'AI CCTV', none: '사람이 연기를 보고', village: '마을에 불이 닿아서' };
-const ha = (cells) => `${(cells * CELL_HA).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}ha`;
+// 탄 넓이는 정수로(약 169ha). 1ha 가 안 되면 「1ha 미만」
+const ha = (cells) => { const v = cells * CELL_HA; return !cells ? '0ha' : v < 1 ? '1ha 미만' : `약 ${Math.round(v).toLocaleString('ko-KR')}ha`; };
 const FONT = 'Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 // 알림 아이콘(공통 ICONS 에 없어 여기서 만든다)
 const MARKS = {
@@ -75,14 +76,13 @@ export default function mount(root) {
   const rTime = read('지난 시간'), rArea = read('탄 넓이'), rFind = read('발견까지 걸린 시간'), rVil = read('마을 피해');
   const statusEl = h('p', { class: 'wf-status' });
   const hoverEl = h('p', { class: 'wf-hover', 'aria-hidden': 'true' });
-  const head = h('div', { class: 'wf-head' },
-    h('div', { class: 'wf-reads' }, rTime.el, rArea.el, rFind.el, rVil.el),
-    statusEl);
-  // 지도와 기록 표는 자료 카드 머리의 탭으로 바꿔 본다(지도를 크게 두려고)
+  // 지도와 기록 표는 자료 카드 머리의 탭으로 바꿔 본다(지도를 크게 두려고). 상황 글(왼쪽)과 탭(오른쪽)은 한 줄
   const tabMap = h('button', { type: 'button', class: 'ds-seg-btn', role: 'tab', on: { click: () => setView('map') } }, '지도');
   const tabRec = h('button', { type: 'button', class: 'ds-seg-btn', role: 'tab', on: { click: () => setView('rec') } }, '실행 기록');
-  const tabRow = h('div', { class: 'wf-tabrow' },
-    h('div', { class: 'ds-seg wf-tabs', role: 'tablist', 'aria-label': '지도와 실행 기록' }, tabMap, tabRec), hoverEl);
+  const head = h('div', { class: 'wf-head' },
+    h('div', { class: 'wf-reads' }, rTime.el, rArea.el, rFind.el, rVil.el),
+    h('div', { class: 'wf-bar' }, statusEl,
+      h('div', { class: 'ds-seg wf-tabs', role: 'tablist', 'aria-label': '지도와 실행 기록' }, tabMap, tabRec)));
 
   const canvas = h('canvas', {
     class: 'wf-canvas', tabindex: '0', role: 'application',
@@ -92,13 +92,13 @@ export default function mount(root) {
   const live = h('p', { class: 'dc-sr-only', id: `${pid}-live`, 'aria-live': 'polite' });
   const mapWrap = h('div', { class: 'wf-mapwrap' }, canvas);
   const legend = h('ul', { class: 'wf-legend', 'aria-label': '지도 보기' });
-  const mapBox = h('div', { class: 'wf-mapbox', role: 'tabpanel' }, mapWrap, legend);
+  const mapBox = h('div', { class: 'wf-mapbox', role: 'tabpanel' }, mapWrap, h('div', { class: 'wf-side' }, legend, hoverEl));
 
   const recBox = h('div', { class: 'wf-recbox dc-scroll', tabindex: '0', 'aria-label': '실행 기록 표' });
   const recCard = h('section', { class: 'wf-rec', role: 'tabpanel', 'aria-label': '실행 기록', hidden: true },
     h('div', { class: 'wf-rec-head' }, h('h2', { class: 'wf-rec-title' }, '실행 기록'), h('span', { class: 'wf-rec-sub' }, '조건을 하나씩 바꿔 견줘 보세요. 최근 5번까지 남아요.')),
     recBox);
-  stage.append(head, tabRow, mapBox, recCard, live);
+  stage.append(head, mapBox, recCard, live);
   const ctx = canvas.getContext('2d');
 
   // ───────── 패널 ─────────
@@ -475,7 +475,7 @@ export default function mount(root) {
     if (!col) readColors();
     clear(legend);
     const k = boardK(root);
-    const z = Math.round(20 * k);
+    const z = Math.round(18 * k);
     for (const [look, name] of LEGEND) {
       const cv = h('canvas', { class: 'wf-lsw', width: z * dpr, height: z * dpr, 'aria-hidden': 'true', style: { width: `${z}px`, height: `${z}px` } });
       const g = cv.getContext('2d');
@@ -588,7 +588,7 @@ export default function mount(root) {
       else if (run.detectedAt == null) statusEl.append('불이 번지고 있어요. 아직 아무도 알아채지 못했어요');
       else if (run.step <= run.arriveAt) statusEl.append(findText());
       else statusEl.append(`진화대가 마을에 가까운 불부터 끄고 있어요${night && !x.drone ? '. 밤이라 불 가장자리를 찾기 어려워요' : ''}`);
-      if (st.phase === 'pause') statusEl.append(' (잠깐 멈춤)');
+      if (st.phase === 'pause') statusEl.append(' (멈춤)');
     }
     // 패널: 불씨 자리와 버튼
     spotEl.textContent = x.spot < 0 ? '아직 고르지 않았어요. 지도에서 밭을 눌러 고르세요.' : spotText(x.spot);
@@ -609,6 +609,7 @@ export default function mount(root) {
       const by = r.detectedBy ? BY_NAME[r.detectedBy] : null;
       resultEl.append(
         h('p', { class: 'wf-res-main' }, endText(r)),
+        land.distForest[st.run.s.spot] > BAN_M && r.forest === 0 ? h('p', { class: 'wf-res-fact' }, '숲으로는 번지지 않았어요.') : null,
         h('dl', { class: 'ds-stat wf-res-stat' },
           h('dt', { class: 'ds-stat-k' }, '발견'), h('dd', { class: 'ds-stat-v' }, r.detectMin == null ? '못 찾음' : `${fmtDuration(r.detectMin)}, ${by}`),
           h('dt', { class: 'ds-stat-k' }, '탄 숲'), h('dd', { class: 'ds-stat-v' }, ha(r.forest)),
