@@ -509,13 +509,16 @@ export default function mount(root) {
     for (let k = 0; k < T.length; k++) { const x = xT(T[k]), y = yOf(k * 10); if (k) c.lineTo(x, y); else c.moveTo(x, y); }
     c.stroke();
     c.restore();
-    // 범례
-    const ly = yT + 36;
+    // 범례: 「(점: 멈춤)」까지 한 줄에 안 들어가면(칠판 모드처럼 카드가 좁을 때) 그 부분만 아랫줄로 내린다
     c.textAlign = 'left'; c.font = '12px Pretendard, "Malgun Gothic", sans-serif'; c.fillStyle = '#1d2126';
+    const stopped = end[1] < Z_TOP;
+    const wrap = stopped && c.measureText('집 굴뚝 연기 (점: 멈춤)').width > w - 118 - 8;
+    const ly = wrap ? yT + 33 : yT + 36;
     c.strokeStyle = '#1f6feb'; c.lineWidth = 3; c.beginPath(); c.moveTo(x0 + 12, ly); c.lineTo(x0 + 30, ly); c.stroke();
     c.fillText('둘레 공기', x0 + 34, ly);
     c.strokeStyle = '#c92a2a'; c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(x0 + 96, ly); c.lineTo(x0 + 114, ly); c.stroke(); c.setLineDash([]);
-    c.fillText(end[1] < Z_TOP ? '집 굴뚝 연기 (점: 멈춤)' : '집 굴뚝 연기', x0 + 118, ly);
+    if (wrap) { c.fillText('집 굴뚝 연기', x0 + 118, ly); c.fillText('(점: 멈춤)', x0 + 118, ly + 15); }
+    else c.fillText(stopped ? '집 굴뚝 연기 (점: 멈춤)' : '집 굴뚝 연기', x0 + 118, ly);
     void lid;
   }
   function roundRect(c, x, y, w, hh, r) {
