@@ -25,8 +25,9 @@
 .ds-sim .metro-term { color: var(--accent-3); font-weight: 700; }
 .ds-sim .metro-unit { font-weight: 500; color: var(--text-muted); font-size: var(--fs-caption); margin-left: 2px; }
 .ds-sim .metro-trend { display: inline-block; width: 1em; text-align: center; font-size: var(--fs-caption); }
-.ds-sim .metro-trend.metro-up { color: var(--critical); }
-.ds-sim .metro-trend.metro-down { color: var(--info); }
+/* 늘어남, 줄어듦은 ▲ ▼ 모양으로 구분한다. 위험색, 안내색을 자료 색으로 빌려 쓰지 않는다 */
+.ds-sim .metro-trend.metro-up { color: var(--text-strong); }
+.ds-sim .metro-trend.metro-down { color: var(--text-muted); }
 .ds-sim .metro-chart-box { display: flex; flex-direction: column; gap: 4px; }
 /* 그래프는 흰 바탕으로 그린 자료라 어두운 화면에서도 흰 바탕을 둔다 */
 .ds-sim .metro-chart { width: 100%; height: auto; display: block; border: 1px solid var(--line-strong); border-radius: var(--r-control); background: #fff; }

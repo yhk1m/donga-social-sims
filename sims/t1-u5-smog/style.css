@@ -11,7 +11,7 @@
 .ds-sim .sm-death-k { font-size: calc(12px * var(--bk)); color: var(--text-muted); }
 .ds-sim .sm-death-num { font-size: calc(18px * var(--bk)); font-variant-numeric: tabular-nums; }
 .ds-sim .sm-death.sm-hot .sm-death-num { color: var(--critical); }
-.ds-sim .sm-death-sub { font-size: calc(11px * var(--bk)); color: var(--text-muted); }
+.ds-sim .sm-death-sub { font-size: calc(12px * var(--bk)); color: var(--text-muted); }
 .ds-sim .sm-vis { position: absolute; left: calc(12px * var(--bk)); top: calc(74px * var(--bk)); width: calc(250px * var(--bk)); box-sizing: border-box; pointer-events: none;
   background: var(--surface); color: var(--text-strong); border-radius: var(--r-card); padding: calc(8px * var(--bk)) calc(12px * var(--bk)); box-shadow: var(--shadow-2); }
 .ds-sim .sm-vis-head { display: flex; justify-content: space-between; align-items: center; gap: calc(6px * var(--bk)); font-size: calc(12px * var(--bk)); color: var(--text-muted); }
@@ -20,9 +20,9 @@
 .ds-sim .sm-vis-word { font-size: calc(12px * var(--bk)); color: var(--text-strong); }
 .ds-sim .sm-vis-bar { height: calc(8px * var(--bk)); background: var(--fill-subtle); border-radius: var(--r-full); overflow: hidden; }
 .ds-sim .sm-vis-fill { display: block; height: 100%; width: 0; background: #2b8a3e; transition: width .2s linear; }
-.ds-sim .sm-vis-ticks { display: flex; justify-content: space-between; font-size: calc(10px * var(--bk)); color: var(--text-muted); margin-top: calc(2px * var(--bk)); padding-right: 22%; }
+.ds-sim .sm-vis-ticks { display: flex; justify-content: space-between; font-size: calc(12px * var(--bk)); color: var(--text-muted); margin-top: calc(2px * var(--bk)); padding-right: 22%; }
 .ds-sim .sm-model { font-size: var(--fs-caption); font-weight: 600; color: var(--text-muted); background: var(--fill-subtle); border-radius: var(--r-badge); padding: 0 5px; }
-.ds-sim .sm-vis .sm-model { font-size: calc(11px * var(--bk)); }
+.ds-sim .sm-vis .sm-model { font-size: calc(12px * var(--bk)); }
 
 .ds-sim .sm-conds { display: flex; flex-direction: column; gap: 12px; }
 .ds-sim .sm-lock { display: none; margin: 0; font-size: var(--fs-caption); color: var(--text-muted); }

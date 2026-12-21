@@ -26,7 +26,7 @@
 .ds-sim .sw-loading-warn { top: auto; bottom: 56px; transform: translateX(-50%); color: var(--critical); }
 .ds-sim .sw-attrib {
   position: absolute; right: 8px; bottom: 6px; z-index: 3; text-align: right;
-  font-size: calc(11px * var(--bk)); line-height: 1.35; color: var(--text); background: rgba(255, 255, 255, .8);
+  font-size: calc(12px * var(--bk)); line-height: 1.35; color: var(--text); background: rgba(255, 255, 255, .8);
   border-radius: var(--r-badge); padding: 0.2em 0.55em; pointer-events: none;
 }
 
@@ -38,7 +38,7 @@
 .ds-sim .sw-l3d-n { color: #fff; background: #d6336c; border-color: #d6336c; }
 .ds-sim .sw-l3d-dir { background: rgba(29, 33, 38, .72); color: #fff; border-color: transparent; }
 .ds-sim .sw-l3d-sun { color: #7a4b00; background: #ffe08a; border-color: #f5a524; }
-.ds-sim .sw-l3d-hour { font-size: calc(11px * var(--bk)); font-weight: 600; background: rgba(255, 244, 214, .9); color: #6b4a00; padding: 0 0.35em; }
+.ds-sim .sw-l3d-hour { font-size: calc(12px * var(--bk)); font-weight: 600; background: rgba(255, 244, 214, .9); color: #6b4a00; padding: 0 0.35em; }
 .ds-sim .sw-l3d-place { font-size: calc(12px * var(--bk)); font-weight: 600; background: rgba(255, 255, 255, .8); }
 .ds-sim .sw-l3d-hut { background: #1d2126; color: #fff; }
 
@@ -53,7 +53,7 @@
 .ds-sim .sw-db-lit { fill: var(--sw-lit); }
 .ds-sim .sw-db-now { stroke: #d6336c; stroke-width: 2; }
 .ds-sim .sw-db-tick { stroke: var(--text-muted); stroke-width: 1; }
-.ds-sim .sw-db-text { font-size: 8px; fill: var(--text-muted); font-family: var(--font); }
+.ds-sim .sw-db-text { font-size: 10px;   /* 패널 폭에서 12px 이상 */ fill: var(--text-muted); font-family: var(--font); }
 .ds-sim .sw-legend { display: flex; align-items: center; gap: 6px; font-size: var(--fs-caption); color: var(--text-muted); flex-wrap: wrap; }
 .ds-sim .sw-key { display: inline-block; width: 12px; height: 10px; border-radius: 2px; }
 .ds-sim .sw-key + .sw-key, .ds-sim .sw-key-lit { margin-left: 6px; }
@@ -77,11 +77,11 @@
 .ds-sim .sw-result { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
 .ds-sim .sw-hours { margin: 0; display: flex; flex-direction: column; gap: 2px; }
 .ds-sim .sw-hours-k { font-size: var(--fs-small); color: var(--text-muted); }
-.ds-sim .sw-hours-v { font-size: var(--fs-title-l); line-height: 1.2; color: var(--sw-lit); font-variant-numeric: tabular-nums; }
+.ds-sim .sw-hours-v { font-size: var(--fs-title-l); line-height: 1.2; color: var(--text-strong); font-variant-numeric: tabular-nums; }   /* 주황 글자는 대비가 모자라(2.4:1) 진한 글자로 */
 .ds-sim .sw-hours-v.sw-zero { color: var(--text-muted); }
 .ds-sim .sw-hours-span { font-size: var(--fs-small); color: var(--text-strong); font-variant-numeric: tabular-nums; }
 .ds-sim .sw-now { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
-.ds-sim .sw-now-lit { color: var(--warning); font-weight: 700; }
+.ds-sim .sw-now-lit { color: var(--text-strong); font-weight: 700; }   /* 상태색(주의)을 강조에 빌려 쓰지 않는다 */
 .ds-sim .sw-note { margin: 0; }
 .ds-sim .sw-b { color: var(--text-strong); font-weight: 700; }
 .ds-sim .sw-src { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-caption); color: var(--text-muted); }

@@ -43,7 +43,7 @@ export function buildUI(stage, panel) {
   const timeInput = h('input', { class: 'ds-range', type: 'range', min: 0, max: 1435, step: 5, value: 720, 'aria-label': '시각' });
   const playBtn = h('button', { class: 'ds-btn sw-play', type: 'button', 'aria-label': '하루 흐름 재생' }, icon('play'), '재생');
   const timeLabel = h('span', {}, '시각');
-  const dayBar = h('svg', { class: 'sw-daybar', viewBox: '0 0 240 26', preserveAspectRatio: 'none', role: 'img', 'aria-label': '하루 중 해가 드는 때' });
+  const dayBar = h('svg', { class: 'sw-daybar', viewBox: '0 0 240 29', preserveAspectRatio: 'none', role: 'img', 'aria-label': '하루 중 해가 드는 때' });
   addBlock(panel, h('div', { class: 'ds-ctl' },
     h('label', { class: 'ds-label' }, timeLabel, timeOut),
     h('div', { class: 'sw-time-row' }, timeInput, playBtn),

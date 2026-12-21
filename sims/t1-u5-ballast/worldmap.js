@@ -1,6 +1,7 @@
 // © 2026 김용현
 // 세계 항로 지도(정거 원통 도법, 2D 캔버스). 배 위치와 도착항의 외래종 확산을 그린다.
 import world from './world-110m.json';
+import { boardK } from '../../src/shared/shell.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -28,6 +29,9 @@ export function createWorldMap(host) {
   cv.className = 'ds-canvas';
   host.appendChild(cv);
   const ctx = cv.getContext('2d');
+  // 칠판 모드 배율: 항구 이름, 항로, 배를 이만큼 키운다
+  const lesson = host.closest('.dc-lesson');
+  let K = 1;
   let W = 1, H = 1, dpr = 1;
   const view = { lon: 40, lat: 30, span: 160 };
   const goal = { lon: 40, lat: 30, span: 160 };
@@ -80,6 +84,7 @@ export function createWorldMap(host) {
 
   // s: { t(0..1 항로 위치), sailing, invasion(0..1), treat, step, time, ballast }
   function draw(s, dt) {
+    K = lesson ? boardK(lesson) : 1;
     const e = 1 - Math.exp(-dt * 3);
     view.lon = lerp(view.lon, goal.lon, e); view.lat = lerp(view.lat, goal.lat, e); view.span = lerp(view.span, goal.span, e);
 
@@ -139,7 +144,7 @@ export function createWorldMap(host) {
         const g = Math.min(1, Math.max(0, (s.invasion - b.at * 0.5) / 0.5));
         if (g <= 0) continue;
         const bx = cx + Math.cos(b.a + 0.4) * b.d * R * 0.8, by = cy + Math.sin(b.a + 0.4) * b.d * R * 0.55;
-        ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(bx, by, 2.2 * K, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
@@ -150,12 +155,12 @@ export function createWorldMap(host) {
     ctx.beginPath();
     kase.route.forEach(([lon, lat], i) => { const [x, y] = px(lon, lat); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
     ctx.strokeStyle = 'rgba(255,255,255,.85)';
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 5 * K;
     ctx.stroke();
-    ctx.setLineDash([7, 6]);
+    ctx.setLineDash([7 * K, 6 * K]);
     ctx.lineDashOffset = -s.time * (s.sailing ? 18 : 3);
     ctx.strokeStyle = '#1f6feb';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2 * K;
     ctx.stroke();
     ctx.restore();
 
@@ -163,21 +168,22 @@ export function createWorldMap(host) {
     const port = ([lon, lat], name, active, align) => {
       const [x, y] = px(lon, lat);
       ctx.beginPath();
-      ctx.arc(x, y, active ? 6 : 4.5, 0, Math.PI * 2);
+      ctx.arc(x, y, (active ? 6 : 4.5) * K, 0, Math.PI * 2);
       ctx.fillStyle = '#fff';
       ctx.fill();
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.5 * K;
       ctx.strokeStyle = active ? '#1d2126' : '#5b636d';
       ctx.stroke();
-      ctx.font = `${active ? 700 : 600} 12.5px 'Pretendard Variable', Pretendard, system-ui, sans-serif`;
+      ctx.font = `${active ? 700 : 600} ${12.5 * K}px 'Pretendard Variable', Pretendard, system-ui, sans-serif`;
       ctx.textAlign = align; ctx.textBaseline = 'middle';
       const tw = ctx.measureText(name).width;
-      let tx = x + (align === 'left' ? 10 : -10);
+      let tx = x + (align === 'left' ? 10 : -10) * K;
       if (align === 'left') tx = Math.min(tx, W - 6 - tw); else tx = Math.max(tx, 6 + tw);
-      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.9)';
-      ctx.strokeText(name, tx, y - 12);
+      ctx.lineWidth = 3.5 * K; ctx.strokeStyle = 'rgba(255,255,255,.9)';
+      const ly = y - 12 * K < 48 * K ? y + 16 * K : y - 12 * K;   // 위쪽 지도 이름 상자에 가리면 점 아래에
+      ctx.strokeText(name, tx, ly);
       ctx.fillStyle = '#1d2126';
-      ctx.fillText(name, tx, y - 12);
+      ctx.fillText(name, tx, ly);
     };
     const startLeft = start[0] < end[0];
     port(start, `출발항: ${kase.fromPort}`, s.step === 1, startLeft ? 'right' : 'left');
@@ -187,16 +193,16 @@ export function createWorldMap(host) {
     if (s.treat && s.invasion <= 0.001 && s.step >= 3) {
       const [x, y] = px(end[0], end[1]);
       ctx.save();
-      ctx.font = "600 12px 'Pretendard Variable', Pretendard, system-ui, sans-serif";
+      ctx.font = `600 ${12 * K}px 'Pretendard Variable', Pretendard, system-ui, sans-serif`;
       ctx.textAlign = startLeft ? 'left' : 'right'; ctx.textBaseline = 'middle';
       const text = '처리된 평형수, 외래종 정착 없음';
       const tw = ctx.measureText(text).width;
-      const bx = Math.min(W - tw - 22, Math.max(6, startLeft ? x + 10 : x - 10 - tw - 12));
+      const bx = Math.min(W - tw - 22 * K, Math.max(6, startLeft ? x + 10 * K : x - (10 + 12) * K - tw));
       ctx.fillStyle = 'rgba(22,163,163,.95)';
-      ctx.beginPath(); ctx.roundRect(bx - 2, y + 4, tw + 16, 22, 6); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(bx - 2 * K, y + 4 * K, tw + 16 * K, 22 * K, 6 * K); ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'left';
-      ctx.fillText(text, bx + 6, y + 15);
+      ctx.fillText(text, bx + 6 * K, y + 15 * K);
       ctx.restore();
     }
 
@@ -208,6 +214,7 @@ export function createWorldMap(host) {
     ctx.save();
     ctx.translate(sx, sy);
     ctx.rotate(dir);
+    ctx.scale(K, K);
     ctx.beginPath();
     ctx.moveTo(11, 0); ctx.lineTo(4, -5); ctx.lineTo(-9, -5); ctx.lineTo(-9, 5); ctx.lineTo(4, 5); ctx.closePath();
     ctx.fillStyle = '#26374d';

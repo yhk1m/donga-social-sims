@@ -316,7 +316,7 @@ export default function mount(root) {
     for (const [a, b] of dayInfo.spans) kids.push(h('rect', { x: X(a), y: 2, width: Math.max(1, X(b) - X(a)), height: 12, class: 'sw-db-lit' }));
     for (const hr of [6, 12, 18]) {
       kids.push(h('line', { x1: X(hr * 60), y1: 14, x2: X(hr * 60), y2: 17, class: 'sw-db-tick' }));
-      kids.push(h('text', { x: X(hr * 60), y: 25, 'text-anchor': 'middle', class: 'sw-db-text' }, `${hr}시`));
+      kids.push(h('text', { x: X(hr * 60), y: 27.5, 'text-anchor': 'middle', class: 'sw-db-text' }, `${hr}시`));
     }
     kids.push(h('line', { x1: X(state.min), y1: 0, x2: X(state.min), y2: 16, class: 'sw-db-now' }));
     ui.dayBar.replaceChildren(...kids);

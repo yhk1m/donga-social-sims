@@ -2,7 +2,7 @@
 // 스모그 뚜껑: 기온 역전과 런던 스모그 (통합사회1 128쪽 지식+)
 // 템스강 분지 단면(캔버스) + 높이별 기온 그래프(무대 안). 계산은 model.js, 관측 기록은 data/london1952.js.
 import { renderAbsBarGraph, createDefaultGraphOptions } from 'csat-chart.js';
-import { createShell, addBlock } from '../../src/shared/shell.js';
+import { createShell, addBlock, boardK } from '../../src/shared/shell.js';
 import { h, icon } from '../../src/shared/dom.js';
 import './style.css';
 import {
@@ -261,8 +261,10 @@ export default function mount(root) {
   const view = { W: 0, H: 0, dpr: 1, secX0: 0, secW: 0, y0: 0, ppm: 0, cardX: 0, cardW: 0 };
   function resize() {
     const r = stage.getBoundingClientRect();
-    view.W = Math.max(320, r.width); view.H = Math.max(300, r.height);
-    view.dpr = Math.min(2, window.devicePixelRatio || 1);
+    // 칠판 모드: 단면과 기온 그래프를 작은 화면처럼 그린 뒤 배율만큼 통째로 키운다(글자, 선, 점이 함께 커진다)
+    const K = Math.max(1, Math.min(boardK(root) * 0.8, r.width / 520, r.height / 360));   // 0.8: 단면 이름표가 서로 겹치지 않을 만큼
+    view.W = Math.max(320, r.width / K); view.H = Math.max(300, r.height / K);
+    view.dpr = Math.min(2, window.devicePixelRatio || 1) * K;
     canvas.width = Math.round(view.W * view.dpr); canvas.height = Math.round(view.H * view.dpr);
     view.cardW = clamp(view.W * 0.25, 210, 290);
     view.cardX = view.W - view.cardW - 14;
@@ -326,7 +328,7 @@ export default function mount(root) {
     }
 
     // 높이 눈금
-    c.font = '11px Pretendard, "Malgun Gothic", sans-serif';
+    c.font = '12px Pretendard, "Malgun Gothic", sans-serif';
     c.textBaseline = 'middle';
     for (let z = 200; z <= Z_TOP; z += 200) {
       const y = yOf(z);
@@ -422,7 +424,7 @@ export default function mount(root) {
     const lbl = (t, xk, dy = 22) => c.fillText(t, xOf(xk), view.y0 + dy);
     lbl('북쪽 언덕', 0.9); lbl('주택가', 3.3); lbl('공장', 5.45); lbl('템스강', RIVER_X); lbl('석탄 발전소', 7.15, 38); lbl('주택가', 9.3); lbl('남쪽 언덕', 11.2);
     c.textAlign = 'left';
-    c.font = '11px Pretendard, "Malgun Gothic", sans-serif'; c.fillStyle = 'rgba(255,255,255,0.6)';
+    c.font = '12px Pretendard, "Malgun Gothic", sans-serif'; c.fillStyle = 'rgba(255,255,255,0.6)';
     c.fillText(`가로 ${SECTION_KM} km, 높이는 약 ${exaggeration()}배 늘려 그림 (간추린 단면)`, 8, H - 12);
 
     // 역전층 이름표
@@ -462,7 +464,7 @@ export default function mount(root) {
     c.strokeStyle = '#e2e0d9'; c.lineWidth = 1; roundRect(c, x0, yT, w, yB - yT, 10); c.stroke();
     c.fillStyle = '#1d2126'; c.font = '700 13px Pretendard, "Malgun Gothic", sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     c.fillText('높이별 기온', x0 + 12, yT + 20);
-    c.fillStyle = '#5b636d'; c.font = '11px Pretendard, "Malgun Gothic", sans-serif';
+    c.fillStyle = '#5b636d'; c.font = '12px Pretendard, "Malgun Gothic", sans-serif';
     c.fillText('모형 수치', x0 + w - 60, yT + 20);
     const px0 = x0 + 50, px1 = x0 + w - 14;
     const tMin = -8, tMax = 12;
@@ -486,9 +488,9 @@ export default function mount(root) {
     for (const l of inv) {
       c.fillStyle = 'rgba(247,103,7,0.16)';
       c.fillRect(px0, yOf(l.top), px1 - px0, yOf(l.bottom) - yOf(l.top));
-      c.fillStyle = '#d9480f'; c.font = '700 11px Pretendard, "Malgun Gothic", sans-serif'; c.textAlign = 'right';
+      c.fillStyle = '#d9480f'; c.font = '700 12px Pretendard, "Malgun Gothic", sans-serif'; c.textAlign = 'right';
       c.fillText('역전층', px1 - 4, yOf(l.top) + 9);
-      c.font = '11px Pretendard, "Malgun Gothic", sans-serif';
+      c.font = '12px Pretendard, "Malgun Gothic", sans-serif';
     }
     c.save();
     c.beginPath(); c.rect(px0, yOf(Z_TOP), px1 - px0, view.y0 - yOf(Z_TOP)); c.clip();
@@ -509,7 +511,7 @@ export default function mount(root) {
     c.restore();
     // 범례
     const ly = yT + 36;
-    c.textAlign = 'left'; c.font = '11px Pretendard, "Malgun Gothic", sans-serif'; c.fillStyle = '#1d2126';
+    c.textAlign = 'left'; c.font = '12px Pretendard, "Malgun Gothic", sans-serif'; c.fillStyle = '#1d2126';
     c.strokeStyle = '#1f6feb'; c.lineWidth = 3; c.beginPath(); c.moveTo(x0 + 12, ly); c.lineTo(x0 + 30, ly); c.stroke();
     c.fillText('둘레 공기', x0 + 34, ly);
     c.strokeStyle = '#c92a2a'; c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(x0 + 96, ly); c.lineTo(x0 + 114, ly); c.stroke(); c.setLineDash([]);
@@ -663,6 +665,7 @@ export default function mount(root) {
     requestAnimationFrame(frame);
   }
   new ResizeObserver(resize).observe(stage);
+  root.addEventListener('dc:layout', () => resize());   // 칠판 모드를 켜고 끌 때 다시 그린다
   resize();
   syncPlay();
   refreshUI();

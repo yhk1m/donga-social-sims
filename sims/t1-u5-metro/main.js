@@ -108,7 +108,7 @@ export default function mount(root) {
   const chip = (style, extra = '') => h('span', { class: `metro-sw-chip ${extra}`, style });
   const item = (c, label) => h('span', { class: 'metro-legend-item' }, c, label);
   const legend = h('div', { class: 'metro-legend' },
-    item(chip({ background: '#e0565b' }), '상업·업무'),
+    item(chip({ background: '#e0565b' }), '상업, 업무'),
     item(chip({ background: '#f2c14e' }), '주거'),
     item(chip({ background: '#8e6fc1' }), '공업'),
     item(chip({ background: '#c7dd9a' }), '농경지'),
