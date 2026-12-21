@@ -1,0 +1,149 @@
+/* © 2026 김용현 */
+/* 이동식 화전 농업 전용 스타일, 동아 디자인 v2(토큰은 src/shared/donga2.css, 틀과 공통 부품은 theme.css).
+   규칙: 모든 선택자는 .ds-sim 으로 시작(빌드 때 .ds-<자료id>), 클래스만, !important, fixed 금지, z-index 100 이하.
+   칸 색은 자료 색(--data-1 숲, --data-2 밭, --data-3 농장, --data-4 황폐)만 쓰고, 그림(나무 수, 풀, 밭고랑과 숫자, 금, 점, 불꽃)으로도 나눈다.
+   칠판 모드에서는 무대 글자와 선에 var(--bk) 를 곱한다. */
+
+/* ===== 무대 ===== */
+.ds-sim .sc-stage { display: flex; flex-direction: column; }
+.ds-sim .sc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(6px * var(--bk)) calc(16px * var(--bk)); padding: calc(14px * var(--bk)) calc(20px * var(--bk)) calc(8px * var(--bk)); }
+.ds-sim .sc-head-text { min-width: 0; }
+.ds-sim .sc-year { margin: 0; font-size: calc(1.25rem * var(--bk)); font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.ds-sim .sc-year-sub { margin: calc(2px * var(--bk)) 0 0; font-size: calc(0.875rem * var(--bk)); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ds-sim .sc-hover { margin: 0; max-width: 46%; min-height: 1.4em; font-size: calc(0.875rem * var(--bk)); line-height: 1.45; color: var(--text); text-align: right; }
+
+.ds-sim .sc-mapbox { flex: 1 1 58%; min-height: 0; display: flex; gap: calc(16px * var(--bk)); padding: 0 calc(20px * var(--bk)); }
+.ds-sim .sc-mapwrap { position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; }
+.ds-sim .sc-map { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: pointer; font-family: var(--font); touch-action: manipulation; }
+.ds-sim .sc-map:focus { outline: none; }
+.ds-sim .sc-legend { flex: none; align-self: flex-start; display: flex; flex-direction: column; gap: calc(5px * var(--bk)); max-width: calc(12rem * var(--bk)); margin: 0; padding: 0; list-style: none; font-size: calc(0.875rem * var(--bk)); line-height: 1.3; color: var(--text-strong); }
+.ds-sim .sc-litem { display: flex; align-items: center; gap: calc(8px * var(--bk)); }
+.ds-sim .sc-lsw { flex: none; display: block; border-radius: 3px; }
+
+/* 칸 */
+.ds-sim .sc-mapbg { fill: var(--surface); }
+.ds-sim .sc-cellbg { stroke: none; }
+.ds-sim .sc-bg-mature { fill: color-mix(in oklab, var(--data-1) 42%, var(--surface)); }
+.ds-sim .sc-bg-young { fill: color-mix(in oklab, var(--data-1) 22%, var(--surface)); }
+.ds-sim .sc-bg-rest { fill: color-mix(in oklab, var(--data-1) 9%, var(--surface)); stroke: color-mix(in oklab, var(--data-1) 30%, var(--surface)); stroke-width: 1; }
+.ds-sim .sc-bg-field.sc-fy1 { fill: color-mix(in oklab, var(--data-2) 50%, var(--surface)); }
+.ds-sim .sc-bg-field.sc-fy2 { fill: color-mix(in oklab, var(--data-2) 33%, var(--surface)); }
+.ds-sim .sc-bg-field.sc-fy3 { fill: color-mix(in oklab, var(--data-2) 18%, var(--surface)); }
+.ds-sim .sc-bg-barren { fill: color-mix(in oklab, var(--data-4) 40%, var(--surface)); }
+.ds-sim .sc-bg-plantation { fill: color-mix(in oklab, var(--data-3) 12%, var(--surface)); }
+.ds-sim .sc-crown { fill: color-mix(in oklab, var(--data-1) 78%, var(--text-strong)); stroke: var(--surface); stroke-width: calc(0.8px * var(--bk)); }
+.ds-sim .sc-trunk { stroke: color-mix(in oklab, var(--data-1) 60%, var(--text-strong)); stroke-width: calc(1.6px * var(--bk)); stroke-linecap: round; }
+.ds-sim .sc-grass { fill: none; stroke: color-mix(in oklab, var(--data-1) 85%, var(--text-strong)); stroke-width: calc(1.6px * var(--bk)); stroke-linecap: round; stroke-linejoin: round; }
+.ds-sim .sc-furrow { stroke: color-mix(in oklab, var(--data-2) 70%, var(--text-strong)); stroke-width: calc(2px * var(--bk)); stroke-linecap: round; }
+.ds-sim .sc-fyear { fill: var(--text-strong); font-weight: 700; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.ds-sim .sc-crack { fill: none; stroke: var(--text-muted); stroke-width: calc(1.6px * var(--bk)); stroke-linejoin: round; stroke-linecap: round; }
+.ds-sim .sc-pdot { fill: color-mix(in oklab, var(--data-3) 80%, var(--surface)); }
+.ds-sim .sc-pick { fill: none; stroke: var(--text-strong); stroke-width: calc(2.5px * var(--bk)); stroke-dasharray: 5 3; }
+.ds-sim .sc-flame { fill: var(--data-2); stroke: var(--text-strong); stroke-width: calc(1.4px * var(--bk)); stroke-linejoin: round; }
+.ds-sim .sc-zone { fill: none; stroke: var(--data-3); stroke-width: calc(2.5px * var(--bk)); }
+.ds-sim .sc-zone-tagbg { fill: var(--surface); stroke: var(--data-3); stroke-width: calc(1.5px * var(--bk)); }
+.ds-sim .sc-zone-tag { font-size: calc(14px * var(--bk)); font-weight: 700; fill: var(--text-strong); text-anchor: middle; dominant-baseline: central; }
+.ds-sim .sc-vbg { fill: var(--fill-subtle); stroke: var(--line-strong); stroke-width: 1.5; }
+.ds-sim .sc-house { fill: var(--surface); stroke: var(--text-muted); stroke-width: calc(1.5px * var(--bk)); stroke-linejoin: round; }
+.ds-sim .sc-vname { fill: var(--text-strong); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.ds-sim .sc-cursor { fill: none; stroke: none; }
+.ds-sim .sc-map:focus-visible .sc-cursor { stroke: var(--focus); stroke-width: 3; }
+
+/* ===== 그래프 카드 ===== */
+.ds-sim .sc-gcard { flex: 0 0 38%; min-height: 0; display: flex; flex-direction: column; margin: calc(10px * var(--bk)) calc(20px * var(--bk)) calc(12px * var(--bk)); padding-top: calc(10px * var(--bk)); border-top: 1px solid var(--line-strong); }
+.ds-sim .sc-ghead { display: flex; align-items: center; flex-wrap: wrap; gap: calc(6px * var(--bk)) calc(16px * var(--bk)); }
+.ds-sim .sc-gtitle { margin: 0; font-size: calc(1rem * var(--bk)); font-weight: 700; color: var(--text-strong); }
+.ds-sim .sc-gkeys { display: flex; flex-wrap: wrap; gap: calc(4px * var(--bk)) calc(14px * var(--bk)); font-size: calc(0.8125rem * var(--bk)); color: var(--text-strong); margin-right: auto; }
+.ds-sim .sc-gkey { display: inline-flex; align-items: center; gap: calc(6px * var(--bk)); }
+.ds-sim .sc-gsw { display: inline-block; width: calc(20px * var(--bk)); height: 0; border-top: calc(3px * var(--bk)) solid; }
+.ds-sim .sc-gsw-forest { border-color: var(--data-1); }
+.ds-sim .sc-gsw-harvest { border-color: var(--data-3); }
+.ds-sim .sc-gsw-need { border-top-style: dashed; border-color: var(--text-muted); }
+.ds-sim .sc-gtabs { flex: none; }
+.ds-sim .sc-graphbox { position: relative; flex: 1 1 auto; min-height: 0; }
+.ds-sim .sc-graph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; font-family: var(--font); }
+.ds-sim .sc-graphbox[hidden], .ds-sim .sc-tablebox[hidden], .ds-sim .sc-cmp[hidden], .ds-sim .sc-report[hidden] { display: none; }
+.ds-sim .sc-ggrid { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 2 4; }
+.ds-sim .sc-gbase { stroke: var(--text-muted); stroke-width: calc(1.2px * var(--bk)); }
+.ds-sim .sc-gtick { font-size: calc(12.5px * var(--bk)); fill: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ds-sim .sc-gtick-y { text-anchor: end; dominant-baseline: central; }
+.ds-sim .sc-gtick-x { text-anchor: middle; }
+.ds-sim .sc-gunit { text-anchor: start; }
+.ds-sim .sc-gaxis-title { font-size: calc(13px * var(--bk)); font-weight: 600; fill: var(--text-strong); text-anchor: start; }
+.ds-sim .sc-line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.ds-sim .sc-line-forest { stroke: var(--data-1); fill: var(--data-1); }
+.ds-sim .sc-line-harvest { stroke: var(--data-3); fill: var(--data-3); }
+.ds-sim .sc-line.sc-line-forest, .ds-sim .sc-line.sc-line-harvest { fill: none; }
+.ds-sim .sc-line-need { fill: none; stroke: var(--text-muted); }
+.ds-sim .sc-gplant { stroke: var(--text-muted); stroke-width: calc(1.5px * var(--bk)); }
+.ds-sim .sc-gplant-t { font-size: calc(12.5px * var(--bk)); fill: var(--text-muted); dominant-baseline: hanging; }
+.ds-sim .sc-dot { stroke: var(--surface); stroke-width: calc(1.5px * var(--bk)); }
+.ds-sim .sc-gval { font-size: calc(13px * var(--bk)); font-weight: 700; fill: var(--text-strong); text-anchor: start; font-variant-numeric: tabular-nums; }
+.ds-sim .sc-gval.sc-end { text-anchor: end; }
+.ds-sim .sc-gempty { font-size: calc(14px * var(--bk)); fill: var(--text-muted); text-anchor: middle; dominant-baseline: central; }
+.ds-sim .sc-tablebox { flex: 1 1 auto; min-height: 0; overflow: auto; margin-top: calc(6px * var(--bk)); }
+.ds-sim .sc-table { font-size: calc(0.875rem * var(--bk)); }
+.ds-sim .sc-th, .ds-sim .sc-td { padding: calc(4px * var(--bk)) calc(10px * var(--bk)); text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ds-sim .sc-th { position: sticky; top: 0; background: var(--surface); color: var(--text-muted); font-weight: 600; }
+.ds-sim .sc-tr-short .sc-td { color: var(--warning); font-weight: 600; }
+.ds-sim .sc-tempty { margin: calc(12px * var(--bk)) 0; font-size: calc(0.875rem * var(--bk)); color: var(--text-muted); }
+
+/* ===== 패널 ===== */
+.ds-sim .sc-main { gap: var(--sp-3); }
+.ds-sim .sc-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); padding: var(--sp-3) 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+.ds-sim .sc-numcell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ds-sim .sc-numk { font-size: var(--fs-caption); color: var(--text-muted); }
+.ds-sim .sc-num { font-size: var(--fs-title-s); font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; line-height: 1.25; }
+.ds-sim .sc-expstate { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: var(--fs-small); font-weight: 600; line-height: 1.45; color: var(--text); }
+.ds-sim .sc-expstate.sc-short { color: var(--warning); }
+.ds-sim .sc-expstate.sc-ok { color: var(--positive); }
+.ds-sim .sc-expstate .ds-icon, .ds-sim .sc-report .ds-icon { margin-top: 1px; }
+.ds-sim .sc-small { margin: 0; font-size: var(--fs-caption); line-height: 1.55; color: var(--text-muted); }
+.ds-sim .sc-small.sc-warn { color: var(--warning); font-weight: 600; }
+.ds-sim .sc-next { width: 100%; }
+.ds-sim .sc-reportbox { min-height: 0; }
+.ds-sim .sc-report { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: var(--sp-2) 0 0; border-top: 1px solid var(--line); font-size: var(--fs-caption); line-height: 1.55; color: var(--text); }
+.ds-sim .sc-report.sc-report-short { color: var(--warning); font-weight: 600; }
+
+/* 켜고 끄는 스위치 줄: 줄 전체가 눌린다 */
+.ds-sim .sc-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: var(--touch);
+  padding: 0 2px; border: 0; background: transparent; color: var(--text-strong); font: inherit; font-size: var(--fs-small); text-align: left; cursor: pointer;
+}
+.ds-sim .sc-toggle-t { display: flex; flex-direction: column; }
+.ds-sim .sc-toggle-sub { font-size: var(--fs-caption); color: var(--text-muted); }
+.ds-sim .sc-toggle:disabled { color: var(--text-disabled); cursor: default; }
+.ds-sim .sc-switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 999px; background: var(--line-control); transition: background-color 150ms cubic-bezier(0.35, 0, 0.35, 1); }
+.ds-sim .sc-switch-dot { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 999px; background: var(--surface); box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2); transition: transform 150ms cubic-bezier(0.35, 0, 0.35, 1); }
+.ds-sim .sc-toggle[aria-checked="true"] .sc-switch { background: var(--accent); }
+.ds-sim .sc-toggle[aria-checked="true"] .sc-switch-dot { transform: translateX(18px); }
+.ds-sim .sc-toggle:disabled .sc-switch { opacity: 0.4; }
+
+/* 견주기 표 */
+.ds-sim .sc-cmp { display: flex; flex-direction: column; gap: var(--sp-2); }
+.ds-sim .sc-cmp-cap { margin: 0; font-size: var(--fs-caption); color: var(--text-muted); }
+.ds-sim .sc-cmp-grid { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; padding: var(--sp-2) 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); font-size: var(--fs-small); align-items: baseline; }
+.ds-sim .sc-cmp-h { font-size: var(--fs-caption); color: var(--text-muted); font-weight: 600; }
+.ds-sim .sc-cmp-k { color: var(--text-muted); white-space: nowrap; }
+.ds-sim .sc-cmp-v { color: var(--text-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ds-sim .sc-src { display: flex; flex-direction: column; gap: 4px; }
+.ds-sim .sc-src-t { color: var(--text-strong); margin-top: 4px; }
+
+/* 좁은 화면: 범례를 지도 아래 가로로 */
+@media (max-width: 1023px), (orientation: portrait) {
+  .ds-sim .sc-mapbox { flex-direction: column; }
+  .ds-sim .sc-legend { flex-direction: row; flex-wrap: wrap; max-width: none; gap: 6px 14px; }
+  .ds-sim .sc-hover { display: none; }
+}
+/* 낮은 가로 화면(1024 x 576): 그래프를 조금 낮게 */
+@media (min-width: 744px) and (max-height: 640px) {
+  .ds-sim.dc-lesson:not([data-board="on"]) .sc-gcard { flex-basis: 34%; margin-top: 6px; padding-top: 6px; }
+  .ds-sim.dc-lesson:not([data-board="on"]) .sc-head { padding-top: 10px; padding-bottom: 4px; }
+}
+/* 칠판 모드: 범례가 지도 옆에 다 들어가도록 그래프 카드와 머리 여백을 줄인다 */
+.ds-sim.dc-lesson[data-board="on"] .sc-gcard { flex-basis: 33%; margin-top: calc(6px * var(--bk)); padding-top: calc(6px * var(--bk)); }
+.ds-sim.dc-lesson[data-board="on"] .sc-head { padding-top: calc(10px * var(--bk)); padding-bottom: calc(4px * var(--bk)); }
+.ds-sim.dc-lesson[data-board="on"] .sc-legend { gap: calc(3px * var(--bk)); line-height: 1.15; }
+@media (prefers-reduced-motion: reduce) {
+  .ds-sim .sc-switch, .ds-sim .sc-switch-dot { transition: none; }
+}
