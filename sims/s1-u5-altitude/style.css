@@ -1,0 +1,153 @@
+/* © 2026 김용현 */
+/* 고도 엘리베이터 전용 스타일, 동아 디자인 v2(토큰은 src/shared/donga2.css, 틀과 공통 부품은 theme.css).
+   규칙: 모든 선택자는 .ds-sim 으로 시작(빌드 때 .ds-<자료id>), 클래스만, !important, fixed 금지, z-index 100 이하.
+   기후 그래프 색은 고정(강수 --climate-rain 각진 막대, 기온 --climate-temp 선). 지금 높이 선은 강조 표시라 와인(--accent-3).
+   무대(SVG) 글자는 칠판 모드에서 var(--bk) 배로 커진다. */
+.ds-sim {
+  --alt-land: color-mix(in oklab, var(--data-2) 16%, var(--surface));
+  --alt-land-line: color-mix(in oklab, var(--data-2) 55%, var(--text-strong));
+  --alt-tree: color-mix(in oklab, var(--data-1) 55%, var(--surface));
+  --alt-field: color-mix(in oklab, var(--data-2) 45%, var(--surface));
+  --alt-band: color-mix(in oklab, var(--accent-3) 7%, transparent);
+  --alt-skin: color-mix(in oklab, var(--data-2) 35%, #f4dcc4);
+  --alt-shirt: var(--data-4);
+  --alt-coat: var(--data-1);
+}
+
+/* ===== 무대 ===== */
+.ds-sim .alt-stage { display: flex; flex-direction: column; }
+.ds-sim .alt-head { padding: calc(14px * var(--bk)) calc(20px * var(--bk)) 0; }
+.ds-sim .alt-title { margin: 0; font-size: calc(1.125rem * var(--bk)); font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); line-height: 1.35; }
+.ds-sim .alt-sub { margin: 2px 0 0; font-size: calc(0.8125rem * var(--bk)); color: var(--text-muted); line-height: 1.4; }
+.ds-sim .alt-sec { position: relative; flex: 1.35 1 0; min-height: 0; margin: 0 8px; }
+.ds-sim .alt-graph { position: relative; flex: 1 1 0; min-height: 0; margin: 0 8px 8px; }
+.ds-sim .alt-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; font-family: var(--font); touch-action: none; }
+.ds-sim .alt-svg.is-grab { cursor: ns-resize; }
+.ds-sim .alt-banner {
+  position: absolute; left: 50%; top: 40%; translate: -50% -50%; margin: 0; padding: 0.6em 1em;
+  border-radius: var(--r-control); background: var(--surface); box-shadow: var(--shadow-2), 0 0 0 1px var(--line-strong);
+  font-size: calc(1rem * var(--bk)); font-weight: 700; color: var(--text-strong); white-space: nowrap;
+}
+.ds-sim .alt-banner[hidden], .ds-sim .alt-locked[hidden], .ds-sim .alt-table-wrap[hidden], .ds-sim .ds-ctl[hidden],
+.ds-sim .alt-guess-done[hidden], .ds-sim .alt-small[hidden], .ds-sim .alt-cmp[hidden], .ds-sim .ds-btn[hidden] { display: none; }
+
+/* 단면 */
+.ds-sim .alt-grid { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 2 4; }
+.ds-sim .alt-zero { stroke: var(--text-muted); stroke-width: 1; }
+.ds-sim .alt-axis { stroke: var(--text-muted); stroke-width: 1.2; }
+.ds-sim .alt-tick { font-size: calc(12.5px * var(--bk)); fill: var(--text-muted); text-anchor: end; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.ds-sim .alt-unit { dominant-baseline: auto; }
+.ds-sim .alt-band { fill: var(--alt-band); }
+.ds-sim .alt-sea { fill: var(--map-sea); }
+.ds-sim .alt-land { fill: var(--alt-land); }
+.ds-sim .alt-ground { fill: none; stroke: var(--alt-land-line); stroke-width: calc(1.6px * var(--bk)); stroke-linejoin: round; }
+.ds-sim .alt-place { font-size: calc(13px * var(--bk)); fill: var(--text); text-anchor: middle; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.ds-sim .alt-place-start { text-anchor: start; }
+.ds-sim .alt-place-end { text-anchor: end; }
+.ds-sim .alt-band-t { fill: var(--accent-3); stroke: var(--surface); }
+.ds-sim .alt-tree { fill: var(--alt-tree); }
+.ds-sim .alt-trunk { stroke: var(--alt-land-line); stroke-width: calc(1.4px * var(--bk)); }
+.ds-sim .alt-field { fill: var(--alt-field); }
+.ds-sim .alt-alpaca-body { fill: var(--surface); stroke: var(--text); stroke-width: calc(1.3px * var(--bk)); stroke-linejoin: round; }
+.ds-sim .alt-alpaca-leg { stroke: var(--text); stroke-width: calc(1.8px * var(--bk)); stroke-linecap: round; }
+.ds-sim .alt-house { fill: var(--surface); stroke: var(--text); stroke-width: calc(1.2px * var(--bk)); }
+.ds-sim .alt-pin-line { fill: none; stroke: var(--text-muted); stroke-width: 1; }
+.ds-sim .alt-pin-dot { fill: var(--text-strong); }
+.ds-sim .alt-pin-name { font-size: calc(14px * var(--bk)); font-weight: 700; fill: var(--text-strong); paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+.ds-sim .alt-pin-m { font-size: calc(12px * var(--bk)); fill: var(--text-muted); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.ds-sim .alt-pin.is-near .alt-pin-dot { fill: var(--accent-3); r: calc(5px * var(--bk)); }
+.ds-sim .alt-pin.is-near .alt-pin-name { fill: var(--accent-3); }
+.ds-sim .alt-pin.is-near .alt-pin-line { stroke: var(--accent-3); stroke-width: 2; }
+
+/* 엘리베이터 */
+.ds-sim .alt-shaft-bg { fill: var(--fill-subtle); stroke: var(--line-strong); stroke-width: 1; }
+.ds-sim .alt-rail { stroke: var(--line-strong); stroke-width: 2; }
+.ds-sim .alt-shaft-t { font-size: calc(12.5px * var(--bk)); font-weight: 700; fill: var(--text-muted); text-anchor: middle; }
+.ds-sim .alt-level { stroke: var(--accent-3); stroke-width: calc(2px * var(--bk)); stroke-dasharray: 7 5; }
+.ds-sim .alt-cabin { cursor: ns-resize; outline: none; }
+.ds-sim .alt-cabin.is-off { opacity: 0.45; cursor: default; }
+.ds-sim .alt-cabin-box { fill: var(--surface); stroke: var(--line-press); stroke-width: calc(2px * var(--bk)); }
+.ds-sim .alt-cabin:hover .alt-cabin-box { stroke: var(--accent); }
+.ds-sim .alt-cabin:focus-visible .alt-cabin-box { stroke: var(--focus); stroke-width: calc(3px * var(--bk)); }
+.ds-sim .alt-bub-t { text-anchor: middle; font-size: calc(22px * var(--bk)); font-weight: 800; fill: var(--accent-3); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.ds-sim .alt-bub-m { text-anchor: middle; font-size: calc(13px * var(--bk)); font-weight: 600; fill: var(--text); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+
+/* 사람 */
+.ds-sim .alt-skin { fill: var(--alt-skin); stroke: var(--text); }
+.ds-sim .alt-skin-l { stroke: var(--alt-skin); stroke-linecap: round; }
+.ds-sim .alt-leg { stroke: var(--text-muted); stroke-linecap: round; }
+.ds-sim .alt-shirt { fill: var(--alt-shirt); }
+.ds-sim .alt-sleeve { stroke: var(--alt-shirt); stroke-linecap: round; }
+.ds-sim .alt-coat, .ds-sim .alt-hat { fill: var(--alt-coat); }
+.ds-sim .alt-coat-l { stroke: var(--alt-coat); stroke-linecap: round; }
+.ds-sim .alt-scarf { fill: var(--data-2); }
+
+/* 그래프 머리 */
+.ds-sim .alt-ghead { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: calc(6px * var(--bk)) calc(20px * var(--bk)) 0; border-top: 1px solid var(--line); }
+.ds-sim .alt-ghead-l { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; min-width: 0; }
+.ds-sim .alt-ghead-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ds-sim .alt-gtitle { font-size: calc(1rem * var(--bk)); }
+.ds-sim .alt-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: calc(0.8125rem * var(--bk)); color: var(--text); }
+.ds-sim .alt-key { display: inline-flex; align-items: center; gap: 6px; }
+.ds-sim .alt-key-sw { width: calc(34px * var(--bk)); height: calc(16px * var(--bk)); flex: none; }
+.ds-sim .alt-cityseg { font-size: calc(0.875rem * var(--bk)); }
+.ds-sim .alt-cityseg .ds-seg-btn { font-size: calc(0.875rem * var(--bk)); min-height: calc(2.25rem * var(--bk)); padding: 0 0.75em; }
+.ds-sim .alt-tablebtn { font-size: calc(0.875rem * var(--bk)); min-height: calc(2.5rem * var(--bk)); }
+.ds-sim .alt-tablebtn .ds-icon { width: calc(16px * var(--bk)); height: calc(16px * var(--bk)); }
+
+/* 그래프 */
+.ds-sim .alt-tick-t { text-anchor: end; }
+.ds-sim .alt-tick-r { text-anchor: start; }
+.ds-sim .alt-axt-t { fill: var(--climate-temp); font-weight: 700; dominant-baseline: auto; text-anchor: start; }
+.ds-sim .alt-axt-r { fill: var(--climate-rain); font-weight: 700; dominant-baseline: auto; text-anchor: end; }
+.ds-sim .alt-month { font-size: calc(12px * var(--bk)); fill: var(--text-muted); text-anchor: middle; font-variant-numeric: tabular-nums; dominant-baseline: hanging; }
+.ds-sim .alt-rain { fill: var(--climate-rain); }
+.ds-sim .alt-rain-hollow { fill: color-mix(in oklab, var(--climate-rain) 14%, var(--surface)); stroke: var(--climate-rain); stroke-width: 1.4; }
+.ds-sim .alt-temp { fill: none; stroke: var(--climate-temp); stroke-width: calc(2px * var(--bk)); stroke-linejoin: round; }
+.ds-sim .alt-temp-dash { stroke-dasharray: 6 4; }
+.ds-sim .alt-temp-dot { fill: var(--climate-temp); }
+.ds-sim .alt-temp-sq { fill: var(--surface); stroke: var(--climate-temp); stroke-width: 1.6; }
+.ds-sim .alt-line-name { text-anchor: middle; font-size: calc(13px * var(--bk)); font-weight: 700; fill: var(--text-strong); paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+.ds-sim .alt-locked { position: absolute; inset: 8px 12px; display: grid; place-items: center; border-radius: var(--r-card); }
+.ds-sim .alt-locked .dc-lock { margin: 0; font-size: calc(0.9375rem * var(--bk)); }
+.ds-sim .alt-locked .ds-icon { width: calc(18px * var(--bk)); height: calc(18px * var(--bk)); }
+.ds-sim .alt-table-wrap { position: absolute; inset: 4px 12px; overflow: auto; }
+.ds-sim .alt-table { font-size: calc(0.8125rem * var(--bk)); }
+.ds-sim .alt-cell { padding: 0.25em 0.6em; border-bottom: 1px solid var(--line); text-align: right; }
+.ds-sim .alt-tr-sum { font-weight: 700; }
+
+/* ===== 조작판 ===== */
+.ds-sim .alt-q { margin: 0; font-size: var(--fs-body-lg); font-weight: 700; line-height: var(--lh-title); color: var(--text-strong); }
+.ds-sim .alt-opts { display: grid; gap: var(--sp-2); }
+.ds-sim .alt-opt-t { display: flex; flex-direction: column; line-height: 1.3; }
+.ds-sim .alt-opt-s { font-size: var(--fs-caption); font-weight: 500; color: var(--text-muted); }
+.ds-sim .alt-wide { width: 100%; }
+.ds-sim .alt-guess-done { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
+.ds-sim .alt-small { margin: 0; font-size: var(--fs-small); color: var(--text-muted); line-height: var(--lh-body); }
+.ds-sim .alt-gos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.ds-sim .alt-go { flex-direction: column; gap: 0; padding: 0.3em 0.5em; line-height: 1.25; }
+.ds-sim .alt-go-n { font-weight: 700; }
+.ds-sim .alt-go-m { font-size: var(--fs-caption); font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ds-sim .alt-read.is-off { opacity: 0.45; }
+.ds-sim .alt-tline { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
+.ds-sim .alt-tbig { color: var(--accent-3); }
+.ds-sim .alt-tk { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-small); color: var(--text-muted); }
+.ds-sim .alt-model { padding: 0.05em 0.5em; border-radius: var(--r-badge); background: var(--fill-subtle); font-size: var(--fs-caption); font-weight: 600; color: var(--text); }
+.ds-sim .alt-stat { gap: var(--sp-2) var(--sp-3); }
+.ds-sim .alt-stat .ds-stat-v { text-align: right; font-weight: 600; }
+.ds-sim .alt-cmp { display: flex; flex-direction: column; gap: var(--sp-3); }
+.ds-sim .alt-quote { margin: 0; padding: 0 0 0 var(--sp-3); border-left: 3px solid var(--accent-3); }
+.ds-sim .alt-quote-t { margin: 0; font-size: var(--fs-small); line-height: var(--lh-body); color: var(--text-strong); }
+.ds-sim .alt-quote-p { margin: 2px 0 0; font-size: var(--fs-caption); color: var(--text-muted); }
+.ds-sim .alt-think { color: var(--text); }
+.ds-sim .alt-src { font-size: var(--fs-caption); }
+.ds-sim .alt-list { margin: var(--sp-1) 0 0; padding-left: 1.1em; display: grid; gap: 2px; color: var(--text-muted); }
+.ds-sim .alt-li { line-height: 1.45; }
+
+/* 칠판 모드: 무대 머리를 줄여 그림 자리를 넓힌다 */
+.ds-sim.dc-lesson[data-board="on"] .alt-sub { display: none; }
+.ds-sim.dc-lesson[data-board="on"] .alt-title { font-size: calc(0.9rem * var(--bk)); }
+.ds-sim.dc-lesson[data-board="on"] .alt-head { padding-top: calc(10px * var(--bk)); }
+.ds-sim.dc-lesson[data-board="on"] .alt-cityseg .ds-seg-btn { font-size: calc(0.8rem * var(--bk)); min-height: calc(2rem * var(--bk)); padding: 0 0.6em; }
+.ds-sim.dc-lesson[data-board="on"] .alt-tablebtn { font-size: calc(0.8rem * var(--bk)); min-height: calc(2.1rem * var(--bk)); }
+.ds-sim .alt-cityseg .ds-seg-btn:disabled { opacity: 0.5; cursor: default; }
