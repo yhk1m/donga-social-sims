@@ -47,6 +47,8 @@
 .ds-sim .metro-sw-chip.metro-chip-line { height: 4px; border: 0; border-radius: 2px; }
 .ds-sim .metro-sw-chip.metro-chip-dash { height: 0; border: 0; border-top: 3px dashed #d9480f; border-radius: 0; }
 .ds-sim .metro-legend.metro-off { opacity: .35; }
+/* 칩 바탕: 밝은 테마 범위(data-theme="light")의 작은 흰 바탕, 어두운 패널에서도 지도 색 그대로 */
+.ds-sim .metro-chip-box { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border-radius: 4px; background: var(--surface); }
 .ds-sim .metro-ramp { display: none; flex-direction: column; gap: 3px; font-size: var(--fs-caption); color: var(--text-muted); }
 .ds-sim .metro-ramp.metro-on { display: flex; }
 .ds-sim .metro-ramp-bar { height: 10px; border-radius: var(--r-full); background: linear-gradient(90deg, #fff6d5, #fdd27a, #f58b4c, #d7301f, #7f0000); border: 1px solid var(--line-strong); }

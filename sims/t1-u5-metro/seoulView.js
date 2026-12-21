@@ -92,7 +92,8 @@ export function mountSeoul({ stage, panel, initial = 0 }) {
     chartBox, table,
   ));
 
-  const chip = (cls) => h('span', { class: `metro-sw-chip ${cls}` });
+  // 칩은 밝은 테마 범위에 둔다: 무대 지도가 밝게 고정이라 어둡게에서도 지도와 같은 색이 되게
+  const chip = (cls) => h('span', { class: 'metro-chip-box', 'data-theme': 'light' }, h('span', { class: `metro-sw-chip ${cls}` }));
   const item = (c, label) => h('span', { class: 'metro-legend-item' }, c, label);
   add(h('section', { class: 'ds-ctl' }, h('h2', { class: 'ds-h2' }, '범례'),
     h('div', { class: 'metro-legend' },

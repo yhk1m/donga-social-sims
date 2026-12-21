@@ -117,7 +117,7 @@ export default function mount(root) {
     toggle('기능 분화 색 보기', 'func', syncLegend),
   ));
 
-  const chip = (style, extra = '') => h('span', { class: `metro-sw-chip ${extra}`, style });
+  const chip = (style, extra = '') => h('span', { class: 'metro-chip-box', 'data-theme': 'light' }, h('span', { class: `metro-sw-chip ${extra}`, style }));   // 밝게 고정인 무대와 같은 색
   const item = (c, label) => h('span', { class: 'metro-legend-item' }, c, label);
   const legend = h('div', { class: 'metro-legend' },
     item(chip({ background: '#e0565b' }), '상업, 업무'),
