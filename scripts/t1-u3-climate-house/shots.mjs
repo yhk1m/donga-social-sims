@@ -28,7 +28,10 @@ const js = {
   check: `(()=>{const r=${W};const out=[];for(const el of r.querySelectorAll('.ds-panel,.dc-topbar,.ch-chip')){if(el.scrollWidth>el.clientWidth+1)out.push(el.className+' 가로 넘침');}
     for(const t of r.querySelectorAll('.ch-opt,.ch-step,.ch-preset,.ds-btn')){if(t.offsetParent&&t.scrollWidth>t.clientWidth+1)out.push('넘친 단추: '+t.textContent);}
     const st=r.querySelector('.ds-stage').getBoundingClientRect();const p=r.querySelector('.ds-panel');
-    return {out, stage:[Math.round(st.width),Math.round(st.height)], panelScroll:[p.scrollHeight,p.clientHeight]};})()`,
+    const pr=p.getBoundingClientRect();const lb=r.querySelector('.ch-live');let live=null;if(lb&&lb.offsetParent){const b=lb.getBoundingClientRect();live=b.top>=pr.top-1&&b.bottom<=pr.bottom+1?'보임':'안 보임';}
+    const vis=(sel)=>{const e=r.querySelector(sel);if(!e||!e.offsetParent)return null;const b=e.getBoundingClientRect();return b.top>=pr.top-1&&b.bottom<=pr.bottom+1;};
+    const win=r.querySelector('[role=group][aria-label="창"]');const winVis=win&&win.offsetParent?(win.getBoundingClientRect().bottom<=r.querySelector('.ch-dock').getBoundingClientRect().top+1):null;
+    return {out, live, sumVisible:vis('.ch-sum'), windowGroupAboveDock:winVis, panelScroll:[p.scrollHeight,p.clientHeight,p.scrollTop]};})()`,
 };
 
 const report = [];
@@ -107,6 +110,25 @@ if (which === 'all' || which === 'change') {
   await shot(c, 'c7-dark', 800);
   report.push({ name: 'errors-change', errors: [...c.errors] });
   await c.close();
+}
+
+if (which === 'dock') {
+  for (const [w, hh, board] of [[1280, 720, '태블릿'], [1024, 576, '태블릿'], [1920, 1080, '전자칠판'], [1180, 820, '태블릿']]) {
+    const c = await open(w, hh);
+    await c.evaluate(js.set(board));
+    await c.evaluate(js.set('밝게'));
+    await shot(c, `d-${w}-start`, 800);
+    await c.evaluate(js.pick('지붕', '급하게'));
+    await c.evaluate(js.pick('바닥', '높이 띄우기'));
+    await shot(c, `d-${w}-choosing-missing`, 600);
+    await c.evaluate(js.pick('창', '크고 많이'));
+    await c.evaluate(js.pick('벽 재료', '나무 판자'));
+    await shot(c, `d-${w}-choosing-all`, 600);
+    await c.evaluate(js.click('이 집에서 살아 보기'));
+    await shot(c, `d-${w}-lived`, 2000);
+    report.push({ name: `errors-${w}`, errors: [...c.errors] });
+    await c.close();
+  }
 }
 
 if (which === 'all' || which === 'sizes') {

@@ -171,13 +171,12 @@ export default function mount(root) {
   // ===== 1. 내가 지어 보기 =====
   const stepBtns = CLIMATES.map((c, i) => h('button', { type: 'button', class: 'ds-btn ch-step', 'aria-pressed': 'false', on: { click: () => goClimate(i) } },
     h('span', { class: 'ch-step-no' }, String(i + 1)), h('span', {}, SHORT[c.id])));
-  const stepsBlock = addBlock(panel, h('div', { class: 'ds-ctl' }, h('h2', { class: 'ds-h2' }, '기후 카드 다섯 장'), h('div', { class: 'ch-steps', role: 'group', 'aria-label': '기후 카드 고르기' }, stepBtns)));
+  const stepsBlock = addBlock(panel, h('div', { class: 'ds-ctl' }, h('div', { class: 'ch-steps', role: 'group', 'aria-label': '기후 카드 고르기' }, stepBtns)));
 
   const cardNo = h('span', { class: 'ch-card-no' });
   const cardTitle = h('p', { class: 'ch-card-title' });
   const cardLines = h('ul', { class: 'ch-card-lines' });
-  const cardBlock = addBlock(panel, h('div', { class: 'ch-card' }, h('div', { class: 'ch-card-head' }, h('span', { class: 'dc-badge-key' }, '기후 카드'), cardNo), cardTitle, cardLines,
-    h('p', { class: 'ch-card-ask' }, '이 기후에 맞게 집의 부분을 골라 보세요.')));
+  const cardBlock = addBlock(panel, h('div', { class: 'ch-card' }, h('div', { class: 'ch-card-head' }, h('span', { class: 'dc-badge-key' }, '기후 카드'), cardNo), cardTitle, cardLines));
 
   const optBtns = {};   // part -> [[opt, btn]]
   const partBlocks = {};
@@ -196,7 +195,9 @@ export default function mount(root) {
 
   const liveBtn = h('button', { type: 'button', class: 'ds-btn ds-primary ch-live', on: { click: onPrimary } });
   const missMsg = h('p', { class: 'ch-miss', hidden: true, role: 'status' });
-  const liveBlock = addBlock(panel, h('div', { class: 'ds-ctl' }, liveBtn, missMsg));
+  // 주요 버튼 띠: 패널 맨 아래에 붙어(sticky) 어느 스크롤 위치에서도 보인다. 아래에서 패널 끝으로 옮긴다
+  const liveBlock = h('div', { class: 'ds-ctl ch-dock ds-wide' }, missMsg, liveBtn);
+  liveBlock.classList.add('ds-block');
 
   const resSum = h('div', { class: 'dc-feedback ch-sum', role: 'status' });
   const resList = h('ul', { class: 'ch-res' });
@@ -242,6 +243,9 @@ export default function mount(root) {
     li('교과서에는 기후를 가르는 기온, 강수량 숫자가 없어서 슬라이더에는 숫자를 쓰지 않았어요.'),
     li('교과서가 말하지 않은 부분은 「어느 쪽이든 괜찮아요」로 두었어요. 예를 들어 통나무집의 지붕과 창, 사막 흙집의 바닥이에요.'))));
 
+  panel.append(liveBlock);   // 주요 버튼 띠는 패널 맨 끝(sticky)
+  panel.classList.add('ch-panel');
+
   // ---------- 동작 ----------
   function setMode(k) {
     st.mode = k;
@@ -263,7 +267,6 @@ export default function mount(root) {
     if (isTent(st.choice) && part !== 'wall') return;
     st.choice[part] = st.choice[part] === opt && part !== 'wall' ? opt : opt;
     st.lived = false; st.book = false;
-    missMsg.hidden = true;
     syncBuild();
   }
   function onPrimary() {
@@ -271,18 +274,22 @@ export default function mount(root) {
     if (st.lived) { goClimate((st.ci + 1) % CLIMATES.length); return; }
     const j = judge(c.id, st.choice);
     if (j.missing.length) {
-      missMsg.hidden = false;
-      const names = j.missing.map((p) => PART_LABEL[p]).join(', ');
-      missMsg.textContent = `${names}${eul(names)} 아직 고르지 않았어요. 모두 고르면 살아 볼 수 있어요.`;
-      missMsg.scrollIntoView?.({ block: 'nearest' });
+      missMsg.classList.add('ch-miss-now');
+      scrollPanelTo(partBlocks[j.missing[0]]);
       return;
     }
     st.lived = true;
     if (j.allOk) st.done.add(c.id);
     syncBuild();
-    resBlock.scrollIntoView?.({ block: 'nearest' });
+    scrollPanelTo(resBlock);
   }
 
+  /** 패널 안에서만 스크롤해 el 을 패널 위쪽에 둔다(바깥 쪽 페이지는 움직이지 않게) */
+  function scrollPanelTo(el) {
+    const pr = panel.getBoundingClientRect();
+    const z = panel.offsetHeight ? pr.height / panel.offsetHeight : 1;   // 칠판 모드 패널 zoom
+    panel.scrollTop += (el.getBoundingClientRect().top - pr.top) / z - 12;
+  }
   function syncBuild() {
     const c = CLIMATES[st.ci];
     stepBtns.forEach((b, i) => {
@@ -306,6 +313,10 @@ export default function mount(root) {
     clear(liveBtn);
     if (st.lived) liveBtn.append(icon('next'), st.ci === CLIMATES.length - 1 ? '첫 기후 카드로' : '다음 기후로');
     else liveBtn.append(icon('play'), '이 집에서 살아 보기');
+    const miss = st.lived ? [] : judge(c.id, st.choice).missing;
+    missMsg.hidden = miss.length === 0;
+    if (!miss.length) missMsg.classList.remove('ch-miss-now');
+    else { const names = miss.map((p) => PART_LABEL[p]).join(', '); missMsg.textContent = `${names}${eul(names)} 더 골라 주세요`; }
 
     // 결과
     resBlock.hidden = !st.lived;

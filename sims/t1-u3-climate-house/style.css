@@ -42,14 +42,15 @@
 .ds-sim .ch-step.is-done[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 .ds-sim .ch-step.is-done .ch-step-no::after { content: " 맞음"; color: var(--positive); }
 
-.ds-sim .ch-card { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+.ds-sim .ch-card { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-2) 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
 .ds-sim .ch-card-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .ds-sim .ch-card-no { font-size: var(--fs-small); color: var(--text-muted); font-weight: 600; }
 .ds-sim .ch-card-title { margin: 0; font-size: var(--fs-title-s); font-weight: 700; line-height: var(--lh-title); letter-spacing: -0.02em; color: var(--text-strong); }
 .ds-sim .ch-card-lines { margin: 0; padding-left: 1.1em; font-size: var(--fs-small); color: var(--text); }
-.ds-sim .ch-card-ask { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
 
 .ds-sim .ch-part-k { color: var(--text-strong); font-weight: 700; }
+.ds-sim .ch-part { gap: 2px; }
+.ds-sim .ch-part > .ds-label { line-height: 1.3; }
 .ds-sim .ch-opts { display: grid; gap: var(--sp-1); }
 .ds-sim .ch-opts-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ds-sim .ch-opts-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -57,7 +58,15 @@
 .ds-sim .ch-opt { padding: 4px 6px; font-size: var(--fs-small); line-height: 1.25; min-width: 0; word-break: keep-all; }
 
 .ds-sim .ch-live { width: 100%; }
-.ds-sim .ch-miss { margin: 0; display: flex; gap: 6px; font-size: var(--fs-small); color: var(--text-strong); }
+/* 주요 버튼 띠: 패널 안 sticky(아래), 패널 바탕색 면과 위쪽 가는 선. 패널 안쪽 여백만큼 넓혀 끝까지 덮는다 */
+.ds-sim .ds-panel.ch-panel { gap: var(--sp-3); }
+.ds-sim .ds-panel.ch-panel:has(> .ch-dock:not([hidden])) { padding-bottom: 0; }
+.ds-sim .ch-dock {
+  position: sticky; bottom: 0; z-index: 2; margin: auto calc(-1 * var(--card-pad)) 0; gap: var(--sp-1);
+  padding: var(--sp-2) var(--card-pad) var(--card-pad); background: var(--surface); border-top: 1px solid var(--line-strong);
+}
+.ds-sim .ch-miss { margin: 0; font-size: var(--fs-small); color: var(--text-muted); text-align: center; }
+.ds-sim .ch-miss.ch-miss-now { color: var(--text-strong); font-weight: 700; }
 .ds-sim .ch-miss[hidden] { display: none; }
 
 .ds-sim .ch-result { display: flex; flex-direction: column; gap: var(--sp-3); }
