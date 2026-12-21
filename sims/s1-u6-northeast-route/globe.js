@@ -4,6 +4,7 @@
 import { geoOrthographic, geoPath, geoGraticule10, geoDistance, geoContains } from 'd3-geo';
 import geo from './data/geo.json';
 import { ROUTES, pointAt, pathUpTo } from './model.js';
+import { boardK } from '../../src/shared/shell.js';
 
 const HOME = [-75, -50, 0]; // 회전(지도 가운데 = 동경 75도, 북위 50도)
 
@@ -33,6 +34,9 @@ export function createGlobe(host) {
   const path = geoPath(proj, ctx);
   let W = 1, H = 1, dpr = 1, baseScale = 1, zoom = 1;
   let rot = HOME.slice(), rotGoal = null;
+  // 칠판 모드 배율: 지도 위 글자, 이름표, 배, 항로 선을 이만큼 키운다
+  const lesson = host.closest('.dc-lesson');
+  let K = 1;
   let last = null; // 마지막 그리기 상태
 
   // 1979년 해빙에 북동 항로가 처음 막히는 곳
@@ -85,6 +89,7 @@ export function createGlobe(host) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(ang);
+    ctx.scale(K, K);
     ctx.beginPath();
     ctx.moveTo(11, 0); ctx.lineTo(4, -5); ctx.lineTo(-9, -5); ctx.lineTo(-9, 5); ctx.lineTo(4, 5); ctx.closePath();
     ctx.fillStyle = color; ctx.fill();
@@ -95,14 +100,14 @@ export function createGlobe(host) {
   }
 
   function tag(x, y, text, color, dy = -16, align = 'center') {
-    ctx.font = '700 12px ' + FONT;
-    const w = ctx.measureText(text).width + 12;
-    const tx = align === 'right' ? x - w : x - w / 2, ty = y + dy - 10;
+    ctx.font = `700 ${12 * K}px ${FONT}`;
+    const w = ctx.measureText(text).width + 12 * K;
+    const tx = align === 'right' ? x - w : x - w / 2, ty = y + dy * K - 10 * K;
     ctx.fillStyle = color;
-    roundRect(tx, ty, w, 20, 6); ctx.fill();
+    roundRect(tx, ty, w, 20 * K, 6 * K); ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, tx + w / 2, ty + 10.5);
+    ctx.fillText(text, tx + w / 2, ty + 10.5 * K);
   }
   function roundRect(x, y, w, h, r) {
     ctx.beginPath();
@@ -115,6 +120,7 @@ export function createGlobe(host) {
    */
   function draw(s) {
     last = s;
+    K = lesson ? boardK(lesson) : 1;
     if (rotGoal) {
       rot = rot.map((v, i) => v + (rotGoal[i] - v) * 0.15);
       if (Math.abs(rot[0] - rotGoal[0]) + Math.abs(rot[1] - rotGoal[1]) < 0.05) { rot = rotGoal; rotGoal = null; }
@@ -150,11 +156,11 @@ export function createGlobe(host) {
       if (!visible([lo, la])) continue;
       const p = proj([lo, la]);
       if (kind === 'pt') {
-        ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(p[0], p[1], 3 * K, 0, Math.PI * 2);
         ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#5b636d'; ctx.lineWidth = 1.2; ctx.stroke();
-        if (name === '말라카 해협') halo(name, p[0] - 4, p[1] + 15, '600 12px', '#3b4450');
-        else if (name === '수에즈 운하') halo(name, p[0] - 7, p[1], '600 12px', '#3b4450', 'right');
-        else halo(name, p[0] + 7, p[1], '600 12px', '#3b4450', 'left');
+        if (name === '말라카 해협') halo(name, p[0] - 4 * K, p[1] + 15 * K, '600 12px', '#3b4450');
+        else if (name === '수에즈 운하') halo(name, p[0] - 7 * K, p[1], '600 12px', '#3b4450', 'right');
+        else halo(name, p[0] + 7 * K, p[1], '600 12px', '#3b4450', 'left');
       } else if (kind === 'cont') halo(name, p[0], p[1], '700 15px', '#6b5d43');
       else if (kind === 'sea') halo(name, p[0], p[1], 'italic 600 14px', '#2f6f99');
       else halo(name, p[0], p[1], 'italic 12px', '#2f6f99');
@@ -165,23 +171,23 @@ export function createGlobe(host) {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     // 기존 항로
     ctx.setLineDash([7, 5]);
-    ctx.beginPath(); path(line(S.pts)); ctx.strokeStyle = S.color; ctx.globalAlpha = 0.55; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.beginPath(); path(line(S.pts)); ctx.strokeStyle = S.color; ctx.globalAlpha = 0.55; ctx.lineWidth = 2.2 * K; ctx.stroke();
     ctx.globalAlpha = 1;
     ctx.setLineDash([]);
     // 북동 항로
     if (s.warm) {
-      ctx.beginPath(); path(line(N.pts)); ctx.strokeStyle = N.color; ctx.globalAlpha = 0.45; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.beginPath(); path(line(N.pts)); ctx.strokeStyle = N.color; ctx.globalAlpha = 0.45; ctx.lineWidth = 2.4 * K; ctx.stroke();
       ctx.globalAlpha = 1;
     } else {
       ctx.setLineDash([3, 5]);
-      ctx.beginPath(); path(line(N.pts)); ctx.strokeStyle = '#8b8e92'; ctx.globalAlpha = 0.7; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); path(line(N.pts)); ctx.strokeStyle = '#8b8e92'; ctx.globalAlpha = 0.7; ctx.lineWidth = 2 * K; ctx.stroke();
       ctx.globalAlpha = 1; ctx.setLineDash([]);
     }
     // 지나온 길(진하게)
     const trail = (r, d, dash) => {
       if (d <= 0) return;
       ctx.setLineDash(dash);
-      ctx.beginPath(); path(line(pathUpTo(r, d))); ctx.strokeStyle = r.color; ctx.lineWidth = 4; ctx.stroke();
+      ctx.beginPath(); path(line(pathUpTo(r, d))); ctx.strokeStyle = r.color; ctx.lineWidth = 4 * K; ctx.stroke();
       ctx.setLineDash([]);
     };
     trail(S, s.dist.suez, []);
@@ -192,10 +198,11 @@ export function createGlobe(host) {
       const b = pointAt(N, blockKm);
       if (visible(b)) {
         const [x, y] = proj(b);
-        ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.strokeStyle = '#c92a2a'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x - 5, y + 5); ctx.stroke();
-        tag(x - 62, y, '해빙에 막힘', '#c92a2a', 0);
+        ctx.beginPath(); ctx.arc(x, y, 11 * K, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.strokeStyle = '#c92a2a'; ctx.lineWidth = 2.5 * K; ctx.stroke();
+        const e = 5 * K;
+        ctx.beginPath(); ctx.moveTo(x - e, y - e); ctx.lineTo(x + e, y + e); ctx.moveTo(x + e, y - e); ctx.lineTo(x - e, y + e); ctx.stroke();
+        tag(x - 62 * K, y, '해빙에 막힘', '#c92a2a', 0);
       }
     }
 
@@ -203,9 +210,9 @@ export function createGlobe(host) {
     for (const [name, ll, side] of [['부산', S.pts[0], 'right'], ['로테르담', S.pts[S.pts.length - 1], 'left']]) {
       if (!visible(ll)) continue;
       const [x, y] = proj(ll);
-      ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#1d2126'; ctx.lineWidth = 2; ctx.stroke();
-      halo(name, x + 12, y + 14, '800 14px', '#1d2126', 'left');
+      ctx.beginPath(); ctx.arc(x, y, 5.5 * K, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#1d2126'; ctx.lineWidth = 2 * K; ctx.stroke();
+      halo(name, x + 12 * K, y + 14 * K, '800 14px', '#1d2126', 'left');
     }
 
     // 배
@@ -226,21 +233,21 @@ export function createGlobe(host) {
       let row = 0;
       for (const r of [N, S]) {
         if (!s.done[r.id] || (r === N && !s.warm)) continue;
-        tag(x - 6, y - 26 - row * 24, `${r.name} ${Math.round(s.days[r.id])}일 만에 도착`, r.color, 0, 'right');
+        tag(x - 6 * K, y - (26 + row * 24) * K, `${r.name} ${Math.round(s.days[r.id])}일 만에 도착`, r.color, 0, 'right');
         row++;
       }
     }
     // 출발 전 배 이름
     if (s.dist.suez === 0 && sp) {
-      tag(sp[0] - 46, sp[1] + 26, '기존 항로 배', S.color, 0);
-      if (np) tag(np[0] + 50, np[1] - 22, '북동 항로 배', N.color, 0);
+      tag(sp[0] - 46 * K, sp[1] + 26 * K, '기존 항로 배', S.color, 0);
+      if (np) tag(np[0] + 50 * K, np[1] - 22 * K, '북동 항로 배', N.color, 0);
     }
   }
 
   function halo(text, x, y, font, color, align = 'center') {
-    ctx.font = `${font} ${FONT}`;
+    ctx.font = `${font.replace(/([\d.]+)px/, (m, n) => `${n * K}px`)} ${FONT}`;
     ctx.textAlign = align; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.5 * K; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineJoin = 'round';
     ctx.strokeText(text, x, y);
     ctx.fillStyle = color; ctx.fillText(text, x, y);
   }

@@ -156,8 +156,8 @@ export default function mount(root) {
     const k = kmPerPx();
     const t = k * boardK(root); // 글자와 점: 칠판 모드에서 --bk 배만큼 키운다
     svg.style.setProperty('--k', k);
-    gLabels.setAttribute('font-size', (13 * t).toFixed(1));
-    lomoText.setAttribute('font-size', (11.5 * t).toFixed(1));
+    gLabels.setAttribute('font-size', (13.5 * t).toFixed(1));   // 작은 이름(.9em)도 12px 이상
+    lomoText.setAttribute('font-size', (12.5 * t).toFixed(1));
     for (const g of markerEls.values()) {
       const [dot, hit, text] = [g.querySelector('.arc-mk-dot'), g.querySelector('.arc-mk-hit'), g.querySelector('.arc-mk-text')];
       dot.setAttribute('r', (5.5 * t).toFixed(1));

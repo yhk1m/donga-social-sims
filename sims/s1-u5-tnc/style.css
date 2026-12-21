@@ -95,12 +95,12 @@
 .ds-sim .tnc-lab-b { left: 0; top: 17px; transform: translate(calc(-50% + var(--sx, 0px)), var(--sy, 0px)); }
 .ds-sim .tnc-lab-name { font-weight: 700; color: var(--c); }
 .ds-sim .tnc-lab-place { color: var(--text-strong); font-weight: 600; }
-.ds-sim .tnc-lab-why { color: var(--text-muted); font-size: 11.5px; }
+.ds-sim .tnc-lab-why { color: var(--text-muted); font-size: 12px; }
 .ds-sim .tnc-lab-why[hidden] { display: none; }
 .ds-sim .tnc-new > .tnc-lab, .ds-sim .tnc-mk:hover > .tnc-lab, .ds-sim .tnc-all .tnc-mk > .tnc-lab { opacity: 1; }
 .ds-sim .tnc-new.tnc-hascall > .tnc-lab { opacity: 0; }
 .ds-sim .tnc-mk.tnc-hascall:hover > .tnc-lab { opacity: 1; }
-.ds-sim .tnc-all .tnc-mk:not(.tnc-new) > .tnc-lab { font-size: 11px; padding: 2px 6px; }
+.ds-sim .tnc-all .tnc-mk:not(.tnc-new) > .tnc-lab { font-size: 12px; padding: 2px 6px; }
 .ds-sim .tnc-all .tnc-mk:not(.tnc-new) .tnc-lab-place { font-weight: 500; }
 
 .ds-sim .tnc-pop > .tnc-badge { animation: tnc-pop .45s cubic-bezier(.3, 1.6, .5, 1) var(--d, 0s) both; }
@@ -109,13 +109,13 @@
 @keyframes tnc-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* 흐름 이름(이윤) */
-.ds-sim .tnc-note { position: absolute; left: 0; top: 0; margin: -10px 0 0 -16px; font-size: 11.5px; font-weight: 700; color: var(--surface); background: var(--c); border-radius: 999px; padding: 1px 8px; z-index: 3; zoom: var(--bk); }
+.ds-sim .tnc-note { position: absolute; left: 0; top: 0; margin: -10px 0 0 -16px; font-size: 12px; font-weight: 700; color: var(--surface); background: var(--c); border-radius: 999px; padding: 1px 8px; z-index: 3; zoom: var(--bk); }
 .ds-sim .tnc-note[hidden] { display: none; }
 
 /* 말풍선 */
 .ds-sim .tnc-call { position: absolute; left: 0; top: 0; z-index: 30; max-width: 190px; display: flex; flex-direction: column; gap: 2px; background: var(--surface-raised); border: 1.5px solid var(--accent); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; line-height: 1.4; color: var(--text-strong); box-shadow: var(--shadow-2); zoom: var(--bk); }
 .ds-sim .tnc-call[hidden] { display: none; }
-.ds-sim .tnc-call-head { font-size: 11px; color: var(--accent-text); font-weight: 700; }
+.ds-sim .tnc-call-head { font-size: 12px; color: var(--accent-text); font-weight: 700; }
 .ds-sim .tnc-call-text { font-weight: 600; }
 .ds-sim .tnc-call-bad { border-color: var(--critical); background: color-mix(in oklch, var(--critical) 8%, var(--surface-raised)); }
 .ds-sim .tnc-call-bad .tnc-call-head { color: var(--critical); }
@@ -167,7 +167,7 @@
 @media (max-width: 1100px) {
   .ds-sim .tnc-mk > .tnc-badge { width: 22px; height: 22px; left: -11px; top: -11px; }
   .ds-sim .tnc-mk .tnc-ti { width: 14px; height: 14px; }
-  .ds-sim .tnc-lab { font-size: 11.5px; }
+  .ds-sim .tnc-lab { font-size: 12px; }
   .ds-sim .tnc-hud-t { font-size: 1.125rem; }
   .ds-sim .tnc-quote { font-size: 0.84375rem; }
   .ds-sim .tnc-point-body { font-size: 0.8125rem; }

@@ -2,6 +2,7 @@
 // 북태평양 지도(2D 캔버스, 북위 30° 기준 정거 원통 도법). 경도는 0~360(날짜 변경선을 가운데로).
 // 바다 → 해류 세기 색칠 → 육지 → 쓰레기 지대 범위 → 해류 화살표 → 쓰레기 입자 → 이름 순으로 그린다.
 import { current, PATCH_E, PATCH_W, GRID } from './field.js';
+import { boardK } from '../../src/shared/shell.js';
 
 const CS = Math.cos(30 * Math.PI / 180);
 const BOX = { lon0: 117, lon1: 252, lat0: -4, lat1: 61 };
@@ -34,6 +35,9 @@ export function createMapView(host, landRings) {
   host.appendChild(cv);
   const ctx = cv.getContext('2d');
   let W = 1, H = 1, dpr = 1, k = 1, cx = 0, cy = 0;
+  // 칠판 모드 배율: 지도 위 글자, 해류 선, 쓰레기 점을 이만큼 키운다
+  const lesson = host.closest('.dc-lesson');
+  let K = 1;
   const view = { lon: (BOX.lon0 + BOX.lon1) / 2, lat: (BOX.lat0 + BOX.lat1) / 2 + 1 };
 
   // 해류 세기 색칠: 격자마다 색을 정해 작은 캔버스에 찍어 두고, 지도에 늘여서 그린다(도법이 선형이라 가능)
@@ -74,8 +78,10 @@ export function createMapView(host, landRings) {
     W = host.clientWidth || 1; H = host.clientHeight || 1;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     // 상자(경도 117~252°, 위도 -4~61°)가 다 들어가도록 — 위·아래 안내 카드 자리를 남긴다
-    const padX = 16, padTop = 64, padBot = 56;
-    k = Math.min((W - padX * 2) / ((BOX.lon1 - BOX.lon0) * CS), (H - padTop - padBot) / (BOX.lat1 - BOX.lat0));
+    const kb = lesson ? boardK(lesson) : 1;   // 칠판 모드에서 커진 위아래 카드 자리
+    const padX = 16, padTop = 64 * kb, padBot = 56 * kb;
+    // 크기가 잡히기 전(아주 작은 칸)에도 음수가 되지 않게 (음수면 ellipse 가 오류를 낸다)
+    k = Math.max(0.01, Math.min((W - padX * 2) / ((BOX.lon1 - BOX.lon0) * CS), (H - padTop - padBot) / (BOX.lat1 - BOX.lat0)));
     cx = W / 2; cy = padTop + (H - padTop - padBot) / 2;
   }
   new ResizeObserver(resize).observe(host);
@@ -113,10 +119,10 @@ export function createMapView(host, landRings) {
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot * Math.PI / 180);
-    ctx.font = `${weight} ${size}px ${FONT}`;
+    ctx.font = `${weight} ${size * K}px ${FONT}`;
     ctx.textAlign = align; ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = halo; ctx.lineWidth = 3.5;
+    ctx.strokeStyle = halo; ctx.lineWidth = 3.5 * K;
     ctx.strokeText(text, 0, 0);
     ctx.fillStyle = color;
     ctx.fillText(text, 0, 0);
@@ -127,6 +133,7 @@ export function createMapView(host, landRings) {
    * st: { parts, tracked, showCurrents, showArrows, showShade, showZones, time(초, 애니메이션용), hover:{lon,lat}|null, countsE, countsW }
    */
   function draw(st) {
+    K = lesson ? boardK(lesson) : 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#d6e8f2';
     ctx.fillRect(0, 0, W, H);
@@ -165,12 +172,12 @@ export function createMapView(host, landRings) {
     for (let lon = 120; lon <= 255; lon += 30) {
       const [x] = px(lon, 0);
       const t = lon < 180 ? `${lon}°E` : lon === 180 ? '180°' : `${360 - lon}°W`;
-      label(t, x, H - 12, { size: 11, weight: 500, color: '#5b636d' });
+      label(t, x, H - 12 * K, { size: 12, weight: 500, color: '#5b636d' });
     }
     for (const lat of [0, 15, 30, 45, 60]) {
       const [, y] = px(0, lat);
       if (y < 56 || y > H - 30) continue;
-      label(lat === 0 ? '적도' : `${lat}°N`, W - 8, y - 8, { size: 11, weight: 500, color: '#5b636d', align: 'right' });
+      label(lat === 0 ? '적도' : `${lat}°N`, W - 8, y - 8 * K, { size: 12, weight: 500, color: '#5b636d', align: 'right' });
     }
 
     // 쓰레기 지대 범위
@@ -195,7 +202,7 @@ export function createMapView(host, landRings) {
       for (const c of CURRENTS) {
         const pts = c.path.map(([lo, la]) => px(lo, la));
         const col = RING_COLOR[c.ring];
-        const wdt = c.small ? 3 : 4.5;
+        const wdt = (c.small ? 3 : 4.5) * K;
         ctx.save();
         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ctx.globalAlpha = 0.85;
@@ -211,12 +218,12 @@ export function createMapView(host, landRings) {
         ctx.globalAlpha = 1;
         const a = pts[pts.length - 2], b = pts[pts.length - 1];
         ctx.fillStyle = col;
-        ctx.beginPath(); arrowHead(b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0]), c.small ? 9 : 12); ctx.fill();
+        ctx.beginPath(); arrowHead(b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0]), (c.small ? 9 : 12) * K); ctx.fill();
         ctx.restore();
       }
       for (const c of CURRENTS) {
         const [x, y] = px(c.label[0], c.label[1]);
-        label(c.name, x, y, { size: c.small ? 11.5 : 13, color: c.ring === 'sub' ? '#9c2a5c' : '#1f5f9a', rot: c.rot || 0 });
+        label(c.name, x, y, { size: c.small ? 12 : 13, color: c.ring === 'sub' ? '#9c2a5c' : '#1f5f9a', rot: c.rot || 0 });
       }
     }
 
@@ -240,7 +247,7 @@ export function createMapView(host, landRings) {
     }
 
     // 쓰레기 입자
-    const r = Math.max(1.6, Math.min(2.6, k * 0.26));
+    const r = Math.max(1.6, Math.min(2.6, k * 0.26)) * Math.sqrt(K);
     // 배열 순서대로 그려 여러 색이 섞여 보이게(색별로 몰아 그리면 많이 모인 곳이 한 색 덩어리처럼 보임)
     ctx.globalAlpha = 0.8;
     let lastC = -1;
@@ -280,11 +287,11 @@ export function createMapView(host, landRings) {
       const [hx, hy] = px(tp.p.lon, tp.p.lat);
       ctx.lineTo(hx, hy);
       ctx.stroke();
-      ctx.beginPath(); ctx.arc(hx, hy, 6.5, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(hx, hy, 6.5 * K, 0, Math.PI * 2);
       ctx.fillStyle = '#fff'; ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = '#e2552d'; ctx.stroke();
       ctx.restore();
-      label(tp.p.state === 1 ? '해안에 밀려옴' : '따라가는 쓰레기', hx, hy - 15, { size: 12, color: '#b13a12' });
+      label(tp.p.state === 1 ? '해안에 밀려옴' : '따라가는 쓰레기', hx, hy - 15 * K, { size: 12, color: '#b13a12' });
     }
 
     // 지명

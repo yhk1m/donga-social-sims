@@ -226,6 +226,8 @@ export default function mount(root, opts = {}) {
   mapBox.addEventListener('pointerdown', () => { hint.classList.add('nr-hide'); kick(); });
   mapBox.addEventListener('pointermove', () => { if (globe.animating()) kick(); });
 
+  // 설정판에서 칠판 모드를 바꾸면 지도 글자 크기를 다시 맞춘다
+  root.addEventListener('dc:layout', () => kick());
   recompute();
   // 확인용 초기 상태 { warm, day, knot }
   const q = opts.debug || {};
