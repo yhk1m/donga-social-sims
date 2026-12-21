@@ -25,6 +25,7 @@ const CASES = [
   { name: '06-dark-1280-quito', w: 1280, h: 720, steps: [js.seg('어둡게'), js.click('.dc-option', '보고타'), js.click('.ds-primary', '엘리베이터'), js.click('.alt-go', '키토')] },
   { name: '07-board-light-1920', w: 1920, h: 1080, steps: [js.seg('밝게'), js.click('.dc-option', '보고타'), js.click('.ds-primary', '엘리베이터'), js.click('.alt-go', '보고타')] },
   { name: '08-board-dark-1920-compare', w: 1920, h: 1080, steps: [js.seg('어둡게'), js.click('.dc-option', '보고타'), js.click('.ds-primary', '엘리베이터'), js.click('.alt-go', '라파스'), js.click('.ds-primary', '교과서')] },
+  { name: '18-board-light-1920-elalto', w: 1920, h: 1080, steps: [js.seg('밝게'), js.click('.dc-option', '보고타'), js.click('.ds-primary', '엘리베이터'), js.click('.alt-go', '엘 알토')] },
   { name: '09-board-light-1920-start', w: 1920, h: 1080, steps: [js.seg('밝게')] },
   { name: '10-tablet-1180', w: 1180, h: 820, steps: [js.seg('밝게'), js.click('.dc-option', '보고타'), js.click('.ds-primary', '엘리베이터'), js.click('.alt-go', '라파스')] },
   { name: '11-tablet-1180-table', w: 1180, h: 820, steps: [js.seg('밝게'), js.click('.dc-option', '보고타'), js.click('.ds-primary', '엘리베이터'), js.click('.alt-tablebtn')] },

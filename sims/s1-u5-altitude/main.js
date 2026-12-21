@@ -22,7 +22,7 @@ const HIGH = CITIES.filter((c) => !c.lowland);
 const byId = (id) => CITIES.find((c) => c.id === id);
 const fmtM = (m) => `${Math.round(m).toLocaleString('ko-KR')}m`;
 const fmtT = (t) => `${t.toFixed(1)}℃`;
-const Z_MIN = -500, Z_MAX = 6000;   // 단면 세로 범위(m). 눈금은 0~5,000m
+const Z_MIN = -500, Z_MAX = 6400;   // 단면 세로 범위(m). 눈금은 0~5,000m
 
 const CLOTHES = {
   short: '반소매 옷 (더워서 얇은 옷을 입어요)',
@@ -137,7 +137,7 @@ export default function mount(root) {
     clear(secSvg);
     secSvg.setAttribute('viewBox', `0 0 ${SW} ${SH}`);
     const axisW = 64 * k, shaftW = Math.min(96 * k, SW * 0.14), gap = 10 * k;
-    const top = 26 * k, bottom = 8 * k;
+    const top = 26 * k, bottom = 18 * k;
     const x0 = axisW + shaftW + gap * 2, x1 = SW - 10 * k;
     const yOf = (z) => top + ((Z_MAX - z) / (Z_MAX - Z_MIN)) * (SH - top - bottom);
     const xOf = (x) => x0 + x * (x1 - x0);
@@ -172,15 +172,45 @@ export default function mount(root) {
       trees.append(h('line', { x1: px, x2: px, y1: y, y2: y - r, class: 'alt-trunk' }), h('circle', { cx: px, cy: y - r - r * 0.6, r, class: 'alt-tree' }));
     }
     g.append(trees);
-    const fsP = 13 * k, rainX = xOf(0.755), rainY = yOf(profileAt(0.755)) - 22 * k;
-    g.append(h('text', { x: rainX, y: rainY, class: 'alt-place' }, '열대 우림'));
-    const bandY = yOf(4000) + 16 * k, bandW = fsP * 10.5;
-    g.append(h('text', { x: x1 - 6 * k, y: bandY, class: 'alt-place alt-place-end alt-band-t' }, '고산 기후 2,000~4,000m'));
-    const fixedBoxes = [
-      { x0: x1 - 6 * k - bandW, x1, y0: bandY - fsP, y1: bandY + 4 * k },
-      { x0: rainX - fsP * 2.4, x1: rainX + fsP * 2.4, y0: rainY - fsP, y1: rainY + 4 * k },
-      { x0: xOf(0), x1: xOf(0) + fsP * 3.3, y0: yOf(0) - 8 * k - fsP, y1: yOf(0) },
-    ];
+    // 땅과 나무, 집 윗선(이름표가 그 아래로 내려가지 않게): 화면 x 에서 막힌 가장 높은 y
+    // 칠판 모드에서는 단면 이름표 글자를 조금 줄여 자리를 만든다 (그래도 기본 화면보다 크다)
+    const tk = k > 1.2 ? k * 0.84 : k;
+    secSvg.style.setProperty('--alt-tk', String(tk));
+    const fsP = 13 * tk;
+    const skyline = (sx) => {
+      const f = (sx - x0) / (x1 - x0);
+      let y = yOf(profileAt(Math.max(0, Math.min(1, f))));
+      if (f >= 0.69) y -= 19.5 * k;                       // 나무
+      for (const c of CITIES) if (Math.abs(sx - xOf(c.x)) < 10 * k) y = Math.min(y, yOf(c.elev) - 17 * k);   // 집과 핀 점
+      return y;
+    };
+    const clearOfGround = (b) => { for (let sx = b.x0 - 4 * k; sx <= b.x1 + 4 * k; sx += 3) if (b.y1 + 3 * k > skyline(sx)) return false; return true; };
+    const placed = [];
+    const hit = (a) => placed.some((b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0);
+    const fits = (b) => b.x0 >= x0 + 2 && b.x1 <= x1 - 2 && b.y0 >= 2 && clearOfGround(b) && !hit(b);
+    // 여러 줄 글 놓기: lines 는 [글, 글자 폭 비율], (x, y) 는 첫 줄 기준선
+    const placeText = (lines, cands, cls) => {
+      const w = Math.max(...lines.map(([s, r]) => s.length * fsP * r));
+      const lh = fsP * 1.2;
+      for (const [x, y, a] of cands) {
+        const bx = a === 'end' ? x - w : a === 'middle' ? x - w / 2 : x;
+        const b = { x0: bx, x1: bx + w, y0: y - fsP, y1: y + lh * (lines.length - 1) + 3 * k };
+        if (fits(b)) {
+          placed.push(b);
+          lines.forEach(([s], i) => g.append(h('text', { x, y: y + lh * i, class: cls, 'text-anchor': a }, s)));
+          return true;
+        }
+      }
+      return false;
+    };
+    // 고산 기후 띠 이름: 띠 오른쪽 위 구석 안쪽, 안 되면 띠 아래 구석
+    // 고산 기후 띠 이름: 띠 오른쪽 위 구석 안쪽, 왼쪽 위 구석, 오른쪽 아래 구석 순서
+    // 띠 이름: 왼쪽 눈금 옆 띠 안 (바다 쪽 하늘), 안 되면 띠 오른쪽 구석
+    const bandTop = yOf(4000) + fsP + 4 * k, bandBot = yOf(2000) - 6 * k;
+    placeText([['고산 기후', 1.0], ['2,000~4,000m', 0.62]], [[x0 + 6 * k, bandTop, 'start']], 'alt-place alt-band-t')
+      || placeText([['고산 기후', 1.0]], [[x0 + 6 * k, bandTop, 'start'], [x0 + 6 * k, bandBot, 'start']], 'alt-place alt-band-t')
+      || placeText([['고산 기후 2,000~4,000m', 0.7]], [0.98, 0.9, 0.8, 0.7].flatMap((f) => [[xOf(f), bandTop, 'end'], [xOf(f), bandBot, 'end']]), 'alt-place alt-band-t');
+    placed.push({ x0: xOf(0), x1: xOf(0) + fsP * 3.3, y0: yOf(0) - 8 * k - fsP, y1: yOf(0) });
     // 밭과 가축 (고산 기후 지역, 통합사회 1 56쪽 라파스: 밭농사, 가축)
     const fields = h('g', { class: 'alt-fields' });
     for (const [xa, xb] of [[0.465, 0.478], [0.48, 0.492], [0.62, 0.632], [0.635, 0.646]]) {
@@ -188,51 +218,105 @@ export default function mount(root) {
       fields.append(h('polygon', { points: `${xOf(xa)},${ya} ${xOf(xb)},${yb} ${xOf(xb)},${yb + 5 * k} ${xOf(xa)},${ya + 5 * k}`, class: 'alt-field' }));
     }
     g.append(fields);
-    g.append(alpaca(xOf(0.302), yOf(4058), k));
     secSvg.append(defs, gBack, g);
 
     // 도시 핀
     const pins = h('g', {});
     const pinEls = new Map();
-    // 이름표 자리: 서로 겹치지 않는 첫 후보를 고른다 (칠판 모드에서 글자가 커져도 겹치지 않게)
-    const fsN = 14 * k, fsM = 12 * k;
-    const placed = [...fixedBoxes];
-    const hit = (a) => placed.some((b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0);
+    // 이름표 자리: 땅, 나무, 다른 글자와 실제로 안 겹치는 하늘 쪽 첫 후보 (지시선으로 잇는다)
+    const fsN = 14 * tk, fsM = 12 * tk;
     const order = ['elalto', 'lapaz', 'quito', 'bogota', 'manaus'];
     for (const id of order) {
       const c = byId(id);
       const cx = xOf(c.x), cy = yOf(c.elev), dotY = cy - 12 * k;
       const w = Math.max(c.name.replace(/\s/g, '').length * fsN * 1.02 + (c.name.includes(' ') ? fsN * 0.3 : 0), fmtM(c.elev).length * fsM * 0.6) + 4 * k;
       const hh = fsN + fsM + 4 * k;
-      const cand = [];
-      const pref = { elalto: ['end', 'start', 'middle'], lapaz: ['start', 'end', 'middle'], quito: ['end', 'start', 'middle'], bogota: ['start', 'end', 'middle'], manaus: ['middle', 'end', 'start'] }[id];
-      // 위(하늘) 먼저, 안 되면 땅 속 아래쪽 (글자 둘레 흰 테로 읽힌다)
-      for (const up of [8, 34, 62, 92, -(24 + hh / k), -(48 + hh / k)]) for (const a of pref) cand.push([a, up]);
-      let pick = null;
-      for (const [a, up] of cand) {
-        const ax = a === 'start' ? cx + 7 * k : a === 'end' ? cx - 7 * k : cx;
-        const bx0 = a === 'start' ? ax : a === 'end' ? ax - w : ax - w / 2;
-        const box = { x0: bx0, x1: bx0 + w, y0: dotY - up * k - hh, y1: dotY - up * k };
-        if (up < 0 && box.y1 > SH - 4) continue;
-        if (box.x0 < x0 || box.x1 > x1 || box.y0 < 2) continue;
-        if (!hit(box)) { pick = { a, ax, box }; break; }
+      const pref = { elalto: ['end', 'middle', 'start'], lapaz: ['start', 'middle', 'end'], quito: ['end', 'middle', 'start'], bogota: ['start', 'middle', 'end'], manaus: ['middle', 'end', 'start'] }[id];
+      // 선분이 다른 글자와 땅을 지나지 않는지 (점 둘레 집은 빼고 본다)
+      const segOk = (ax, ay, bx, by) => {
+        const n = Math.max(2, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+        for (let q = 1; q < n; q++) {
+          const px = ax + ((bx - ax) * q) / n, py = ay + ((by - ay) * q) / n;
+          if (placed.some((b) => px > b.x0 && px < b.x1 && py > b.y0 && py < b.y1)) return false;
+          if (Math.abs(px - cx) > 9 * k && py > skyline(px) - 2 * k) return false;
+        }
+        return true;
+      };
+      const tryBox = (a, bx0, y1) => {
+        const box = { x0: bx0, x1: bx0 + w, y0: y1 - hh, y1 };
+        if (!fits(box)) return null;
+        let pts;
+        if (box.y1 < dotY && cx >= box.x0 - 1 && cx <= box.x1 + 1) {
+          // 바로 위: 점에서 곧게 올린다
+          pts = [[cx, dotY], [cx, box.y1 + 1 * k]];
+        } else if (box.y1 < dotY && Math.abs(cx - (a === 'start' ? box.x0 : box.x1)) < 90 * k) {
+          // 위쪽 옆: 올린 뒤 이름표 밑줄로 꺾는다
+          const nx = a === 'start' ? box.x0 + 2 * k : box.x1 - 2 * k;
+          pts = [[cx, dotY], [cx, box.y1 + 1 * k], [nx, box.y1 + 1 * k]];
+        } else {
+          // 옆: 점에서 이름표 가운데 높이로 곧게
+          const ex = box.x0 > cx ? box.x0 - 3 * k : box.x1 + 3 * k;
+          pts = [[cx, dotY], [ex, (box.y0 + box.y1) / 2]];
+        }
+        for (let q = 1; q < pts.length; q++) if (!segOk(pts[q - 1][0], pts[q - 1][1], pts[q][0], pts[q][1])) return null;
+        return { a, box, pts };
+      };
+      // 후보마다 값을 매겨 가장 낮은 자리를 고른다: 가까울수록, 원래 쪽일수록, 다른 도시 머리 위가 아닐수록 좋다
+      const others = CITIES.filter((o) => o.id !== id).map((o) => xOf(o.x));
+      const cost = (box, extra) => {
+        let v = extra + Math.max(0, dotY - box.y1) / k * 0.6;
+        if (others.some((ox) => ox > box.x0 - 6 * k && ox < box.x1 + 6 * k)) v += 120;
+        return v;
+      };
+      let pick = null, best = Infinity;
+      const consider = (a, bx0, y1, extra) => {
+        const box = { x0: bx0, x1: bx0 + w, y0: y1 - hh, y1 };
+        const v = cost(box, extra);
+        if (v >= best) return;
+        const r = tryBox(a, bx0, y1);
+        if (r) { pick = r; best = v; }
+      };
+      for (const up of [8, 24, 42, 62, 84, 108, 134, 162, 192]) {
+        for (const dx of [0, 24, -24, 48, -48, 76, -76, 104, -104]) {
+          pref.forEach((a, ai) => {
+            const ax = (a === 'start' ? cx + 7 * k : a === 'end' ? cx - 7 * k : cx) + dx * k;
+            const bx0 = a === 'start' ? ax : a === 'end' ? ax - w : ax - w / 2;
+            consider(a, bx0, dotY - up * k, ai * 14 + Math.abs(dx) * 0.5);
+          });
+        }
       }
-      if (!pick) { const ax = cx; pick = { a: 'middle', ax, box: { x0: cx - w / 2, x1: cx + w / 2, y0: dotY - 8 * k - hh, y1: dotY - 8 * k } }; }
+      // 옆으로 비켜 놓기 (하늘이 좁을 때)
+      for (const gx of [16, 34, 56, 80]) {
+        for (const vy of [0, -16, 16, -34, 34, -56]) {
+          for (const side of [1, -1]) {
+            const a = side > 0 ? 'start' : 'end';
+            const bx0 = side > 0 ? cx + gx * k : cx - gx * k - w;
+            consider(a, bx0, dotY + vy * k + hh / 2, 40 + gx * 0.8 + Math.abs(vy) * 0.6);
+          }
+        }
+      }
+      if (!pick) pick = { a: 'middle', box: { x0: cx - w / 2, x1: cx + w / 2, y0: dotY - 8 * k - hh, y1: dotY - 8 * k }, pts: [[cx, dotY], [cx, dotY - 8 * k]] };
       placed.push(pick.box);
-      const below = pick.box.y0 > dotY;
+      for (let q = 1; q < pick.pts.length; q++) {
+        const [ax, ay] = pick.pts[q - 1], [bx, by] = pick.pts[q];
+        placed.push({ x0: Math.min(ax, bx) - 1, x1: Math.max(ax, bx) + 1, y0: Math.min(ay, by) - 1, y1: Math.max(ay, by) + 1, line: true });
+      }
       const ty = pick.box.y1 - 2 * k;
-      const ly = below ? pick.box.y0 - 1 * k : pick.box.y1 + 1 * k;
-      const lx = pick.a === 'middle' ? cx : pick.a === 'start' ? pick.box.x0 + 2 * k : pick.box.x1 - 2 * k;
+      const lx = pick.a === 'middle' ? (pick.box.x0 + pick.box.x1) / 2 : pick.a === 'start' ? pick.box.x0 + 2 * k : pick.box.x1 - 2 * k;
       const pg = h('g', { class: 'alt-pin' },
         h('rect', { x: cx - 7 * k, y: cy - 7 * k, width: 6 * k, height: 7 * k, class: 'alt-house' }),
         h('rect', { x: cx + 1 * k, y: cy - 10 * k, width: 6 * k, height: 10 * k, class: 'alt-house' }),
-        h('polyline', { points: `${cx},${below ? cy : dotY} ${cx},${ly}${pick.a === 'middle' ? '' : ` ${lx},${ly}`}`, class: 'alt-pin-line' }),
+        h('polyline', { points: pick.pts.map((p) => p.join(',')).join(' '), class: 'alt-pin-line' }),
         h('circle', { cx, cy: dotY, r: 3.5 * k, class: 'alt-pin-dot' }),
         h('text', { x: lx, y: ty - fsM - 2 * k, class: 'alt-pin-name', 'text-anchor': pick.a }, c.name),
         h('text', { x: lx, y: ty, class: 'alt-pin-m', 'text-anchor': pick.a }, fmtM(c.elev)));
       pins.append(pg);
       pinEls.set(c.id, pg);
     }
+    // 열대 우림: 도시 이름표를 놓은 뒤 나무 위쪽 빈 곳에 (나무에 가까운 자리부터)
+    const rc = [];
+    for (const up of [4, 12, 22, 34, 48, 64]) for (const f of [0.78, 0.74, 0.82, 0.7, 0.86, 0.94]) for (const a of ['middle', 'start', 'end']) rc.push([xOf(f), skyline(xOf(f)) - up * k - 4 * k, a]);
+    placeText([['열대 우림', 1.0]], rc, 'alt-place');
     secSvg.append(pins);
 
     // 엘리베이터 통로
@@ -246,22 +330,11 @@ export default function mount(root) {
     const level = h('line', { x1: shaftX + shaftW, x2: x1, class: 'alt-level' });
     const cabin = h('g', { class: 'alt-cabin', tabindex: st.started ? 0 : -1, role: 'slider', 'aria-label': '엘리베이터 높이', 'aria-valuemin': 0, 'aria-valuemax': H_MAX });
     const bubble = h('g', { class: 'alt-bubble' });
-    secSvg.append(level, cabin, bubble);
+    secSvg.insertBefore(level, pins);   // 높이 선은 이름표 밑으로 지나간다
+    secSvg.append(cabin, bubble);
     dyn = { level, cabin, bubble, pinEls };
     cabin.addEventListener('keydown', onKey);
     placeDynamic();
-  }
-
-  function alpaca(x, y, k) {
-    // 옆모습 알파카 한 마리. 교과서 11쪽 안데스 산지 여행 글의 「알파카」
-    const u = 1.15 * k;
-    const g = h('g', { class: 'alt-alpaca' });
-    for (const dx of [-4.2, -2.4, 2.2, 4]) g.append(h('line', { x1: x + dx * u, x2: x + dx * u, y1: y - 5 * u, y2: y, class: 'alt-alpaca-leg' }));
-    g.append(h('ellipse', { cx: x, cy: y - 6.5 * u, rx: 6 * u, ry: 3 * u, class: 'alt-alpaca-body' }));
-    g.append(h('path', { d: `M${x + 3.6 * u},${y - 8 * u} L${x + 4.6 * u},${y - 15 * u} L${x + 6.6 * u},${y - 15 * u} L${x + 6.2 * u},${y - 8.5 * u} Z`, class: 'alt-alpaca-body' }));
-    g.append(h('ellipse', { cx: x + 6.3 * u, cy: y - 15.4 * u, rx: 2.1 * u, ry: 1.3 * u, class: 'alt-alpaca-body' }));
-    g.append(h('line', { x1: x + 5 * u, x2: x + 4.7 * u, y1: y - 16.3 * u, y2: y - 18.2 * u, class: 'alt-alpaca-leg' }));
-    return g;
   }
 
   /** 엘리베이터 칸 높이: 5,000m 에 서도 통로 위(6,000m 선) 안에 들어오게 */

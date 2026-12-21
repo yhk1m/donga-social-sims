@@ -19,7 +19,7 @@
 .ds-sim .alt-head { padding: calc(14px * var(--bk)) calc(20px * var(--bk)) 0; }
 .ds-sim .alt-title { margin: 0; font-size: calc(1.125rem * var(--bk)); font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); line-height: 1.35; }
 .ds-sim .alt-sub { margin: 2px 0 0; font-size: calc(0.8125rem * var(--bk)); color: var(--text-muted); line-height: 1.4; }
-.ds-sim .alt-sec { position: relative; flex: 1.35 1 0; min-height: 0; margin: 0 8px; }
+.ds-sim .alt-sec { position: relative; flex: 1.3 1 0; min-height: 0; margin: 0 8px; }
 .ds-sim .alt-graph { position: relative; flex: 1 1 0; min-height: 0; margin: 0 8px 8px; }
 .ds-sim .alt-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; font-family: var(--font); touch-action: none; }
 .ds-sim .alt-svg.is-grab { cursor: ns-resize; }
@@ -41,20 +41,18 @@
 .ds-sim .alt-sea { fill: var(--map-sea); }
 .ds-sim .alt-land { fill: var(--alt-land); }
 .ds-sim .alt-ground { fill: none; stroke: var(--alt-land-line); stroke-width: calc(1.6px * var(--bk)); stroke-linejoin: round; }
-.ds-sim .alt-place { font-size: calc(13px * var(--bk)); fill: var(--text); text-anchor: middle; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.ds-sim .alt-place { font-size: calc(13px * var(--alt-tk, var(--bk))); fill: var(--text); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
 .ds-sim .alt-place-start { text-anchor: start; }
 .ds-sim .alt-place-end { text-anchor: end; }
 .ds-sim .alt-band-t { fill: var(--accent-3); stroke: var(--surface); }
 .ds-sim .alt-tree { fill: var(--alt-tree); }
 .ds-sim .alt-trunk { stroke: var(--alt-land-line); stroke-width: calc(1.4px * var(--bk)); }
 .ds-sim .alt-field { fill: var(--alt-field); }
-.ds-sim .alt-alpaca-body { fill: var(--surface); stroke: var(--text); stroke-width: calc(1.3px * var(--bk)); stroke-linejoin: round; }
-.ds-sim .alt-alpaca-leg { stroke: var(--text); stroke-width: calc(1.8px * var(--bk)); stroke-linecap: round; }
 .ds-sim .alt-house { fill: var(--surface); stroke: var(--text); stroke-width: calc(1.2px * var(--bk)); }
 .ds-sim .alt-pin-line { fill: none; stroke: var(--text-muted); stroke-width: 1; }
 .ds-sim .alt-pin-dot { fill: var(--text-strong); }
-.ds-sim .alt-pin-name { font-size: calc(14px * var(--bk)); font-weight: 700; fill: var(--text-strong); paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
-.ds-sim .alt-pin-m { font-size: calc(12px * var(--bk)); fill: var(--text-muted); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.ds-sim .alt-pin-name { font-size: calc(14px * var(--alt-tk, var(--bk))); font-weight: 700; fill: var(--text-strong); paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; }
+.ds-sim .alt-pin-m { font-size: calc(12px * var(--alt-tk, var(--bk))); fill: var(--text-muted); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 .ds-sim .alt-pin.is-near .alt-pin-dot { fill: var(--accent-3); r: calc(5px * var(--bk)); }
 .ds-sim .alt-pin.is-near .alt-pin-name { fill: var(--accent-3); }
 .ds-sim .alt-pin.is-near .alt-pin-line { stroke: var(--accent-3); stroke-width: 2; }
@@ -151,3 +149,6 @@
 .ds-sim.dc-lesson[data-board="on"] .alt-cityseg .ds-seg-btn { font-size: calc(0.8rem * var(--bk)); min-height: calc(2rem * var(--bk)); padding: 0 0.6em; }
 .ds-sim.dc-lesson[data-board="on"] .alt-tablebtn { font-size: calc(0.8rem * var(--bk)); min-height: calc(2.1rem * var(--bk)); }
 .ds-sim .alt-cityseg .ds-seg-btn:disabled { opacity: 0.5; cursor: default; }
+.ds-sim.dc-lesson[data-board="on"] .alt-sec { flex: 1.45 1 0; }
+.ds-sim.dc-lesson[data-board="on"] .alt-legend { font-size: calc(0.72rem * var(--bk)); gap: 2px 10px; }
+.ds-sim.dc-lesson[data-board="on"] .alt-key-sw { width: calc(26px * var(--bk)); height: calc(12px * var(--bk)); }
