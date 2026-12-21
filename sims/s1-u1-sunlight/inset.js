@@ -5,6 +5,7 @@ import { h } from '../../src/shared/dom.js';
 
 const CX = 40, CY = 186, R = 150;        // 지구 중심과 반지름(SVG 단위)
 const RIGHT = 276;                         // 햇빛이 들어오는 오른쪽 끝
+export const VB_W = 310;                   // viewBox 폭(오른쪽 30 은 이름표 자리)
 const LASER = '#ffb020';
 const rad = (d) => (d * Math.PI) / 180;
 
@@ -28,18 +29,25 @@ const MARKER_ID = 'sun-inset-arrow';
  * @param {number[]} lats  레이저를 겨눈 위도(도)
  * @param {number} beamR   레이저 반지름(지구 반지름 = 1 기준)
  * @param {boolean} detail 각도 표시를 자세히 그릴지
+ * @param {number} k       칠판 모드 배율(꺼져 있으면 1)
  */
-export function drawInset(svg, lats, beamR, detail) {
+export function drawInset(svg, lats, beamR, detail, k = 1) {
   const b = beamR * R;
+  // 글자 크기: 화면에서 실제로 12px x k 가 되도록 viewBox 단위로 바꾼다 (그림이 줄어도 글자가 작아지지 않게)
+  const w = svg.getBoundingClientRect().width;
+  const u = w > 0 ? VB_W / w : 1;
+  const F = +(12 * k * u).toFixed(1);
+  const HALO = { stroke: '#ffffff', 'stroke-width': +(F * 0.22).toFixed(1), 'stroke-linejoin': 'round', 'paint-order': 'stroke' };   // 빛 줄기 위 글자가 읽히게
+  const est = (t) => [...t].reduce((a, c) => a + (/[\u3131-\uD7A3]/.test(c) ? 1 : 0.6), 0) * F;   // 글줄 폭 어림
   const out = [
     h('defs', {},
       h('marker', { id: MARKER_ID, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 6, markerHeight: 6, orient: 'auto' },
         h('path', { d: 'M0,0 L8,4 L0,8 z', fill: LASER }))),
     h('circle', { cx: CX, cy: CY, r: R, fill: '#dce8f3', stroke: '#5b7a99', 'stroke-width': 1.5 }),
     h('line', { x1: CX, y1: CY, x2: f(onEarth(0)[0]), y2: CY, stroke: '#5b7a99', 'stroke-width': 1, 'stroke-dasharray': '3 3' }),
-    h('text', { x: f(onEarth(0)[0] - 6), y: CY + 14, 'font-size': 11, fill: '#33506d', 'text-anchor': 'end' }, '적도'),
-    h('text', { x: CX + 4, y: CY - R - 5, 'font-size': 11, fill: '#33506d' }, '북극'),
-    h('text', { x: RIGHT, y: 14, 'font-size': 11, fill: '#9a6400', 'text-anchor': 'end', 'font-weight': 700 }, '햇빛(나란한 빛)'),
+    h('text', { x: CX + 6, y: CY - 6, 'font-size': F, fill: '#33506d' }, '적도'),
+    h('text', { x: CX + 4, y: CY - R - 5, 'font-size': F, fill: '#33506d' }, '북극'),
+    h('text', { x: VB_W - 2, y: F + 2, 'font-size': F, fill: '#9a6400', 'text-anchor': 'end', 'font-weight': 700 }, '햇빛(나란한 빛)'),
   ];
 
   for (const lat of lats) {
@@ -65,7 +73,9 @@ export function drawInset(svg, lats, beamR, detail) {
     );
     if (!detail) {
       const [lx, ly] = onEarth(lat, R + 12);
-      out.push(h('text', { x: f(lx + 4), y: f(ly + 4), 'font-size': 10.5, fill: '#33506d' }, `${lat}°, 고도 ${90 - lat}°`));
+      const t = `${lat}°, 고도 ${90 - lat}°`;
+      const x = Math.min(lx + 4, VB_W - 2 - est(t));
+      out.push(h('text', { x: f(x), y: f(ly + (x < lx + 4 ? F + 6 : 4)), 'font-size': F, fill: '#33506d', ...HALO }, t));
     }
   }
 
@@ -78,7 +88,7 @@ export function drawInset(svg, lats, beamR, detail) {
       const [tx, ty] = onEarth(lat / 2, 30);
       out.push(
         h('path', { d: arcPath(0, lat, 24), fill: 'none', stroke: '#1f6feb', 'stroke-width': 1.5 }),
-        h('text', { x: f(tx + 2), y: f(ty + 4), 'font-size': 10.5, fill: '#1f6feb', 'font-weight': 700 }, `위도 ${lat}°`),
+        h('text', { x: f(tx + 2), y: f(ty + 4), 'font-size': F, fill: '#1f6feb', 'font-weight': 700, ...HALO }, `위도 ${lat}°`),
       );
     }
     if (lat < 89.5) {
@@ -92,7 +102,7 @@ export function drawInset(svg, lats, beamR, detail) {
       out.push(
         h('line', { x1: f(px - tx * L), y1: f(py - ty * L), x2: f(px + tx * L), y2: f(py + ty * L), stroke: '#33506d', 'stroke-width': 1.2 }),
         h('path', { d: `M${f(px + r)},${f(py)} A${r},${r} 0 0 1 ${f(ex)},${f(ey)}`, fill: 'none', stroke: '#d9480f', 'stroke-width': 1.8 }),
-        h('text', { x: f(Math.min(lx, 280 - 76)), y: f(ly + 4), 'font-size': 11, fill: '#d9480f', 'font-weight': 700 }, `태양 고도 ${alt}°`),
+        h('text', { x: f(Math.min(lx, VB_W - 2 - est(`태양 고도 ${alt}°`))), y: f(ly + 4), 'font-size': F, fill: '#d9480f', 'font-weight': 700, ...HALO }, `태양 고도 ${alt}°`),
       );
     }
   }

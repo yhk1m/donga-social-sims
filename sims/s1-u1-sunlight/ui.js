@@ -15,7 +15,7 @@ export function buildUI(stage, panel) {
   stage.classList.add('sun-stage');
 
   // ---- 무대 위 덧그림 ----
-  const insetSvg = h('svg', { class: 'sun-inset-svg', viewBox: '0 0 280 236', role: 'img', 'aria-label': '옆에서 본 단면 그림' });
+  const insetSvg = h('svg', { class: 'sun-inset-svg', viewBox: '0 0 310 236', role: 'img', 'aria-label': '옆에서 본 단면 그림' });
   const inset = h('figure', { class: 'sun-inset' },
     h('figcaption', { class: 'sun-inset-cap' }, '옆에서 본 단면'),
     insetSvg);

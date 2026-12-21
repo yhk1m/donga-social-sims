@@ -309,8 +309,16 @@ export default function mount(root) {
     const shares = pops.map((p) => valuesFor(p, 'share'));
     const max = Math.ceil((Math.max(...shares.flatMap((v) => [...v.male, ...v.female])) * 1.08) / 2) * 2;
     const fills = [cssVar('--pyr-canvas-m', '#006b64'), cssVar('--pyr-canvas-f', '#be7a05')];
+    // 캔버스 속 글자(눈금 약 24px)가 화면에서 12px(칠판 모드는 그 배율만큼) 이상이 되도록, 표시 폭에 맞춰 캔버스 크기를 잡는다
+    const bk = boardK(root);
     trioCards.forEach((c, k) => {
       const v = shares[k];
+      const disp = c.canvas.getBoundingClientRect().width;
+      if (disp > 0) {
+        const cw = Math.round(Math.min(560, Math.max(380, disp / ((12 * bk) / 24))));
+        const ch = Math.round(cw * 740 / 560);
+        if (c.canvas.width !== cw) { c.canvas.width = cw; c.canvas.height = ch; }
+      }
       const ctx = c.canvas.getContext('2d');
       const options = createDefaultGraphOptions();
       Object.assign(options, { title: c.name, source: '', footnotes: [''], showLegend: true, legendPosition: 'bottom' });
@@ -509,7 +517,7 @@ export default function mount(root) {
     new ResizeObserver((entries) => {
       const b = entries[0].contentRect;
       const w = Math.round(b.width), hh = Math.round(b.height);
-      if (w > 0 && hh > 0 && (w !== W || hh !== H)) { W = w; H = hh; if (st.view !== 'trio') render(); }
+      if (w > 0 && hh > 0 && (w !== W || hh !== H)) { W = w; H = hh; render(); }
     }).observe(chartBox);
   }
   // 설정판에서 칠판 모드나 밝기를 바꾸면 다시 그린다(캔버스 색, 여백 배율)

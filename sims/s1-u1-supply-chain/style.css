@@ -41,7 +41,7 @@
 
 .ds-sim .sc-lab { position: absolute; width: max-content; display: flex; align-items: baseline; gap: calc(4px * var(--bk)); white-space: nowrap; font-size: calc(12px * var(--bk)); line-height: 1.3; background: var(--surface); border-left: calc(3px * var(--bk)) solid var(--sc-flow); padding: calc(2px * var(--bk)) calc(7px * var(--bk)); box-shadow: var(--shadow-2), 0 0 0 1px var(--line); }
 .ds-sim .sc-lab-n { font-weight: 700; color: var(--text-strong); }
-.ds-sim .sc-lab-c { color: var(--text-muted); font-size: calc(11.5px * var(--bk)); }
+.ds-sim .sc-lab-c { color: var(--text-muted); font-size: calc(12px * var(--bk)); }
 .ds-sim .sc-stopped .sc-lab { border-left-color: var(--sc-stop); background: #fff5f5; }
 .ds-sim .sc-stopped .sc-lab-n { color: var(--sc-stop); }
 .ds-sim .sc-mk-backup .sc-lab { border-left-color: var(--sc-backup); background: #f8f6ff; }

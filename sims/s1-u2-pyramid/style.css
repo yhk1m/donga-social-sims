@@ -45,7 +45,7 @@
 .ds-sim .pyr-sex-m { fill: var(--data-m-ink); text-anchor: end; }
 .ds-sim .pyr-sex-f { fill: var(--data-f-ink); text-anchor: start; }
 .ds-sim .pyr-cap-year { font-size: calc(17px * var(--bk)); font-weight: 700; fill: var(--text-strong); text-anchor: middle; }
-.ds-sim .pyr-age { font-size: min(calc(13px * var(--bk)), calc(var(--pyr-row, 99px) * 0.78)); fill: var(--text-strong); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.ds-sim .pyr-age { font-size: min(calc(13px * var(--bk)), max(12px, calc(var(--pyr-row, 99px) * 0.78)));   /* 낮은 화면에서도 12px 아래로 내리지 않는다 */ fill: var(--text-strong); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
 .ds-sim .pyr-empty { font-size: calc(18px * var(--bk)); fill: var(--text-muted); text-anchor: middle; }
 
 /* 이전 해: 옅은 채움 + 테두리 */
@@ -62,7 +62,7 @@
 .ds-sim .pyr-a-f-edge { stroke: var(--data-f); }
 .ds-sim .pyr-hatch-bg { fill: none; }
 .ds-sim .pyr-hatch-line { stroke: var(--icon-muted); stroke-width: 1.6; }
-.ds-sim .pyr-dlabel { font-size: min(calc(12px * var(--bk)), calc(var(--pyr-row, 99px) * 0.72)); font-weight: 600; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.ds-sim .pyr-dlabel { font-size: min(calc(12px * var(--bk)), max(12px, calc(var(--pyr-row, 99px) * 0.72))); font-weight: 600; dominant-baseline: central; font-variant-numeric: tabular-nums; }
 .ds-sim .pyr-dl-more { fill: var(--data-more); color: var(--data-more); }
 .ds-sim .pyr-dl-less { fill: var(--text-muted); color: var(--text-muted); }
 .ds-sim .pyr-hit { fill: transparent; }

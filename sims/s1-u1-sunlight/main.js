@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import { createShell } from '../../src/shared/shell.js';
+import { createShell, boardK } from '../../src/shared/shell.js';
 import { h } from '../../src/shared/dom.js';
 import { drawInset } from './inset.js';
 import { buildUI } from './ui.js';
@@ -310,7 +310,7 @@ export default function mount(root) {
     const ry = c < 1e-3 ? 400 : Math.min(r0 / c, 400);
     ui.fpSvg.replaceChildren(
       h('line', { x1: 60, y1: 4, x2: 60, y2: 116, stroke: '#6f8fb0', 'stroke-width': 0.8, 'stroke-dasharray': '2 3' }),
-      h('text', { x: 64, y: 12, 'font-size': 9, fill: '#c6d6e6' }, '북'),
+      h('text', { x: 64, y: 17, 'font-size': 15, fill: '#c6d6e6' }, '북'),   // 96px 칸에서 12px
       h('ellipse', {
         cx: 60, cy: 60, rx: r0, ry: ry.toFixed(1), fill: '#ffb020', 'fill-opacity': (0.08 + 0.92 * c).toFixed(2),
         stroke: '#ffe7b8', 'stroke-width': 1.2,
@@ -340,8 +340,9 @@ export default function mount(root) {
     for (const b of segEl.querySelectorAll('.ds-seg-btn')) b.setAttribute('aria-pressed', String(fn(b)));
   }
 
+  const insetLats = () => (state.mode === 'compare' ? COMPARE_LATS : [state.lat]);
   function update() {
-    const lats = state.mode === 'compare' ? COMPARE_LATS : [state.lat];
+    const lats = insetLats();
     // 레이저 시점·지표 위에서는 빛 줄기가 빛 자국 앞을 가려 진하기를 왜곡하므로 줄기는 숨긴다
     const showBeam = state.view === 'free';
     lasers.forEach((l, i) => {
@@ -381,7 +382,11 @@ export default function mount(root) {
         h('tr', {}, td(`${names[i]} ${lat}°`), td(`${90 - lat}°`), td(fmtArea(lat)), td(fmtEnergy(lat)))));
     }
     updateExplain();
-    drawInset(ui.insetSvg, lats, BEAM_R, !compare);
+    drawInsetNow();
+  }
+  // 단면 그림: 실제 표시 폭과 칠판 배율에 맞춰 글자를 늘 12px(칠판 모드에서는 그 배율만큼) 이상으로 다시 그린다
+  function drawInsetNow() {
+    if (state.inset) drawInset(ui.insetSvg, insetLats(), BEAM_R, state.mode !== 'compare', boardK(root));
   }
 
   function setView(view, move = true) {
@@ -395,6 +400,7 @@ export default function mount(root) {
     ui.inset.hidden = !show;
     ui.insetBtn.setAttribute('aria-pressed', String(show));
     ui.insetBtn.textContent = show ? '옆에서 본 단면 그림 숨기기' : '옆에서 본 단면 그림 보기';
+    drawInsetNow();
   }
 
   const clickedSegBtn = (e) => {
@@ -436,6 +442,8 @@ export default function mount(root) {
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(stage);
+  new ResizeObserver(() => drawInsetNow()).observe(ui.inset);
+  root.addEventListener('dc:layout', () => drawInsetNow());
 
   // 주소로 처음 상태 지정(수업 자료 링크용): ?lat=30&mode=compare&view=laser&inset=0
   const q = new URLSearchParams(location.search);
