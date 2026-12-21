@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  scaleBarSpec, hoverLabel, mulberry32, shuffle, quizOptions, pickNext, pageCrop, pagesLabel, assetUrl, ASSET_BASE, panTarget,
+  scaleBarSpec, hoverLabel, mulberry32, shuffle, quizOptions, pickNext, pageCrop, pagesLabel, assetUrl, ASSET_BASE, panTarget, photoFit, visibleBand,
 } from '../../src/atlas/uiCore.js';
 
 test('scaleBarSpec: 1·2·5 단위 중 막대 최대 길이 안에서 가장 긴 것, 글자는 km(천 단위 쉼표) 또는 m', () => {
@@ -86,4 +86,24 @@ test('panTarget: 방향키 → 화면 가운데에서 비켜 놓을 화면 좌�
   assert.deepEqual(panTarget('ArrowUp', 800, 600), [400, 300 - 120]);
   assert.deepEqual(panTarget('ArrowDown', 800, 600), [400, 300 + 120]);
   assert.equal(panTarget('a', 800, 600), null);
+});
+
+test('photoFit: 비율 그대로 자리 안 가장 큰 크기, 원본 화소의 maxScale(기본 2)배까지만, 잘못된 값은 null', () => {
+  assert.deepEqual(photoFit(1600, 1200, 800, 800), { width: 800, height: 600 }, '가로가 먼저 닿음');
+  assert.deepEqual(photoFit(1200, 1600, 800, 800), { width: 600, height: 800 }, '세로가 먼저 닿음');
+  assert.deepEqual(photoFit(300, 200, 1800, 1000), { width: 600, height: 400 }, '작은 사진은 2배까지');
+  assert.deepEqual(photoFit(300, 200, 1800, 1000, { maxScale: 1 }), { width: 300, height: 200 });
+  assert.equal(photoFit(0, 200, 800, 800), null);
+  assert.equal(photoFit(300, 200, NaN, 800), null);
+  assert.equal(photoFit(undefined, undefined, 800, 800), null);
+});
+
+test('visibleBand: 뿌리 가운데 화면에 보이는 세로 띠(사진 크게 보기 틀), 너무 작거나 모르면 null', () => {
+  assert.deepEqual(visibleBand({ top: 0, height: 720 }, 720), { top: 0, height: 720 }, '다 보임');
+  assert.deepEqual(visibleBand({ top: -300, height: 720 }, 720), { top: 300, height: 420 }, '위가 스크롤되어 올라감');
+  assert.deepEqual(visibleBand({ top: 200, height: 720 }, 720), { top: 0, height: 520 }, '아래가 화면 밖');
+  assert.deepEqual(visibleBand({ top: -500, height: 3000 }, 800), { top: 500, height: 800 }, '뿌리가 화면보다 긺');
+  assert.equal(visibleBand({ top: 700, height: 720 }, 720), null, '보이는 부분이 너무 작음');
+  assert.equal(visibleBand(null, 720), null);
+  assert.equal(visibleBand({ top: 0, height: 0 }, 720), null);
 });

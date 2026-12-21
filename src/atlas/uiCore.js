@@ -6,6 +6,8 @@
 //   pageCrop(bbox)                원본 쪽 이미지에서 bbox 부분만 보이게 하는 백분율
 //   pagesLabel(pages)·assetUrl(path)·panTarget(key, W, H)
 //   photoCropStyle(crop, w, h)    사진 일부(비율 상자)만 보이는 백분율(세계유산 퀴즈의 이름 띠 빼기)
+//   photoFit(w, h, boxW, boxH)    사진 크게 보기 크기(비율 그대로 상자 안, 원본 화소의 maxScale 배까지만)
+//   visibleBand(rect, viewH)      뿌리 상자 가운데 화면에 보이는 세로 띠(사진 크게 보기 틀 자리)
 
 /** 공개 이미지 자리(GitHub Pages). 사진·원본 쪽은 여기 아래 절대 주소로만 연결한다(조각 규칙의 이미지 예외). */
 export const ASSET_BASE = 'https://yhk1m.github.io/donga-social-sims/assets/atlas/';
@@ -126,4 +128,27 @@ export function photoCropStyle(crop, w, h) {
   if (x0 === 0 && y0 === 0 && x1 === 1 && y1 === 1) return null;
   const r = (v) => Math.round(v * 1000) / 1000;
   return { aspect: r(((x1 - x0) * w) / ((y1 - y0) * h)), width: r(100 / (x1 - x0)), left: r((-100 * x0) / (x1 - x0)), top: r((-100 * y0) / (y1 - y0)) };
+}
+
+/**
+ * 사진 크게 보기(ui.js photoZoom) 크기. w·h = 사진 원본 화소, boxW·boxH = 담을 수 있는 자리(CSS px).
+ * 비율을 지켜 자리 안에 들어가는 가장 큰 크기, 다만 원본 화소의 maxScale 배를 넘겨 키우지 않는다(작은 사진이 뭉개지지 않게).
+ * → { width, height }(정수 px) | null(값이 없거나 잘못됨).
+ */
+export function photoFit(w, h, boxW, boxH, { maxScale = 2 } = {}) {
+  if (![w, h, boxW, boxH].every((v) => Number.isFinite(v) && v > 0)) return null;
+  const k = Math.min(boxW / w, boxH / h, maxScale > 0 ? maxScale : 1);
+  return { width: Math.max(1, Math.floor(w * k)), height: Math.max(1, Math.floor(h * k)) };
+}
+
+/**
+ * 뿌리(rect = getBoundingClientRect, 화면 기준) 가운데 화면(높이 viewH)에 보이는 세로 띠 → { top(뿌리 위 끝에서), height } (정수 px).
+ * 다 보이면 { top: 0, height: rect.height }. 보이는 부분이 minPx 보다 작거나 값을 모르면 null(뿌리 전체에 맡김).
+ */
+export function visibleBand(rect, viewH, { minPx = 120 } = {}) {
+  if (!rect || !Number.isFinite(rect.top) || !(rect.height > 0) || !(viewH > 0)) return null;
+  const top = Math.max(0, -rect.top);
+  const bottom = Math.min(rect.height, viewH - rect.top);
+  if (bottom - top < minPx) return null;
+  return { top: Math.round(top), height: Math.round(bottom - top) };
 }

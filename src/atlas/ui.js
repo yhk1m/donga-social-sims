@@ -8,7 +8,8 @@
 //   legendBlock(panel, legend, items, opts)          범례(색 견본 + 이름, 누르면 legend.toggle) + 제목·출처·위치 근사·이미지 실패 알림
 //   legendPanel(stage)                               무대 오른쪽 아래 떠 있는 범례 칸(머리 「범례」·접기 단추·머리 끌어 옮기기·두 번 누르면 제자리) — body 에 범례를 담음
 //   tintLegendBlock(panel, { map })                  고도 색 범례(교과서 16쪽 상자). map 을 주면 단계를 눌러 그 단계만 색칠(여러 개, 렌더러 옵션 tintSelection)
-//   detailCard(panel, { onExpand })                  .show({ title, photo, text, chart | charts, credit, approx }) / .hide()
+//   detailCard(panel, { onExpand, onPhoto })         .show({ title, photo, text, chart | charts, credit, approx }) / .hide() — onPhoto 가 있으면 사진을 눌러 크게 보기
+//   photoZoom(root)                                  사진 크게 보기 겹침 창(자료 뿌리를 덮음, absolute, z 20): .open({ url, title, credit }, 누른 단추) / .close()
 //   pageViewer(stage)                                「원본 쪽 보기」 겹침 창(absolute, z 20): .show({ url, title, bbox } | { title, node }) / .hide()
 //   tooltip(stage, { map })                          포인터 자리 이름 말풍선(map 을 주면 hover 를 구독)
 //   creditBlock(panel)                               출처 줄(바탕 지도: Natural Earth + 주제 레이어 출처) — update(credits), setNatural(on)(자연색 출처 줄)
@@ -21,7 +22,7 @@ import { segButtons } from './seg.js';
 import { tintLegend } from './tint.js';
 import { nestedCircles, valueIconPath } from './layerStyle.js';
 import { BASE_MODES, baseModeOf, baseOptions, NATURAL_CREDIT } from './natural.js';
-import { scaleBarSpec, hoverLabel, pageCrop, pagesLabel, assetUrl, panTarget, ASSET_BASE } from './uiCore.js';
+import { scaleBarSpec, hoverLabel, pageCrop, pagesLabel, assetUrl, panTarget, photoFit, visibleBand, ASSET_BASE } from './uiCore.js';
 import { cssZoom } from './layerCommon.js';
 import './ui.css';
 
@@ -35,8 +36,12 @@ export function imageUrl(pathOrUrl) {
   return u;
 }
 
-/** 사진 <img>: 늦게 불러오고(lazy), 실패하면 감싼 요소째 숨긴다. */
-function photoEl(photo, alt) {
+/**
+ * 사진 <img>: 늦게 불러오고(lazy), 실패하면 감싼 요소째 숨긴다(크게 보기 단추도 함께).
+ * onZoom 을 주면 사진을 단추로 감싼다(누르거나 Enter·Space 로 onZoom({ url, title, credit }, 단추) — photoZoom.open).
+ * 제목(alt)이 없는 사진 블록(설명 글만 있음)은 설명 글(caption)을 크게 보기 제목과 단추 이름(40자까지)으로 쓴다.
+ */
+function photoEl(photo, alt, onZoom = null, caption = '') {
   const url = imageUrl(typeof photo === 'string' ? photo : photo?.url);
   if (!url) return null;
   const fig = h('figure', { class: `at-photo${photo?.mask === 'circle' ? ' at-photo-circle' : ''}` });
@@ -45,7 +50,16 @@ function photoEl(photo, alt) {
     width: photo?.width || null, height: photo?.height || null,
     on: { error: () => { fig.hidden = true; } },
   });
-  fig.append(img);
+  if (onZoom) {
+    const credit = photo?.credit || '';
+    const name = alt || caption || '';
+    const short = name.length > 40 ? `${name.slice(0, 40)}…` : name;
+    const btn = h('button', {
+      class: 'at-photo-btn', type: 'button', 'aria-label': `사진 크게 보기: ${short || '사진'}`, title: '사진 크게 보기',
+      on: { click: () => onZoom({ url, title: name, credit }, btn) },
+    }, img, h('span', { class: 'at-photo-zoom-ic', 'aria-hidden': 'true' }, icon('expand')));
+    fig.append(btn);
+  } else fig.append(img);
   if (photo?.credit) fig.append(h('figcaption', { class: 'at-photo-credit' }, photo.credit));
   return fig;
 }
@@ -491,7 +505,7 @@ export function legendBlock(panel, legend, items, opts = {}) {
 }
 
 // ---------- 상세 카드 ----------
-export function detailCard(panel, { onExpand = null } = {}) {
+export function detailCard(panel, { onExpand = null, onPhoto = null } = {}) {
   const el = h('section', { class: 'at-card', 'aria-live': 'polite' });
   el.hidden = true;
   if (panel) addBlock(panel, el);
@@ -504,7 +518,7 @@ export function detailCard(panel, { onExpand = null } = {}) {
     append(el, [ // dom.append: null 은 건너뜀(Element.append 는 null 을 글자 「null」로 넣는다)
       c.kicker ? h('div', { class: 'at-card-kicker' }, c.kicker) : null,
       c.title ? h('h3', { class: 'at-card-title' }, c.title, c.approx ? h('span', { class: 'at-badge', title: '교과서 핀 위치(근사)' }, '위치 근사') : null) : null,
-      c.photo ? photoEl(c.photo, c.title) : null,
+      c.photo ? photoEl(c.photo, c.title, onPhoto, c.text) : null,
       c.text ? h('p', { class: 'at-card-text' }, c.text) : null]);
     for (const sp of specs) {
       const box = h('div', { class: 'at-card-chart' });
@@ -562,6 +576,95 @@ export function pageViewer(stage) {
     el, show, hide,
     get open() { return !el.hidden; },
     destroy() { hide(); el.removeEventListener('keydown', onKey); el.remove(); },
+  };
+}
+
+// ---------- 사진 크게 보기(겹침 창) ----------
+/**
+ * 사이드바 사진을 누르면 자료 뿌리(root) 전체를 덮는 어두운 창에 사진을 크게(교사 요청 2026-12-22). position:fixed 대신 뿌리 안 absolute(inset 0),
+ * 그 안의 틀(absolute)은 뿌리 가운데 지금 화면에 보이는 부분에 맞춘다(visibleBand): 호스트 쪽에서 뿌리가 일부 스크롤되어 있어도 보이는 곳 가운데에 뜬다.
+ * 열려 있는 동안 휠 스크롤은 막는다(틀이 어긋나지 않게). 크기는 photoFit(보이는 자리의 약 92% 안, 원본 화소의 2배까지). 원형으로 자른 사진도 원본 네모 그대로.
+ * 닫기: 닫기 단추·바탕 누르기·Esc, 닫으면 누른 사진 단추로 초점을 돌려준다. 열려 있는 동안 초점은 창 안(Tab 은 닫기 단추에 머묾).
+ * → { el, open({ url, title, credit }, from), close(), open 여부(isOpen), destroy() }
+ */
+export function photoZoom(root) {
+  const img = h('img', { class: 'at-zoom-img', alt: '', decoding: 'async' });
+  const title = h('p', { class: 'at-zoom-title' });
+  const credit = h('p', { class: 'at-zoom-credit' });
+  const note = h('p', { class: 'at-zoom-fail', role: 'status' }, '사진을 불러오지 못했어요.');
+  note.hidden = true;
+  const cap = h('div', { class: 'at-zoom-cap' }, title, credit);
+  const fig = h('figure', { class: 'at-zoom-fig' }, img, note, cap);
+  const close = h('button', { class: 'ds-btn at-zoom-close', type: 'button', 'aria-label': '닫기', title: '닫기(Esc)', on: { click: () => hide() } }, icon('close'));
+  const frame = h('div', { class: 'at-zoom-frame' }, fig, close);
+  const el = h('div', { class: 'at-zoom', role: 'dialog', 'aria-modal': 'true', 'aria-label': '사진 크게 보기' }, frame);
+  el.hidden = true;
+  let from = null;
+
+  /** 틀 = 뿌리 중 화면에 보이는 띠. 사진 크기 = 틀의 92% 에서 제목 줄을 뺀 자리에 맞춤(원본 화소의 2배까지). 크기를 모르면(불러오기 전·가짜 DOM) CSS 의 max 값에 맡김 */
+  function fit() {
+    if (el.hidden) return;
+    const band = visibleBand(root.getBoundingClientRect?.(), root.ownerDocument?.defaultView?.innerHeight);
+    frame.style.top = band ? `${band.top}px` : '';
+    frame.style.height = band ? `${band.height}px` : '';
+    const r = frame.getBoundingClientRect?.();
+    const capH = cap.getBoundingClientRect?.().height || 0;
+    const size = r && photoFit(img.naturalWidth, img.naturalHeight, r.width * 0.92, r.height * 0.92 - capH - 12);
+    img.style.width = size ? `${size.width}px` : '';
+    img.style.height = size ? `${size.height}px` : '';
+  }
+  img.addEventListener('load', fit);
+  img.addEventListener('error', () => { img.hidden = true; note.hidden = false; });
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => fit()) : null;
+  ro?.observe(frame);
+
+  function show(o = {}, src = null) {
+    from = src;
+    img.hidden = false; note.hidden = true;
+    img.style.width = ''; img.style.height = '';
+    img.alt = o.title || '사진';
+    title.textContent = o.title || '';
+    title.hidden = !o.title;
+    credit.textContent = o.credit || '';
+    credit.hidden = !o.credit;
+    el.setAttribute('aria-label', o.title ? `사진 크게 보기: ${o.title}` : '사진 크게 보기');
+    if (img.getAttribute('src') !== o.url) img.setAttribute('src', o.url || '');
+    el.hidden = false;
+    fit(); // 틀 자리(사진 크기는 불러온 뒤 load 에서 다시)
+    close.focus?.();
+  }
+  function hide() {
+    if (el.hidden) return;
+    el.hidden = true;
+    const back = from; from = null;
+    if (back && !back.closest?.('[hidden]')) back.focus?.();
+  }
+  const inFig = (t) => { for (let n = t; n && n !== el; n = n.parentNode) if (n === img || n === cap || n === note) return true; return false; };
+  // 바탕(사진, 제목 줄 밖)을 누르면 닫힘. 지도 끌기·확대로 번지지 않게 누르기·휠은 여기서 멈춤
+  const onClick = (e) => { if (!inFig(e.target) && e.target !== close) hide(); };
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault?.(); hide(); }
+    else if (e.key === 'Tab') { e.preventDefault?.(); close.focus?.(); } // 창 안에서 누를 것은 닫기 하나라 초점이 그대로 머묾
+  };
+  // 창 밖으로 초점이 나가면(호스트 쪽 단추 등) 다시 닫기 단추로
+  const inEl = (t) => { for (let n = t; n; n = n.parentNode) if (n === el) return true; return false; };
+  const onFocusIn = (e) => { if (!el.hidden && !inEl(e.target)) close.focus?.(); };
+  const stop = (e) => e.stopPropagation();
+  el.addEventListener('click', onClick);
+  el.addEventListener('keydown', onKey);
+  el.addEventListener('pointerdown', stop);
+  el.addEventListener('wheel', (e) => { e.stopPropagation(); e.preventDefault?.(); }, { passive: false });
+  root.addEventListener('focusin', onFocusIn);
+  root.append(el);
+  return {
+    el, open: show, close: hide,
+    get isOpen() { return !el.hidden; },
+    destroy() {
+      from = null; el.hidden = true;
+      ro?.disconnect();
+      root.removeEventListener('focusin', onFocusIn);
+      el.remove();
+    },
   };
 }
 

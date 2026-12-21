@@ -49,8 +49,9 @@ test('아시아 자료로 조립: 8개 주제를 모두 펼치고 묶음마다 �
   const { r, handle } = mountAndWalk(ASIA);
   assert.equal(topics.length, 8);
   for (const k of ['atlasMap', 'atlasUi', 'atlasShowTopic', 'atlasCharts', 'atlasDestroy']) assert.ok(r[k], k);
-  // v2 수업 화면 틀(shell.js mountFrame): 상단바 + 무대(main: 자료 카드 + 조작 패널) + 열림 화면
-  assert.deepEqual(r.childNodes.map((c) => c.getAttribute('class')), ['dc-topbar', 'dc-stage ds-body', 'dc-intro'], '상단바 + 무대 + 열림 화면');
+  // v2 수업 화면 틀(shell.js mountFrame): 상단바 + 무대(main: 자료 카드 + 조작 패널) + 열림 화면, 그 뒤 사진 크게 보기 창(ui.js photoZoom, 뿌리를 덮음)
+  assert.deepEqual(r.childNodes.map((c) => c.getAttribute('class')), ['dc-topbar', 'dc-stage ds-body', 'dc-intro', 'at-zoom'], '상단바 + 무대 + 열림 화면 + 사진 크게 보기 창(숨김)');
+  assert.equal(r.childNodes[3].hidden, true, '사진 크게 보기 창은 처음에 숨김');
   assert.deepEqual(r.childNodes[1].childNodes.map((c) => c.getAttribute('class').split(' ')[0]), ['ds-stage', 'ds-panel'], '무대 = 자료 카드 + 조작 패널');
   handle.destroy();
 });

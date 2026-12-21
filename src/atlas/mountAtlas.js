@@ -19,7 +19,7 @@ import { createMap } from './renderer.js';
 import { attachRelief } from './relief.js';
 import { attachTint } from './tint.js';
 import { attachNatural, lazyNatural, releaseNatural } from './natural.js';
-import { topicNav, mapTools, pageViewer, tooltip, creditBlock, legendPanel } from './ui.js';
+import { topicNav, mapTools, pageViewer, photoZoom, tooltip, creditBlock, legendPanel } from './ui.js';
 import { buildTopic } from './topic.js';
 
 export function mountAtlas(root, {
@@ -47,6 +47,7 @@ export function mountAtlas(root, {
   const legends = legendPanel(stage);
   const tip = tooltip(stage, { map });
   const viewer = pageViewer(stage);
+  const zoom = photoZoom(root); // 사이드바 사진 크게 보기(자료 뿌리 전체를 덮는 창)
   const nav = topicNav(panel, topics, (id) => show(id));
   const body = addBlock(panel, h('div', { class: 'at-topic' }));
   const credits = creditBlock(panel);
@@ -58,10 +59,11 @@ export function mountAtlas(root, {
   let current = null;
   function show(id) {
     const topic = topics.find((t) => t.id === id) || topics[0];
+    zoom.close();
     current?.destroy();
     nav.update(topic.id);
     current = buildTopic({
-      map, stage, body, viewer, credits, tip, topic, charts, layers, countryFeatures, insets, boundsOf, centerLonOf, locators, legendPanel: legends, baseColor: baseColor[topic.id] || 'none', coloring,
+      map, stage, body, viewer, credits, tip, topic, charts, layers, countryFeatures, insets, boundsOf, centerLonOf, locators, legendPanel: legends, baseColor: baseColor[topic.id] || 'none', coloring, photoZoom: zoom,
     });
     root.atlasTopic = current; // 확인용(헤드리스 캡처)
     return current;
@@ -78,7 +80,7 @@ export function mountAtlas(root, {
 
   // 확인용(헤드리스 캡처·성능 측정): 지도·부품·주제 바꾸기
   root.atlasMap = map;
-  root.atlasUi = { map, tools, tip, viewer, nav, credits, legends };
+  root.atlasUi = { map, tools, tip, viewer, zoom, nav, credits, legends };
   root.atlasShowTopic = show;
   root.atlasCharts = charts;
 
@@ -88,7 +90,7 @@ export function mountAtlas(root, {
     root.removeEventListener('dc:layout', onLayout);
     current?.destroy(); current = null;
     natural.destroy();
-    tools.destroy(); legends.destroy(); tip.destroy(); viewer.destroy(); nav.destroy(); credits.destroy();
+    tools.destroy(); legends.destroy(); tip.destroy(); viewer.destroy(); zoom.destroy(); nav.destroy(); credits.destroy();
     map.destroy();
     releaseNatural(); // 캐시한 자연색 화소(약 32MB)도 놓아줌
   }

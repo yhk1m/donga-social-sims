@@ -63,7 +63,7 @@ export function groupBounds(topic, group, boundsOf = {}) {
 export function buildTopic({
   map, stage = null, body, viewer = null, credits = null, tip = null, topic, charts = {}, layers: layerData = {}, countryFeatures = null,
   insets = {}, boundsOf = {}, centerLonOf = {}, locators = {}, tint = false, baseColor = tint ? 'tint' : 'none', seed = undefined, legendPanel = null,
-  coloring = {},
+  coloring = {}, photoZoom = null,
 }) {
   const parts = [];            // 주제가 끝날 때 destroy 할 사이드바 부품(카드·그래프·퀴즈)
   let groupParts = [];         // 묶음을 바꿀 때 destroy 할 것(범례 블록·확대 창·지도에 안 올린 레이어)
@@ -77,7 +77,8 @@ export function buildTopic({
   body.replaceChildren();
   body.append(h('h2', { class: 'at-topic-title' }, topic.title));
 
-  const card = keep(detailCard(null, { onExpand: expand }));
+  const onPhoto = photoZoom ? (o, from) => photoZoom.open(o, from) : null; // 사이드바 사진 크게 보기(mountAtlas 가 뿌리에 하나 만듦)
+  const card = keep(detailCard(null, { onExpand: expand, onPhoto }));
   const legendBox = h('div', { class: 'at-legends' });
   const groups = layerGroups(topic);
 
@@ -251,11 +252,11 @@ export function buildTopic({
       body.append(box);
       if (b.note) body.append(h('p', { class: 'at-card-credit' }, b.note));
     } else if (b.type === 'photo') {
-      const c = keep(detailCard(null));
+      const c = keep(detailCard(null, { onPhoto }));
       c.show({ title: b.title, photo: b.photo, text: b.text });
       body.append(c.el);
     } else if (b.type === 'card') {
-      const c = keep(detailCard(null, { onExpand: expand }));
+      const c = keep(detailCard(null, { onExpand: expand, onPhoto }));
       c.show({ title: b.title, photo: b.photo, text: b.text, chart: b.chart ? charts[b.chart] : null, charts: (b.charts || []).map((r) => charts[r]).filter(Boolean) });
       body.append(c.el);
     } else if (b.type === 'page') {

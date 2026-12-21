@@ -10,7 +10,7 @@ import { installFakeDom } from './helpers/fakeDom.mjs';
 
 register('./helpers/cssHooks.mjs', import.meta.url);
 const dom = installFakeDom();
-const { topicNav, mapTools, legendBlock, legendPanel, tintLegendBlock, detailCard, pageViewer, tooltip, creditBlock } = await import('../../src/atlas/ui.js');
+const { topicNav, mapTools, legendBlock, legendPanel, tintLegendBlock, detailCard, pageViewer, photoZoom, tooltip, creditBlock } = await import('../../src/atlas/ui.js');
 const { coloringLayer, coloringQuiz, heritageQuiz } = await import('../../src/atlas/quiz.js');
 const { renderChart } = await import('../../src/atlas/charts.js');
 const { createLegendState } = await import('../../src/atlas/legendState.js');
@@ -231,6 +231,71 @@ test('detailCard: 사진(lazy, 실패하면 숨김)·글·그래프, hide·destr
   assert.equal(card.el.hidden, true); assert.equal(card.el.childNodes.length, 0);
   card.destroy();
   assert.equal(panel.childNodes.length, 0);
+});
+
+test('사진 크게 보기: 카드 사진 단추(aria-label) → photoZoom 창(제목·출처), Esc·닫기·바탕으로 닫고 초점은 사진 단추로, 실패한 사진은 단추째 숨김', () => {
+  const root = div();
+  const panel = div();
+  const zoom = photoZoom(root);
+  assert.equal(zoom.isOpen, false);
+  assert.equal(zoom.el.getAttribute('role'), 'dialog');
+  assert.equal(zoom.el.getAttribute('aria-modal'), 'true');
+  const card = detailCard(panel, { onPhoto: (o, from) => zoom.open(o, from) });
+  const m0 = topics.find((t) => t.id === 'climate').markers.find((x) => x.photo);
+  const m = { ...m0, photo: { ...m0.photo, credit: '사진: 시험용 출처' } };
+  card.show({ title: m.title, photo: m.photo, text: m.text });
+  const btn = find(card.el, byClass('at-photo-btn'));
+  assert.ok(btn, '사진을 감싼 단추');
+  assert.equal(btn.tagName, 'button');
+  assert.equal(btn.getAttribute('aria-label'), `사진 크게 보기: ${m.title}`);
+  assert.ok(find(btn, (n) => n.tagName === 'img'), '단추 안에 사진');
+  assert.ok(find(btn, byClass('at-photo-zoom-ic')), '구석 확대 표시');
+  let focused = null;
+  btn.focus = () => { focused = btn; };
+  btn.dispatch('click');
+  assert.equal(zoom.isOpen, true);
+  const zimg = find(zoom.el, byClass('at-zoom-img'));
+  assert.equal(zimg.getAttribute('src'), m.photo.url, '같은 사진 주소(원형 자름 없이 원본)');
+  assert.equal(zimg.alt, m.title);
+  assert.equal(find(zoom.el, byClass('at-zoom-title')).textContent, m.title);
+  assert.equal(find(zoom.el, byClass('at-zoom-credit')).textContent, m.photo.credit);
+  assert.match(zoom.el.getAttribute('aria-label'), /^사진 크게 보기: /);
+  // Tab 은 창 안(닫기 단추)에 머묾
+  const tab = zoom.el.dispatch('keydown', { key: 'Tab' });
+  assert.equal(tab.defaultPrevented, true);
+  zoom.el.dispatch('keydown', { key: 'Escape' });
+  assert.equal(zoom.isOpen, false);
+  assert.equal(focused, btn, '닫으면 누른 사진 단추로 초점');
+  // 닫기 단추
+  btn.dispatch('click'); focused = null;
+  find(zoom.el, byClass('at-zoom-close')).dispatch('click');
+  assert.equal(zoom.isOpen, false); assert.equal(focused, btn);
+  // 바탕 누르기는 닫고, 사진·제목 줄 누르기는 그대로
+  btn.dispatch('click');
+  zoom.el.dispatch('click', { target: zimg });
+  assert.equal(zoom.isOpen, true, '사진을 눌러도 열린 채');
+  zoom.el.dispatch('click', { target: find(zoom.el, byClass('at-zoom-frame')) });
+  assert.equal(zoom.isOpen, false, '바탕을 누르면 닫힘');
+  // 불러오기 실패 → 단추째 숨김(figure hidden)
+  find(btn, (n) => n.tagName === 'img').dispatch('error');
+  assert.equal(find(card.el, byClass('at-photo')).hidden, true);
+  // 제목 없는 사진 블록: 설명 글을 크게 보기 제목, 단추 이름(40자까지)으로
+  const long = '가'.repeat(50);
+  const untitled = detailCard(div(), { onPhoto: (o, from) => zoom.open(o, from) });
+  untitled.show({ photo: m0.photo, text: long });
+  const ub = find(untitled.el, byClass('at-photo-btn'));
+  assert.equal(ub.getAttribute('aria-label'), `사진 크게 보기: ${'가'.repeat(40)}…`);
+  ub.dispatch('click');
+  assert.equal(find(zoom.el, byClass('at-zoom-title')).textContent, long);
+  zoom.close(); untitled.destroy();
+  // onPhoto 가 없으면 단추 없이 사진만(기존 그대로)
+  const plain = detailCard(div());
+  plain.show({ title: m.title, photo: m.photo });
+  assert.equal(find(plain.el, byClass('at-photo-btn')), null);
+  card.destroy(); plain.destroy();
+  zoom.destroy();
+  assert.equal(root.childNodes.length, 0);
+  assert.equal(root.listenerCount, 0, '뿌리 focusin 구독도 풂');
 });
 
 test('pageViewer: 쪽 이미지·부분(bbox) 보기, Esc·닫기, destroy', () => {

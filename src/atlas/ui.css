@@ -134,6 +134,48 @@
 .ds-sim .at-photo-img { display: block; width: 100%; height: auto; border-radius: var(--r-control); background: var(--fill-subtle); }
 .ds-sim .at-photo-circle .at-photo-img { width: 60%; align-self: center; border-radius: 50%; aspect-ratio: 1 / 1; object-fit: cover; }
 .ds-sim .at-photo-credit { font-size: 12px; color: var(--text-muted); text-align: right; }
+/* 사진 크게 보기 단추(사이드바 사진 감쌈): 사진 그대로 보이고 오른쪽 아래 구석에 작은 확대 표시, 커서 zoom-in */
+.ds-sim .at-photo-btn {
+  position: relative; display: flex; flex-direction: column; width: 100%; margin: 0; padding: 0; border: 0; border-radius: var(--r-control);
+  background: none; color: inherit; font: inherit; cursor: zoom-in; text-align: inherit;
+}
+.ds-sim .at-photo-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ds-sim .at-photo-circle .at-photo-btn { width: 60%; align-self: center; border-radius: 50%; }
+.ds-sim .at-photo-circle .at-photo-btn .at-photo-img { width: 100%; }
+.ds-sim .at-photo-zoom-ic {
+  position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  border-radius: var(--r-control); background: rgba(26, 30, 37, .72); color: #fff; pointer-events: none;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.ds-sim .at-photo-zoom-ic .ds-icon { width: 16px; height: 16px; }
+.ds-sim .at-photo-circle .at-photo-zoom-ic { right: 4%; bottom: 4%; border-radius: 50%; }
+.ds-sim .at-photo-btn:hover .at-photo-zoom-ic, .ds-sim .at-photo-btn:focus-visible .at-photo-zoom-ic { background: rgba(26, 30, 37, .9); }
+
+/* ---------- 사진 크게 보기(겹침 창) ----------
+   자료 뿌리(.ds-sim)를 덮는 absolute 창(position:fixed 금지 규칙), z 는 원본 쪽 보기(.at-viewer)와 같은 20.
+   틀(absolute)의 top, height 는 ui.js 가 뿌리 중 화면에 보이는 띠로 맞춘다(uiCore visibleBand): 뿌리가 일부 스크롤되어 있어도 보이는 곳 가운데에 뜬다.
+   바탕은 테마와 상관없이 어두운 반투명이라 글자는 늘 밝은 색. 칠판 모드에서는 뿌리의 칠판 글자, 단추 토큰(--fs-*, --btn-h-s)이 그대로 커진다. */
+.ds-sim .at-zoom { position: absolute; inset: 0; z-index: 20; background: rgba(12, 14, 18, .9); animation: at-zoom-in var(--dur) var(--ease-enter); }
+.ds-sim .at-zoom[hidden] { display: none; }
+.ds-sim .at-zoom-frame {
+  position: absolute; left: 0; right: 0; top: 0; height: 100%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; padding: 4vh 4vw; cursor: zoom-out;
+}
+.ds-sim .at-zoom-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; max-height: 100%; min-height: 0; }
+.ds-sim .at-zoom-img { display: block; max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: var(--r-control); background: #2a2e36; cursor: default; }
+.ds-sim .at-zoom-cap { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: min(100%, 60rem); text-align: center; cursor: default; }
+.ds-sim .at-zoom-title { margin: 0; font-size: var(--fs-body-lg); font-weight: 700; line-height: var(--lh-title); color: #f4f5f7; }
+.ds-sim .at-zoom-credit { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-body); color: #c4cad3; }
+.ds-sim .at-zoom-fail { margin: 0; font-size: var(--fs-body); color: #f4f5f7; }
+.ds-sim .at-zoom-close {
+  position: absolute; top: 12px; right: 12px; width: max(44px, var(--btn-h-s)); height: max(44px, var(--btn-h-s)); min-height: 0; padding: 0;
+  border: 0; border-radius: var(--r-full); background: rgba(255, 255, 255, .94); color: #1a1e25;
+}
+.ds-sim .at-zoom-close:hover { background: #ffffff; }
+.ds-sim .at-zoom-close:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+.ds-sim .at-zoom-close .ds-icon { width: 50%; height: 50%; }
+@keyframes at-zoom-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ds-sim .at-zoom { animation: none; } .ds-sim .at-photo-zoom-ic { transition: none; } }
 
 /* ---------- 원본 쪽 보기(겹침 창) ---------- */
 .ds-sim .at-viewer {
