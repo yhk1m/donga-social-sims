@@ -1,0 +1,66 @@
+/* © 2026 김용현 */
+/* 산맥이 비를 만든다 전용 꾸밈. 모든 선택자는 .ds-sim 아래(빌드 때 .ds-s1-u2-mountain-rain), 클래스만.
+   무대(자료 카드)는 밝게 고정(createShell 기본). 칠판 모드에서 무대 글자와 여백에 var(--bk) 를 곱한다.
+   읽는 수치는 면 없이 가는 선(dc-nums 모양), 비 막대와 비 게이지는 기후 그래프 강수 색(--climate-rain). */
+.ds-sim .mr-stage { display: flex; flex-direction: column; }
+.ds-sim .mr-head { flex: none; padding: calc(14px * var(--bk)) calc(18px * var(--bk)) calc(4px * var(--bk)); display: flex; flex-direction: column; gap: calc(6px * var(--bk)); }
+.ds-sim .mr-reads {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(16px * var(--bk));
+  border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); padding: calc(8px * var(--bk)) 0;
+}
+.ds-sim .mr-read { display: flex; flex-direction: column; gap: calc(3px * var(--bk)); min-width: 0; }
+.ds-sim .mr-read + .mr-read { border-left: 1px solid var(--line); padding-left: calc(14px * var(--bk)); }
+.ds-sim .mr-read-k { font-size: calc(13px * var(--bk)); color: var(--text-muted); font-weight: 600; line-height: 1.3; }
+.ds-sim .mr-read-row { display: flex; align-items: center; gap: calc(6px * var(--bk)); min-height: calc(28px * var(--bk)); }
+.ds-sim .mr-read-v { font-size: calc(22px * var(--bk)); line-height: 1.2; color: var(--text-strong); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.ds-sim .mr-read-flood .mr-read-v { font-size: calc(17px * var(--bk)); }
+.ds-sim .mr-read-sub { font-size: calc(12px * var(--bk)); color: var(--text-muted); }
+.ds-sim .mr-read-bar { display: block; height: calc(6px * var(--bk)); background: var(--fill-subtle); border-radius: 2px; overflow: hidden; }
+.ds-sim .mr-read-fill { display: block; height: 100%; width: 0; background: var(--climate-rain); }
+.ds-sim .mr-read.mr-hot .mr-read-v { color: var(--critical); }
+.ds-sim .mr-read.mr-hot .mr-read-fill { background: var(--critical); }
+.ds-sim .mr-flood-icon { display: inline-flex; color: var(--critical); }
+.ds-sim .mr-flood-icon:empty { display: none; }
+.ds-sim .mr-warn { width: calc(20px * var(--bk)); height: calc(20px * var(--bk)); }
+.ds-sim .mr-unit { margin: 0; display: flex; align-items: center; gap: calc(6px * var(--bk)); font-size: calc(12px * var(--bk)); color: var(--text-muted); line-height: 1.35; }
+.ds-sim .mr-model { flex: none; font-size: calc(11px * var(--bk)); font-weight: 700; color: var(--text-muted); background: var(--fill-subtle); border-radius: var(--r-badge); padding: 0 calc(5px * var(--bk)); }
+.ds-sim .mr-canvas-box { position: relative; flex: 1 1 auto; min-height: 0; }
+.ds-sim .mr-canvas { position: absolute; left: 0; top: 0; display: block; }
+
+/* ===== 조작 패널 ===== */
+.ds-sim .mr-q { display: flex; flex-direction: column; gap: var(--sp-2); }
+.ds-sim .mr-q-text { margin: 0; font-size: var(--fs-title-s); font-weight: 700; line-height: var(--lh-title); letter-spacing: -0.02em; color: var(--text-strong); }
+.ds-sim .mr-q-sub { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
+.ds-sim .mr-seg-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 4px; padding-bottom: 4px; line-height: 1.2; }
+.ds-sim .mr-seg-main { font-size: var(--fs-body); }
+.ds-sim .mr-seg-sub { font-size: var(--fs-caption); font-weight: 500; color: var(--text-muted); }
+.ds-sim .mr-range-ends { display: flex; justify-content: space-between; font-size: var(--fs-caption); color: var(--text-muted); margin-top: -4px; }
+.ds-sim .mr-actions > .ds-primary { flex: 1.6 1 0; }
+.ds-sim .mr-result-box { display: flex; flex-direction: column; gap: var(--sp-1); }
+.ds-sim .mr-result-box[hidden] { display: none; }
+.ds-sim .mr-result { margin: 0; color: var(--text-strong); }
+.ds-sim .mr-hedge { margin: 0; color: var(--text-muted); font-size: var(--fs-caption); }
+.ds-sim .mr-cmp-btn { width: 100%; }
+.ds-sim .mr-cmp { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-3) 0 0; }
+.ds-sim .mr-cmp[hidden] { display: none; }
+.ds-sim .mr-cmp-t { margin: 0; font-size: var(--fs-small); font-weight: 700; color: var(--text-strong); }
+.ds-sim .mr-cmp-row { display: flex; flex-direction: column; gap: 4px; }
+.ds-sim .mr-cmp-k { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-small); color: var(--text); }
+.ds-sim .mr-cmp-v { color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.ds-sim .mr-cmp-bar { display: block; height: 10px; background: var(--fill-subtle); border-radius: 2px; overflow: hidden; }
+.ds-sim .mr-cmp-fill { display: block; height: 100%; background: var(--climate-rain); }
+.ds-sim .mr-fill-b { background: color-mix(in oklab, var(--climate-rain) 60%, var(--surface)); }
+.ds-sim .mr-fill-c { background: var(--data-4); }
+.ds-sim .mr-cmp-note { font-size: var(--fs-caption); color: var(--text-muted); line-height: 1.4; }
+.ds-sim .mr-cmp-sum { margin: 0; font-size: var(--fs-small); font-weight: 700; color: var(--text-strong); }
+.ds-sim .mr-em { color: var(--text-strong); font-weight: 700; }
+.ds-sim .mr-list { margin: 6px 0 0; padding-left: 18px; }
+.ds-sim .mr-li + .mr-li { margin-top: 4px; }
+.ds-sim .mr-small { font-size: var(--fs-caption); }
+.ds-sim .mr-src { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 좁은 무대: 읽는 수치 글자를 한 단계 줄인다 */
+@media (max-height: 640px) {
+  .ds-sim.dc-lesson:not([data-board="on"]) .mr-read-v { font-size: 18px; }
+  .ds-sim.dc-lesson:not([data-board="on"]) .mr-unit { display: none; }
+}
