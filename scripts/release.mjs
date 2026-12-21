@@ -96,6 +96,7 @@ if (!indexOnly) {
 // 3) 목록 페이지
 const favicon = join(ROOT, 'public', 'favicon.ico');
 if (existsSync(favicon)) writeFileSync(join(DOCS, 'favicon.ico'), readFileSync(favicon));
+const verLinks = (id, v) => `<a class="hub-ver" href="./${id}/${v.v}/" title="${esc(v.note ?? '')}">v${v.v}</a><a class="hub-frag" href="./${id}/${v.v}/fragment.html">조각</a>`;
 const pagesOf = (s) => HUB_INFO[s.id]?.pages ?? (s.page ? String(s.page) : '');
 const rows = BOOKS.map((book) => {
   const sims = SIMS.filter((s) => s.book === book.id && manifest[s.id]?.length)
@@ -111,7 +112,8 @@ const rows = BOOKS.map((book) => {
   <dl class="hub-src"><div class="hub-src-row"><dt class="hub-dt">과목</dt><dd class="hub-dd">${esc(book.subject)} (${esc(book.level)})</dd></div><div class="hub-src-row"><dt class="hub-dt">단원</dt><dd class="hub-dd">${esc(s.unit)}</dd></div>${pagesOf(s) ? `<div class="hub-src-row"><dt class="hub-dt">교과서</dt><dd class="hub-dd">${esc(pagesOf(s))}쪽</dd></div>` : ''}</dl>
   ${HUB_INFO[s.id]?.desc ? `<p class="hub-desc">${esc(HUB_INFO[s.id].desc)}</p>` : ''}
   <div class="hub-meta"><code class="hub-code">/${s.id}</code> 최신 v${latest.v} (${latest.date})</div>
-  <div class="hub-vers">${vers.slice().reverse().map((v) => `<a class="hub-ver" href="./${s.id}/${v.v}/" title="${esc(v.note ?? '')}">v${v.v}</a><a class="hub-frag" href="./${s.id}/${v.v}/fragment.html">조각</a>`).join('')}</div>
+  <div class="hub-vers">${verLinks(s.id, latest)}</div>
+  ${vers.length > 1 ? `<details class="hub-old"><summary class="hub-old-sum">이전 버전 보기 (${vers.length - 1}개)</summary><div class="hub-vers">${vers.slice(0, -1).reverse().map((v) => verLinks(s.id, v)).join('')}</div></details>` : ''}
 </div>`;
   }).join('')}</section>`;
 }).join('');
@@ -141,6 +143,13 @@ writeFileSync(join(DOCS, 'index.html'), `<!doctype html>
 .hub-vers{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .hub-ver{font-size:13px;padding:2px 9px;border-radius:6px 0 0 6px;background:#e6efff;color:#1f6feb;text-decoration:none;font-weight:600}
 .hub-frag{font-size:12px;padding:2px 8px;border-radius:0 6px 6px 0;border:1px solid #e6efff;color:#5b636d;text-decoration:none;margin-right:6px}
+.hub-old{margin-top:8px}
+.hub-old-sum{display:inline-block;cursor:pointer;font-size:13px;color:#5b636d;padding:6px 10px;border:1px solid #e2e0d9;border-radius:6px;list-style:none;user-select:none}
+.hub-old-sum::-webkit-details-marker{display:none}
+.hub-old-sum::before{content:'▸ '}
+.hub-old[open] .hub-old-sum::before{content:'▾ '}
+.hub-old-sum:hover{background:#f6f5f1}
+.hub-old-sum:focus-visible{outline:3px solid #1d2126;outline-offset:3px}
 .hub-ver:hover,.hub-frag:hover{filter:brightness(.95)}
 .hub-atlas{display:block;margin-top:10px;padding:12px 16px;border-radius:12px;background:#e6efff;color:#1f6feb;text-decoration:none;font-size:14px}
 .hub-atlas:hover{filter:brightness(.97)}
