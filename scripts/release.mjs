@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join, resolve } from 'node:path';
 import { BOOKS, SIMS } from '../src/registry.js';
 import { writeHubPage } from './atlas/hub_page.mjs';
+import { HUB_INFO } from './hub_info.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const DOCS = join(ROOT, 'docs');
@@ -95,17 +96,21 @@ if (!indexOnly) {
 // 3) 목록 페이지
 const favicon = join(ROOT, 'public', 'favicon.ico');
 if (existsSync(favicon)) writeFileSync(join(DOCS, 'favicon.ico'), readFileSync(favicon));
+const pagesOf = (s) => HUB_INFO[s.id]?.pages ?? (s.page ? String(s.page) : '');
 const rows = BOOKS.map((book) => {
-  const sims = SIMS.filter((s) => s.book === book.id && manifest[s.id]?.length);
+  const sims = SIMS.filter((s) => s.book === book.id && manifest[s.id]?.length)
+    .slice().sort((a, b) => (a.page ?? parseInt(pagesOf(a), 10) ?? 999) - (b.page ?? parseInt(pagesOf(b), 10) ?? 999)); // 교과서 쪽 차례
   if (!sims.length) return '';
   // 사회과부도: 단원을 한 페이지에서 바꿔 보는 모음 페이지(docs/atlas/) 링크
-  const atlasLink = book.id === 'atlas' ? `<a class="hub-atlas" href="./atlas/"><b>사회과부도 모음</b> — 공개한 단원을 한 페이지에서 골라 보기</a>` : '';
+  const atlasLink = book.id === 'atlas' ? `<a class="hub-atlas" href="./atlas/"><b>사회과부도 모음</b> 공개한 단원을 한 페이지에서 골라 보기</a>` : '';
   return `<section class="hub-book"><h2 class="hub-h2">${esc(book.title)}</h2>${atlasLink}${sims.map((s) => {
     const vers = manifest[s.id];
     const latest = vers.at(-1);
     return `<div class="hub-item">
   <a class="hub-title" href="./${s.id}/">${esc(s.title)}</a>
-  <div class="hub-meta">${esc(s.unit)}${s.page ? ` · ${s.page}쪽` : ''} · <code class="hub-code">/${s.id}</code> · 최신 v${latest.v} (${latest.date})</div>
+  <dl class="hub-src"><div class="hub-src-row"><dt class="hub-dt">과목</dt><dd class="hub-dd">${esc(book.subject)} (${esc(book.level)})</dd></div><div class="hub-src-row"><dt class="hub-dt">단원</dt><dd class="hub-dd">${esc(s.unit)}</dd></div>${pagesOf(s) ? `<div class="hub-src-row"><dt class="hub-dt">교과서</dt><dd class="hub-dd">${esc(pagesOf(s))}쪽</dd></div>` : ''}</dl>
+  ${HUB_INFO[s.id]?.desc ? `<p class="hub-desc">${esc(HUB_INFO[s.id].desc)}</p>` : ''}
+  <div class="hub-meta"><code class="hub-code">/${s.id}</code> 최신 v${latest.v} (${latest.date})</div>
   <div class="hub-vers">${vers.slice().reverse().map((v) => `<a class="hub-ver" href="./${s.id}/${v.v}/" title="${esc(v.note ?? '')}">v${v.v}</a><a class="hub-frag" href="./${s.id}/${v.v}/fragment.html">조각</a>`).join('')}</div>
 </div>`;
   }).join('')}</section>`;
@@ -126,7 +131,12 @@ writeFileSync(join(DOCS, 'index.html'), `<!doctype html>
 .hub-item{background:#fff;border:1px solid #e2e0d9;border-radius:12px;padding:14px 16px;margin-top:10px}
 .hub-title{font-weight:700;color:#1d2126;text-decoration:none;font-size:16px}
 .hub-title:hover{color:#1f6feb}
-.hub-meta{font-size:13px;color:#5b636d;margin-top:2px}
+.hub-meta{font-size:13px;color:#5b636d;margin-top:8px}
+.hub-src{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0;font-size:13px}
+.hub-src-row{display:flex;gap:6px}
+.hub-dt{color:#5b636d}
+.hub-dd{margin:0;font-weight:600}
+.hub-desc{margin:8px 0 0;font-size:14px;color:#33393f}
 .hub-code{font-size:12px;background:#f1f0eb;padding:1px 5px;border-radius:4px}
 .hub-vers{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .hub-ver{font-size:13px;padding:2px 9px;border-radius:6px 0 0 6px;background:#e6efff;color:#1f6feb;text-decoration:none;font-weight:600}
@@ -139,7 +149,7 @@ writeFileSync(join(DOCS, 'index.html'), `<!doctype html>
 <body class="hub-body">
 <main class="hub">
 <h1 class="hub-h1">사회과 인터랙티브 자료</h1>
-<p class="hub-lead">동아출판 2022 개정 교과서 쪽별 자료. 주소 뒤에 <code class="hub-code">/자료이름</code> 은 최신 버전, <code class="hub-code">/자료이름/번호</code> 는 그 버전 고정 링크입니다. 「조각」은 다른 페이지에 붙여 넣는 HTML 입니다.</p>
+<p class="hub-lead">동아출판 2022 개정 교과서 쪽별 자료. 주소 뒤에 <code class="hub-code">/자료이름</code> 은 최신 버전, <code class="hub-code">/자료이름/번호</code> 는 그 버전 고정 링크입니다. 「조각」은 다른 페이지에 붙여 넣는 HTML 입니다. 자료마다 근거가 되는 과목, 단원, 교과서 쪽과 간단한 설명을 적었습니다.</p>
 ${rows}
 </main>
 </body>
