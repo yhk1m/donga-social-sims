@@ -2,7 +2,7 @@
 /* 신발 공장은 어디로. 모든 선택자는 .ds-sim 으로 시작, 태그 선택자 금지.
    무대 안 글자는 var(--bk)(칠판 모드 배율)를 곱해 키운다. */
 .ds-sim .sf-stage {
-  --ck: calc(0.3 + 0.7 * var(--bk));
+  --ck: calc(0.45 + 0.55 * var(--bk));
   display: flex; flex-direction: column; gap: calc(0.5rem * var(--bk));
   padding: calc(0.75rem * var(--bk)) calc(1rem * var(--bk));
   box-sizing: border-box; color: var(--text-strong);
@@ -55,7 +55,7 @@
 .ds-sim .sf-chip {
   position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer;
   display: flex; flex-direction: column; gap: calc(3px * var(--ck));
-  --ck: calc(0.3 + 0.7 * var(--bk));   /* 칠판 모드에서 이름표는 무대 글자보다 조금 덜 키운다(지도를 덜 가리게) */
+  --ck: calc(0.45 + 0.55 * var(--bk));   /* 칠판 모드에서 이름표는 무대 글자보다 조금 덜 키운다(지도를 덜 가리게) */
   min-width: calc(7.5rem * var(--ck)); padding: calc(5px * var(--ck)) calc(8px * var(--ck));
   font-size: calc(0.8125rem * var(--ck)); line-height: 1.25; color: var(--text-strong);
   background: var(--surface-raised); border-radius: var(--r-control); box-shadow: inset 0 0 0 1.5px var(--line-press), var(--shadow-1);
@@ -79,6 +79,7 @@
 .ds-sim .sf-bar-num { min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* 결과 띠: 읽는 정보라 면 없이 위 선만 */
+.ds-sim .sf-result[hidden] { display: none; }
 .ds-sim .sf-result {
   flex-shrink: 0; display: flex; flex-direction: column; gap: calc(2px * var(--bk));
   padding-top: calc(0.5rem * var(--bk)); border-top: 1px solid var(--line-strong);
@@ -152,3 +153,29 @@
 
 /* 칠판 모드: 결과 띠 보조 줄은 한 단계 작게(지도 자리를 지키려고) */
 .ds-sim.dc-lesson[data-board="on"] .sf-res-sub { font-size: calc(0.75rem * var(--bk)); }
+
+/* 견주기 화면: 지도에 보일 길 고르기(지도 오른쪽 위) */
+.ds-sim .sf-corner { position: absolute; right: calc(8px * var(--ck)); bottom: calc(8px * var(--ck)); z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: calc(6px * var(--ck)); max-width: calc(100% - 16px); }
+.ds-sim .sf-viewseg { pointer-events: auto; font-size: calc(0.875rem * var(--ck)); box-shadow: var(--shadow-1); background: var(--surface-raised); }
+.ds-sim .sf-viewseg[hidden] { display: none; }
+.ds-sim .sf-viewseg .ds-seg-btn { font-size: calc(0.875rem * var(--ck)); min-height: calc(2.25rem * var(--ck)); padding: 0 0.8em; }
+/* 번호로 줄인 시기 글자 */
+.ds-sim .sf-num-me { fill: var(--data-1); stroke: var(--surface); stroke-width: 1.5; }
+.ds-sim .sf-num-tb { fill: var(--surface); stroke: var(--data-2); stroke-width: 2; stroke-dasharray: 3 2; }
+.ds-sim .sf-num-t { font-family: var(--font); font-size: calc(11px * var(--k, 1)); font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.ds-sim .sf-num-t-me { fill: var(--surface); }
+.ds-sim .sf-num-t-tb { fill: color-mix(in oklab, var(--data-2) 70%, var(--text-strong)); }
+.ds-sim .sf-numkey { flex-basis: 100%; margin: 0; font-size: calc(0.8125rem * var(--ck)); color: var(--text); }
+.ds-sim .sf-numkey[hidden] { display: none; }
+
+.ds-sim .sf-legbox {
+  max-width: calc(19rem * var(--ck));
+  display: flex; flex-direction: column; gap: calc(4px * var(--ck)); padding: calc(6px * var(--ck)) calc(10px * var(--ck));
+  background: color-mix(in oklab, var(--surface) 92%, transparent); border-radius: var(--r-control); box-shadow: var(--shadow-1);
+  pointer-events: none; box-sizing: border-box;
+}
+.ds-sim .sf-legbox .sf-legend { font-size: calc(0.8125rem * var(--ck)); gap: calc(4px * var(--ck)) calc(12px * var(--ck)); }
+.ds-sim .sf-legbox .sf-leg { gap: calc(5px * var(--ck)); }
+.ds-sim .sf-legbox .sf-leg-line { width: calc(28px * var(--ck)); height: calc(10px * var(--ck)); }
+.ds-sim .sf-legbox .sf-leg-fac { width: calc(18px * var(--ck)); height: calc(18px * var(--ck)); }
+.ds-sim .sf-numkey-i { white-space: nowrap; margin-left: 0.3em; }

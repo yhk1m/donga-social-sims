@@ -71,6 +71,14 @@ for (const sc of scenes.filter((x) => !only || only.includes(x.name))) {
     await sleep(500);
     writeFileSync(join(out, `${sc.name}-4-compare.png`), await c.screenshot());
     console.log(sc.name, 'compare', JSON.stringify(await c.evaluate(overflow)));
+    // 견주기 화면의 길 고르기: 교과서만, 내 길만
+    for (const [label, file] of [['교과서만', '5-tb-only'], ['내 길만', '6-me-only']]) {
+      const st = await c.evaluate(`(() => { const r = ${R}; [...r.querySelectorAll('.sf-viewseg .ds-seg-btn')].find((b) => b.textContent === '${label}').click();
+        return { me: getComputedStyle(r.querySelector('.sf-me')).display, tb: getComputedStyle(r.querySelector('.sf-tb')).display }; })()`);
+      await sleep(300);
+      writeFileSync(join(out, `${sc.name}-${file}.png`), await c.screenshot());
+      console.log(sc.name, label, JSON.stringify(st));
+    }
     if (c.errors.length) errors.push(`${sc.name}: ${c.errors.join(' | ')}`);
   } finally { await c.close(); }
 }

@@ -8,7 +8,7 @@ import { feature } from 'topojson-client';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const topo = JSON.parse(readFileSync(join(ROOT, 'node_modules', 'world-atlas', 'countries-50m.json'), 'utf8'));
-const BOX = { lon0: 88, lon1: 156, lat0: -2, lat1: 52 };   // 그리는 범위보다 조금 넓게
+const BOX = { lon0: 76, lon1: 170, lat0: -2, lat1: 52 };   // 그리는 범위보다 조금 넓게
 // 우리가 이름을 붙일 나라(Natural Earth 이름 → 자료 id)
 const IDS = { Japan: 'japan', Taiwan: 'taiwan', 'South Korea': 'korea', 'S. Korea': 'korea', Korea: 'korea', China: 'china', Vietnam: 'vietnam' };
 

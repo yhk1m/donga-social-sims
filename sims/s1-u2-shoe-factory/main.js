@@ -13,7 +13,7 @@ import {
   conditionsAt, runDecade, runPath, jobsAfter, TEXTBOOK, TEXTBOOK_PATH, matchTextbook,
 } from './model.js';
 import {
-  COUNTRIES, VIEW, PLACES, TEXTBOOK_TABLE, TEXTBOOK_ARROWS, QUOTE_RULE, QUOTE_BUSAN, AFTER_LEAVE, THINK,
+  COUNTRIES, VIEW, DATA_BOX, PLACES, TEXTBOOK_TABLE, TEXTBOOK_ARROWS, QUOTE_RULE, QUOTE_BUSAN, AFTER_LEAVE, THINK,
 } from './data.js';
 
 const N = DECADES.length;
@@ -65,7 +65,10 @@ export default function mount(root) {
     h('span', { class: 'sf-leg sf-leg-me' },
       s('svg', { class: 'sf-leg-line', viewBox: '0 0 36 10', 'aria-hidden': 'true' }, s('line', { x1: 2, y1: 5, x2: 34, y2: 5 })), '내가 옮긴 길'),
     legTextbook);
-  const hud = h('div', { class: 'sf-hud' }, h('div', { class: 'sf-hud-l' }, hudDecade, hudStep), legend);
+  const numKey = h('p', { class: 'sf-numkey', hidden: '' });   // 시기 글자를 번호로 줄였을 때 번호와 시기 잇기
+  const hud = h('div', { class: 'sf-hud' }, h('div', { class: 'sf-hud-l' }, hudDecade, hudStep));
+  // 범례와 번호 풀이는 지도 왼쪽 아래에 얹는다(지도에 높이를 더 주려고)
+  const legBox = h('div', { class: 'sf-legbox' }, legend, numKey);
 
   // ---------- 무대: 지도 ----------
   const clipId = `sf-clip-${Math.random().toString(36).slice(2, 8)}`;
@@ -122,6 +125,23 @@ export default function mount(root) {
     chips[c] = { el, wageFill, wageNum, jobsFill, jobsNum, jobsRow, fac, lead, pt, x: 0, y: 0 };
   }
   const mapBox = h('div', { class: 'sf-map' }, svg, overlay);
+  // 견주기 화면: 지도에 보일 길 고르기
+  let show = 'both';
+  const viewBtns = {};
+  const viewSeg = h('div', { class: 'ds-seg sf-viewseg', role: 'group', 'aria-label': '지도에 보일 길', hidden: '' },
+    [['me', '내 길만'], ['tb', '교과서만'], ['both', '둘 다']].map(([v, t]) => {
+      const b = h('button', { type: 'button', class: 'ds-seg-btn', 'aria-pressed': String(v === show), on: { click: () => setShow(v) } }, t);
+      viewBtns[v] = b;
+      return b;
+    }));
+  // 범례와 길 고르기는 지도 오른쪽 아래(빈 바다)에 함께 둔다
+  const corner = h('div', { class: 'sf-corner' }, viewSeg, legBox);
+  mapBox.append(corner);
+  function setShow(v) {
+    show = v;
+    for (const [k, b] of Object.entries(viewBtns)) b.setAttribute('aria-pressed', String(k === show));
+    layout();
+  }
 
   // ---------- 무대: 결과 띠 ----------
   const resultBox = h('div', { class: 'sf-result', 'aria-live': 'polite' });
@@ -200,7 +220,8 @@ export default function mount(root) {
   }
   function reset() {
     path = []; pick = null; compared = false; last = null;
-    render(); layout();
+    setShow('both');
+    render();
   }
 
   // ---------- 그리기: 패널과 이름표 ----------
@@ -304,6 +325,8 @@ export default function mount(root) {
   function renderCompare(fin, res) {
     cmpBox.hidden = !fin;
     legTextbook.hidden = !compared;
+    viewSeg.hidden = !compared;
+    resultBox.hidden = compared;   // 견주기 화면에서는 지도에 자리를 내준다(차례별 결과는 패널 표에 있음)
     if (!fin) { cmpBox.replaceChildren(); return; }
     const myRows = res.rows;
     if (!compared) {
@@ -344,28 +367,24 @@ export default function mount(root) {
 
   // ---------- 그리기: 지도 ----------
   let proj = null;
-  const LEFT = ['europe', 'china', 'vietnam'];   // 이름표 칸을 쓸 때 왼쪽 칸
-  const RIGHT = ['korea', 'japan', 'taiwan'];
+  const IDX = Object.fromEntries(COUNTRY_IDS.map((c, i) => [c, i]));
+  const boxOf = (el) => { try { const b = el.getBBox(); return b.width ? { x: b.x - 2, y: b.y - 2, w: b.width + 4, h: b.height + 4 } : null; } catch { return null; } };
+  const overlapArea = (p, q) => Math.max(0, Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x)) * Math.max(0, Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y));
+  const relBox = (el) => { const m = mapBox.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - m.left, y: b.top - m.top, w: b.width, h: b.height }; };
+
   function layout() {
     const W = mapBox.clientWidth, H = mapBox.clientHeight;
     if (!W || !H) return;
     const K = Number(getComputedStyle(root).getPropertyValue('--bk')) || 1;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('width', W); svg.setAttribute('height', H);
-    const box = { type: 'MultiPoint', coordinates: [[VIEW.lon0, VIEW.lat0], [VIEW.lon1, VIEW.lat1], [VIEW.lon0, VIEW.lat1], [VIEW.lon1, VIEW.lat0]] };
-    // 이름표 크기
-    const size = {};
-    for (const c of COUNTRY_IDS) size[c] = [chips[c].el.offsetWidth, chips[c].el.offsetHeight];
-    const colW = Math.max(...COUNTRY_IDS.map((c) => size[c][0]));
-    const gap = 10 * K;
-    // 넓은 무대: 지도 양옆에 이름표 칸. 지도 비율(약 1.2 : 1)을 지키고 남는 폭이 이름표 칸 둘보다 넓으면 칸을 쓴다
-    const fullMapW = Math.min(W, H * 1.25);
-    const cols = W - fullMapW >= 2 * (colW + gap) || (W - 2 * (colW + gap)) / H >= 0.95;
-    const ext = cols ? [[colW + gap * 1.5, 2], [W - colW - gap * 1.5, H - 2]] : [[2, 2], [W - 2, H - 2]];
-    proj = geoMercator().fitExtent(ext, box);
+    // 보여 줄 범위가 다 들어가게 맞추고, 남는 자리는 둘레 땅과 바다로 채운다(지도 비율은 그대로)
+    const view = { type: 'MultiPoint', coordinates: [[VIEW.lon0, VIEW.lat0], [VIEW.lon1, VIEW.lat1], [VIEW.lon0, VIEW.lat1], [VIEW.lon1, VIEW.lat0]] };
+    proj = geoMercator().fitExtent([[4, 4], [W - 4, H - 4]], view);
     const gp = geoPath(proj);
-    const [x0, y0] = proj([VIEW.lon0, VIEW.lat1]);
-    const [x1, y1] = proj([VIEW.lon1, VIEW.lat0]);
+    const [dx0, dy0] = proj([DATA_BOX.lon0, DATA_BOX.lat1]);
+    const [dx1, dy1] = proj([DATA_BOX.lon1, DATA_BOX.lat0]);
+    const x0 = Math.max(0, dx0), y0 = Math.max(0, dy0), x1 = Math.min(W, dx1), y1 = Math.min(H, dy1);
     for (const r of [clipRect, seaRect, frameRect]) { r.setAttribute('x', x0); r.setAttribute('y', y0); r.setAttribute('width', x1 - x0); r.setAttribute('height', y1 - y0); }
     for (const { f, p } of landPaths) p.setAttribute('d', f.polys.map((poly) => gp({ type: 'Polygon', coordinates: poly }) || '').join(''));
     svg.style.setProperty('--k', (0.3 + 0.7 * K).toFixed(3));   // 지도 글자는 이름표처럼 조금 덜 키운다
@@ -390,59 +409,65 @@ export default function mount(root) {
     // 유럽(지도 밖 서쪽): 지도 왼쪽 가장자리, 위도 약 40도 높이
     anchor.europe = [x0, proj([VIEW.lon0, 40])[1]];
 
-    // 이름표 자리
-    const pos = {};
-    if (cols) {
-      // 칸마다 위에서부터: 점 높이에 맞추고, 겹치면 아래로, 넘치면 위로 다시 민다
-      for (const [list, L] of [[LEFT, gap * 0.5], [RIGHT, W - colW - gap * 0.5]]) {
-        const items = list.map((c) => ({ c, h: size[c][1], want: anchor[c][1] - size[c][1] / 2 })).sort((p, q) => p.want - q.want);
-        let y = 4;
-        for (const it of items) { it.T = Math.max(y, it.want); y = it.T + it.h + gap * 0.6; }
-        let bottom = H - 4;
-        for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.T + it.h > bottom) it.T = bottom - it.h; bottom = it.T - gap * 0.6; }
-        for (const it of items) pos[it.c] = [L, Math.max(4, it.T)];
-      }
-    } else {
-      pos.europe = [8, 8];
-      for (const c of COUNTRY_IDS) {
-        if (COUNTRIES[c].off) continue;
-        const [cx, cy] = proj(COUNTRIES[c].chip);
-        const [cw, chh] = size[c];
-        pos[c] = [Math.min(W - cw - 6, Math.max(6, cx - cw / 2)), Math.min(H - chh - 6, Math.max(6, cy - chh / 2))];
-      }
-      // 서로 겹치는 이름표는 아래로 민다(위에서부터 차례로)
-      const order = ['europe', ...COUNTRY_IDS.filter((c) => !COUNTRIES[c].off).sort((a, b) => pos[a][1] - pos[b][1])];
-      const boxes = [];
-      for (const c of order) {
-        let [L, T] = pos[c];
-        const [w, hh] = size[c];
-        for (let guard = 0; guard < 8; guard++) {
-          const hit = boxes.find((q) => L < q.L + q.w + 4 && L + w + 4 > q.L && T < q.T + q.h + 4 && T + hh + 4 > q.T);
-          if (!hit) break;
-          T = hit.T + hit.h + 6;
-        }
-        if (T + hh > H - 4) T = H - hh - 4;
-        boxes.push({ L, T, w, h: hh });
-        pos[c] = [L, T];
-      }
+    // 이름표 자리: 지도 위 정해 둔 바다나 땅에 두고, 서로나 길 고르기 단추와 겹치면 아래로 민다
+    // 독도는 이름표가 가리지 않게 미리 자리를 잡아 둔다(바다 이름은 가려지면 숨긴다)
+    for (const p of placeEls) p.t.style.display = '';
+    const fixed = [relBox(corner), ...placeEls.filter((p) => p.dot).map((p) => boxOf(p.t)).filter(Boolean)];
+    const pos = {}, size = {};
+    for (const c of COUNTRY_IDS) {
+      const cw = chips[c].el.offsetWidth, chh = chips[c].el.offsetHeight;
+      size[c] = [cw, chh];
+      if (COUNTRIES[c].off) { pos[c] = [8, 8]; continue; }
+      const [cx, cy] = proj(COUNTRIES[c].chip);
+      pos[c] = [Math.min(W - cw - 6, Math.max(6, cx - cw / 2)), Math.min(H - chh - 6, Math.max(6, cy - chh / 2))];
     }
+    const order = ['europe', ...COUNTRY_IDS.filter((c) => !COUNTRIES[c].off).sort((a, b) => pos[a][1] - pos[b][1])];
+    const boxes = fixed.map((f) => ({ L: f.x, T: f.y, w: f.w, h: f.h }));
+    for (const p of placeEls) if (p.dot) { const x = Number(p.dot.getAttribute('cx')), y = Number(p.dot.getAttribute('cy')); boxes.push({ L: x - 5, T: y - 5, w: 10, h: 10 }); }
+    for (const c of order) {
+      let [L, T] = pos[c];
+      const [w, hh] = size[c];
+      // 정해 둔 자리에서 가장 덜 움직이는 빈 자리를 찾는다(위아래, 옆으로)
+      const free = (l, t) => l >= 4 && t >= 4 && l + w <= W - 4 && t + hh <= H - 4
+        && !boxes.some((q) => l < q.L + q.w + 4 && l + w + 4 > q.L && t < q.T + q.h + 4 && t + hh + 4 > q.T);
+      if (!free(L, T)) {
+        let best = null;
+        for (let dy = -H; dy <= H; dy += 6) for (const fx of [0, -0.5, 0.5, -1, 1, -1.5, 1.5]) {
+          const l = L + fx * w, t = T + dy, cost = Math.abs(dy) + Math.abs(fx * w) * 1.2;
+          if ((!best || cost < best.cost) && free(l, t)) best = { l, t, cost };
+        }
+        if (best) { L = best.l; T = best.t; }
+      }
+      boxes.push({ L, T, w, h: hh });
+      pos[c] = [L, T];
+    }
+    const chipBoxes = [];
     for (const c of COUNTRY_IDS) {
       const ch = chips[c];
       const [L, T] = pos[c];
       const [w, hh] = size[c];
+      chipBoxes.push({ x: L, y: T, w, h: hh });
       ch.el.style.transform = `translate(${L.toFixed(1)}px, ${T.toFixed(1)}px)`;
       const [ax, ay] = anchor[c];
-      // 지시선: 점에서 이름표의 가까운 가장자리까지(유럽은 지도 가장자리까지)
-      ch.lead.setAttribute('x1', ax); ch.lead.setAttribute('y1', ay);
-      ch.lead.setAttribute('x2', Math.min(L + w, Math.max(L, ax))); ch.lead.setAttribute('y2', Math.min(T + hh, Math.max(T, ay)));
-      if (COUNTRIES[c].off && !cols) ch.lead.setAttribute('x1', ch.lead.getAttribute('x2'));   // 칸이 없을 때 유럽 이름표는 지도 위에 있어 지시선이 필요 없다
-      if (COUNTRIES[c].off && !cols) ch.lead.setAttribute('y1', ch.lead.getAttribute('y2'));
+      // 지시선: 점에서 이름표의 가까운 가장자리까지(유럽 이름표는 지도 위라 지시선 없음)
+      const ex = Math.min(L + w, Math.max(L, ax)), ey = Math.min(T + hh, Math.max(T, ay));
+      const off = COUNTRIES[c].off;
+      ch.lead.setAttribute('x1', off ? ex : ax); ch.lead.setAttribute('y1', off ? ey : ay);
+      ch.lead.setAttribute('x2', ex); ch.lead.setAttribute('y2', ey);
     }
 
-    drawPaths(anchor, K);
+    for (const p of placeEls) {
+      if (p.dot) continue;
+      const b = boxOf(p.t);
+      if (b && chipBoxes.some((q) => overlapArea(b, q) > 0)) p.t.style.display = 'none';
+    }
+    const keyWas = numKey.hidden, keyText = numKey.textContent;   // 바뀌었는지 보려고
+    drawPaths(anchor, K, [...chipBoxes, ...fixed], { x0, y0, x1, y1 });
+    // 번호 풀이가 생기거나 바뀌면 범례 상자 크기가 달라지므로 한 번 더 배치한다
+    if ((keyWas !== numKey.hidden || keyText !== numKey.textContent) && !layout.again) { layout.again = true; layout(); layout.again = false; }
   }
 
-  /** 두 점 사이 휜 선 (bend: 휘는 정도, 부호로 방향) */
+  /** 두 점 사이 휜 선. bend 는 방향(a → b) 기준 왼쪽(+)과 오른쪽(-) */
   function arc(a, b, bend) {
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     const dx = b[0] - a[0], dy = b[1] - a[1];
@@ -454,62 +479,109 @@ export default function mount(root) {
     const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
     return [b[0] - (dx / L) * r, b[1] - (dy / L) * r];
   }
-  const boxOf = (el) => { try { const b = el.getBBox(); return b.width ? { x: b.x - 2, y: b.y - 2, w: b.width + 4, h: b.height + 4 } : null; } catch { return null; } };
-  const hits = (p, q) => p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
-  const overlapArea = (p, q) => Math.max(0, Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x)) * Math.max(0, Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y));
-  /** 선 위 글자: 다른 글자, 점과 가장 덜 겹치는 자리를 선을 따라(그리고 선 양옆으로) 찾는다 */
-  function placeLabel(g, cls, text, at, taken) {
-    const t = s('text', { class: cls }, text);
-    g.append(t);
+
+  /**
+   * 화살표 하나. 같은 두 나라를 잇는 선은 늘 같은 쪽(나라 순서로 정함)으로 휘게 해서
+   * 내 길(side +1)과 교과서 길(side -1)이 반대쪽으로 갈라지게 하고, 같은 두 나라를 또 오가면 더 크게 휜다.
+   */
+  function bendFor(from, to, side, seen) {
+    const key = [from, to].sort().join('-');
+    const n = seen.get(key) || 0;
+    seen.set(key, n + 1);
+    const dir = IDX[from] < IDX[to] ? 1 : -1;
+    return side * dir * (0.2 + 0.12 * n);
+  }
+
+  /** 글자(또는 번호) 놓기: 도착점 쪽부터 선을 따라, 선 양옆으로 옮기며 가장 덜 겹치는 자리 */
+  function place(el, at, taken, bounds) {
     let best = null;
-    for (const k of [0.4, 0.55, 0.28, 0.7, 0.18, 0.82]) {
+    for (const k of [0.78, 0.68, 0.86, 0.58, 0.92, 0.48, 0.38, 0.28, 0.2]) {
       const [x, y] = at(k);
       const [x2, y2] = at(Math.min(1, k + 0.02));
       let nx = -(y2 - y), ny = x2 - x;
       const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L;
-      for (const off of [0, 1, -1]) {
-        t.setAttribute('x', x.toFixed(1)); t.setAttribute('y', y.toFixed(1));
-        let bx = boxOf(t);
-        if (!bx) return;
-        const dx = nx * off * (bx.h * 0.75), dy = ny * off * (bx.h * 0.75);
-        bx = { ...bx, x: bx.x + dx, y: bx.y + dy };
-        const score = taken.reduce((sum, q) => sum + overlapArea(bx, q), 0);
+      el.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+      const b0 = boxOf(el);
+      if (!b0) return 0;
+      for (const off of [0, 1, -1, 1.8, -1.8, 2.6, -2.6]) {
+        const dx = nx * off * b0.h * 0.85, dy = ny * off * b0.h * 0.85;
+        const bx = { ...b0, x: b0.x + dx, y: b0.y + dy };
+        let score = taken.reduce((sum, q) => sum + overlapArea(bx, q), 0);
+        if (bx.x < bounds.x0 || bx.y < bounds.y0 || bx.x + bx.w > bounds.x1 || bx.y + bx.h > bounds.y1) score += bx.w * bx.h;
         if (!best || score < best.score) best = { score, x: x + dx, y: y + dy, bx };
         if (score === 0) break;
       }
       if (best.score === 0) break;
     }
-    t.setAttribute('x', best.x.toFixed(1)); t.setAttribute('y', best.y.toFixed(1));
+    el.setAttribute('transform', `translate(${best.x.toFixed(1)},${best.y.toFixed(1)})`);
     taken.push(best.bx);
+    return best.score;
   }
 
-  function drawPaths(anchor, K) {
+  function drawPaths(anchor, K, blocked, bounds) {
     gMe.replaceChildren();
     gTb.replaceChildren();
-    // 이미 자리를 차지한 것: 지명, 부산, 공장 점
-    const taken = [busanText, ...placeEls.map((p) => p.t)].map(boxOf).filter(Boolean);
-    for (const c of COUNTRY_IDS) if (!COUNTRIES[c].off) { const [x, y] = anchor[c]; taken.push({ x: x - 7 * K, y: y - 7 * K, w: 14 * K, h: 14 * K }); }
-    // 내가 옮긴 길(실선): 유럽 → 고른 나라들
-    let prev = START;
-    path.forEach((c, i) => {
-      if (c === prev) return;
-      const a = anchor[prev], b = shorten(anchor[prev], anchor[c], 9 * K);
-      const { d, at } = arc(a, b, 0.28);
-      gMe.append(s('path', { class: 'sf-me-line', d, 'marker-end': `url(#${markerMe})` }));
-      // 견주기 화면에서는 시기 글자를 표가 맡는다(선이 겹쳐 글자가 뭉치지 않게)
-      if (!compared) placeLabel(gMe, 'sf-me-lab', `${DECADES[i]}년대`, at, taken);
-      prev = c;
+    const showMe = !compared || show !== 'tb';
+    const showTb = compared && show !== 'me';
+    gMe.style.display = showMe ? '' : 'none';
+    gTb.style.display = showTb ? '' : 'none';
+    // 그릴 화살표 모으기
+    const arrows = [];
+    const seen = new Map();
+    if (showMe) {
+      let prev = START;
+      path.forEach((c, i) => {
+        if (c === prev) return;
+        arrows.push({ g: gMe, kind: 'me', from: prev, to: c, num: i + 1, text: `${DECADES[i]}년대`, bend: bendFor(prev, c, 1, seen) });
+        prev = c;
+      });
+    }
+    if (showTb) {
+      const seenLab = new Set();
+      for (const t of TEXTBOOK_ARROWS) {
+        const num = Math.min(4, DECADES.indexOf(Number(t.label.slice(0, 4))) + 1);
+        arrows.push({ g: gTb, kind: 'tb', from: t.from, to: t.to, num, text: t.label, bend: bendFor(t.from, t.to, -1, seen), noLabel: seenLab.has(t.label) });
+        seenLab.add(t.label);
+      }
+    }
+    for (const a of arrows) {
+      const p = anchor[a.from], q = shorten(anchor[a.from], anchor[a.to], 9 * K);
+      const { d, at } = arc(p, q, a.bend);
+      a.at = at;
+      a.g.append(s('path', { class: `sf-${a.kind}-line`, d, 'marker-end': `url(#${a.kind === 'me' ? markerMe : markerTb})` }));
+    }
+    // 자리를 차지한 것: 지명, 부산, 공장 점, 이름표
+    const base = () => {
+      const taken = [busanText, ...placeEls.map((p) => p.t)].map(boxOf).filter(Boolean);
+      for (const c of COUNTRY_IDS) if (!COUNTRIES[c].off) { const [x, y] = anchor[c]; taken.push({ x: x - 8 * K, y: y - 8 * K, w: 16 * K, h: 16 * K }); }
+      return taken.concat(blocked);
+    };
+    const labeled = arrows.filter((a) => !a.noLabel);
+    // 1) 시기 글자로 놓아 본다
+    let taken = base();
+    let crowded = false;
+    const labs = labeled.map((a) => {
+      const el = s('g', { class: `sf-lab sf-lab-${a.kind}` }, s('text', { class: `sf-${a.kind}-lab` }, a.text));
+      a.g.append(el);
+      if (place(el, a.at, taken, bounds) > 0) crowded = true;
+      return el;
     });
-    if (!compared) return;
-    // 교과서의 이동(점선)
-    const seen = new Set();
-    for (const t of TEXTBOOK_ARROWS) {
-      const a = anchor[t.from], b = shorten(anchor[t.from], anchor[t.to], 9 * K);
-      const { d, at } = arc(a, b, -0.34);   // 내 길과 반대쪽으로 더 휘어 겹치지 않게
-      gTb.append(s('path', { class: 'sf-tb-line', d, 'marker-end': `url(#${markerTb})` }));
-      if (seen.has(t.label)) continue;   // 「1990년대 이후」는 한 번만
-      seen.add(t.label);
-      placeLabel(gTb, 'sf-tb-lab', t.label, at, taken);
+    // 2) 몰리면 번호로 줄이고, 머리줄에서 번호와 시기를 잇는다
+    numKey.hidden = !crowded;
+    if (crowded) {
+      labs.forEach((el) => el.remove());
+      taken = base();
+      const r = 9 * (0.3 + 0.7 * K);
+      for (const a of labeled) {
+        const mark = a.kind === 'me'
+          ? s('circle', { class: 'sf-num-me', r })
+          : s('rect', { class: 'sf-num-tb', x: -r, y: -r, width: 2 * r, height: 2 * r, rx: 2 });
+        const el = s('g', { class: 'sf-lab' }, mark, s('text', { class: `sf-num-t sf-num-t-${a.kind}` }, String(a.num)));
+        a.g.append(el);
+        place(el, a.at, taken, bounds);
+      }
+      const nums = [...new Set(labeled.map((a) => a.num))].sort((x, y) => x - y);
+      numKey.replaceChildren('번호는 시기예요: ', ...nums.map((n, i) => h('span', { class: 'sf-numkey-i' }, `${n} ${DECADES[n - 1]}년대${showTb && n === 4 ? '(교과서는 1990년대 이후)' : ''}${i < nums.length - 1 ? ',' : ''}`)));
     }
   }
 

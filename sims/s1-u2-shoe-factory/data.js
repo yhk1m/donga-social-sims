@@ -8,21 +8,23 @@
  */
 export const COUNTRIES = {
   europe: { name: '유럽', off: true },
-  japan: { name: '일본', at: [137.6, 36.2], chip: [145.5, 33.6] },
-  taiwan: { name: '타이완', at: [120.95, 23.75], chip: [128.6, 21.2] },
-  korea: { name: '한국', at: [129.05, 35.15], chip: [122.6, 38.6], city: '부산' },
-  china: { name: '중국', at: [113.6, 28.6], chip: [103.8, 34.2] },
-  vietnam: { name: '베트남', at: [108.2, 14.6], chip: [115.6, 11.2] },
+  japan: { name: '일본', at: [137.6, 36.2], chip: [142.6, 31.0] },
+  taiwan: { name: '타이완', at: [120.95, 23.75], chip: [127.6, 20.6] },
+  korea: { name: '한국', at: [129.05, 35.15], chip: [120.6, 39.4], city: '부산' },
+  china: { name: '중국', at: [113.6, 28.6], chip: [106.0, 33.5] },
+  vietnam: { name: '베트남', at: [108.2, 14.6], chip: [102.6, 12.4] },
 };
 
 /** 지도로 보여 줄 범위 [경도, 위도] */
-export const VIEW = { lon0: 92, lon1: 151, lat0: 6, lat1: 46.5 };
+export const VIEW = { lon0: 100, lon1: 146, lat0: 9, lat1: 41.5 };
+/** 지도 자료(asia-50m.json)가 담은 범위: 무대가 더 넓으면 이 밖은 비워 둔다 */
+export const DATA_BOX = { lon0: 76, lon1: 170, lat0: -2, lat1: 52 };
 
 /** 지도에 따로 적는 이름 */
 export const PLACES = [
-  { name: '동해', at: [134.2, 40.2], kind: 'sea' },
-  { name: '황해', at: [123.4, 36.6], kind: 'sea' },
-  { name: '태평양', at: [143.5, 24.5], kind: 'sea' },
+  { name: '동해', at: [134.0, 40.0], kind: 'sea' },
+  { name: '황해', at: [123.6, 35.6], kind: 'sea' },
+  { name: '태평양', at: [137.5, 24.0], kind: 'sea' },
   { name: '독도', at: [131.87, 37.24], kind: 'isle' },
 ];
 
