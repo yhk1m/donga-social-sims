@@ -1,0 +1,77 @@
+/* © 2026 김용현 */
+/* 난지도에서 월드컵 공원까지 전용 꾸밈. 모든 선택자는 .ds-sim 아래(빌드 때 .ds-t1-u5-nanjido), 클래스만.
+   무대(자료 카드)는 밝게 고정(createShell 기본). 칠판 모드에서 무대 머리 글자와 이름표에 var(--bk) 를 곱한다.
+   읽는 수치는 면 없이 가는 선(dc-nums 모양). 만약에 표시는 와인 강조(누르는 것 아님). */
+.ds-sim .ds-stage.nj-stage, .ds-sim .ds-stage.nj-stage[data-theme] { display: flex; flex-direction: column; background: linear-gradient(#e3ebf1, #f4f6f3 60%); }
+.ds-sim .nj-head { flex: none; padding: calc(12px * var(--bk)) calc(18px * var(--bk)) calc(6px * var(--bk)); display: flex; flex-direction: column; gap: calc(5px * var(--bk)); background: var(--surface); }
+.ds-sim .nj-reads {
+  display: grid; grid-template-columns: minmax(0, 0.9fr) repeat(3, minmax(0, 1fr)); gap: calc(14px * var(--bk));
+  border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); padding: calc(7px * var(--bk)) 0;
+}
+.ds-sim .nj-read { display: flex; flex-direction: column; gap: calc(2px * var(--bk)); min-width: 0; }
+.ds-sim .nj-read + .nj-read { border-left: 1px solid var(--line); padding-left: calc(12px * var(--bk)); }
+.ds-sim .nj-read-k { font-size: calc(13px * var(--bk)); color: var(--text-muted); font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-sim .nj-read-v { font-size: calc(22px * var(--bk)); line-height: 1.2; color: var(--text-strong); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-sim .nj-read-year .nj-read-v { font-size: calc(26px * var(--bk)); font-weight: 800; }
+.ds-sim .nj-read-vis .nj-read-v { font-size: calc(18px * var(--bk)); }
+.ds-sim .nj-read-sub { font-size: calc(12px * var(--bk)); color: var(--text-muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.3em; }
+.ds-sim .nj-read-year .nj-read-sub { color: var(--accent-text); font-weight: 700; font-size: calc(13px * var(--bk)); }
+.ds-sim .nj-read-bar { display: block; height: calc(5px * var(--bk)); background: var(--fill-subtle); border-radius: 2px; overflow: hidden; }
+.ds-sim .nj-read-fill { display: block; height: 100%; width: 0; background: var(--data-1); }
+.ds-sim .nj-read-hgt .nj-read-fill { background: var(--data-2); }
+.ds-sim .nj-read-vis .nj-read-fill { background: var(--data-3); }
+.ds-sim .nj-read.nj-dim .nj-read-v { color: var(--text-muted); font-weight: 600; }
+.ds-sim .nj-unit { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: calc(4px * var(--bk)) calc(8px * var(--bk)); font-size: calc(12px * var(--bk)); color: var(--text-muted); line-height: 1.35; }
+.ds-sim .nj-if { font-size: calc(12px * var(--bk)); font-weight: 700; color: var(--accent-3); background: var(--accent-3-weak); border-radius: var(--r-full); padding: 0.1em 0.7em; }
+.ds-sim .nj-if[hidden] { display: none; }
+.ds-sim .nj-canvas-box { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.ds-sim .nj-canvas { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
+.ds-sim .nj-hint { position: absolute; right: 12px; bottom: 10px; font-size: calc(12px * var(--bk)); font-weight: 600; color: var(--text); pointer-events: none; z-index: 2;
+  background: var(--surface); border-radius: var(--r-control); box-shadow: var(--shadow-2); padding: 0.35em 0.7em; }
+.ds-sim .nj-tag { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; z-index: 1;
+  font-size: calc(13px * var(--bk)); font-weight: 700; padding: 0.15em 0.6em; border-radius: 6px; background: var(--surface); border: 1px solid var(--line-strong); color: var(--text-strong);
+  box-shadow: var(--shadow-1); transition: opacity .25s; }
+.ds-sim .nj-tag:empty { display: none; }
+.ds-sim .nj-tag.nj-tag-soft { background: #f1f7ea; border-color: #a9c98a; color: #2f5a1f; }
+.ds-sim .nj-tag.nj-tag-place { background: none; border: 0; box-shadow: none; color: #44515e; font-weight: 600; font-size: calc(12px * var(--bk)); text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.ds-sim .nj-tag.nj-tag-hgt { background: #22272e; border-color: #22272e; color: #fff; font-size: calc(15px * var(--bk)); font-variant-numeric: tabular-nums; }
+.ds-sim .nj-tag.nj-tag-apt { background: #f4f3ef; color: #3b4048; font-size: calc(12px * var(--bk)); }
+
+/* ===== 조작 패널 ===== */
+.ds-sim .nj-q { display: flex; flex-direction: column; gap: var(--sp-2); }
+.ds-sim .nj-q-text { margin: 0; font-size: var(--fs-title-s); font-weight: 700; line-height: var(--lh-title); letter-spacing: -0.02em; color: var(--text-strong); }
+.ds-sim .nj-q-sub { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
+.ds-sim .nj-ticks { position: relative; height: 3.4em; margin: -4px 10px 0; font-size: var(--fs-caption); color: var(--text-muted); }
+.ds-sim .nj-tick { position: absolute; top: 0; transform: translateX(-50%); white-space: pre; padding-top: 7px; line-height: 1.25; text-align: center; }
+.ds-sim .nj-tick::before { content: ""; position: absolute; left: 50%; top: 0; width: 1px; height: 5px; background: var(--text-muted); }
+.ds-sim .nj-tick:first-child { transform: none; left: 0; text-align: left; }
+.ds-sim .nj-tick:first-child::before { left: 0; }
+.ds-sim .nj-tick:last-child { transform: translateX(-100%); text-align: right; }
+.ds-sim .nj-tick:last-child::before { left: auto; right: 0; }
+.ds-sim .nj-actions > .ds-primary { flex: 1.6 1 0; }
+.ds-sim .nj-range-ends { display: flex; justify-content: space-between; font-size: var(--fs-caption); color: var(--text-muted); margin-top: -4px; }
+.ds-sim .nj-tb-mark { color: var(--text-strong); font-weight: 700; }
+.ds-sim .nj-tr-note { margin: 0; font-size: var(--fs-small); color: var(--text); line-height: var(--lh-body); }
+.ds-sim .nj-small-btn { align-self: flex-start; }
+.ds-sim .nj-small-btn[hidden] { display: none; }
+.ds-sim .nj-card { border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); padding: var(--sp-3) 0; display: flex; flex-direction: column; gap: 6px; color: var(--text); }
+.ds-sim .nj-kicker { font-size: var(--fs-caption); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ds-sim .nj-card-title { font-size: var(--fs-title-s); margin: 0; font-weight: 700; color: var(--text-strong); line-height: var(--lh-title); }
+.ds-sim .nj-card-text { margin: 0; font-size: var(--fs-small); line-height: 1.6; }
+.ds-sim .nj-em { color: var(--text-strong); font-weight: 700; }
+.ds-sim .nj-list { margin: 6px 0 0; padding-left: 18px; }
+.ds-sim .nj-li + .nj-li { margin-top: 4px; }
+.ds-sim .nj-small { font-size: var(--fs-caption); }
+.ds-sim .nj-src { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 낮은 화면: 무대 머리 한 단계 줄이기 */
+@media (max-height: 640px) {
+  .ds-sim.dc-lesson:not([data-board="on"]) .nj-read-v { font-size: 17px; }
+  .ds-sim.dc-lesson:not([data-board="on"]) .nj-read-year .nj-read-v { font-size: 20px; }
+  .ds-sim.dc-lesson:not([data-board="on"]) .nj-read-vis .nj-read-v { font-size: 15px; }
+  .ds-sim.dc-lesson:not([data-board="on"]) .nj-unit { display: none; }
+  .ds-sim.dc-lesson:not([data-board="on"]) .nj-read-bar { display: none; }
+}
+@media (max-width: 820px) {
+  .ds-sim .nj-hint { display: none; }
+}
