@@ -327,11 +327,20 @@ export default function mount(root) {
       h('text', { x: shaftX + shaftW / 2, y: top - 10 * k, class: 'alt-shaft-t' }, '엘리베이터'));
     secSvg.append(shaft);
     // 지금 높이 선, 칸, 기온 말풍선
-    const level = h('line', { x1: shaftX + shaftW, x2: x1, class: 'alt-level' });
+    const level = h('path', { class: 'alt-level' });
     const cabin = h('g', { class: 'alt-cabin', tabindex: st.started ? 0 : -1, role: 'slider', 'aria-label': '엘리베이터 높이', 'aria-valuemin': 0, 'aria-valuemax': H_MAX });
     const bubble = h('g', { class: 'alt-bubble' });
     secSvg.insertBefore(level, pins);   // 높이 선은 이름표 밑으로 지나간다
     secSvg.append(cabin, bubble);
+    // 높이 선이 건너뛸 이름표 상자(여백 포함): 놓을 때 잡은 상자와 실제 글자 상자(getBBox)를 함께 쓴다
+    const padX = 5 * k, padY = 3 * k;
+    const gaps = placed.filter((b) => !b.line).map((b) => ({ x0: b.x0 - padX, x1: b.x1 + padX, y0: b.y0 - padY, y1: b.y1 + padY }));
+    for (const t of secSvg.querySelectorAll('.alt-place, .alt-pin-name, .alt-pin-m')) {
+      let bb = null;
+      try { bb = t.getBBox(); } catch { bb = null; }
+      if (bb && bb.width > 0 && bb.height > 0) gaps.push({ x0: bb.x - padX, x1: bb.x + bb.width + padX, y0: bb.y - padY, y1: bb.y + bb.height + padY });
+    }
+    geo.gaps = gaps;
     dyn = { level, cabin, bubble, pinEls };
     cabin.addEventListener('keydown', onKey);
     placeDynamic();
@@ -345,8 +354,7 @@ export default function mount(root) {
     if (!geo || !dyn) return;
     const { yOf, shaftX, shaftW, k, x1 } = geo;
     const y = yOf(st.h);
-    dyn.level.setAttribute('y1', y); dyn.level.setAttribute('y2', y);
-    dyn.level.setAttribute('x2', x1);
+    dyn.level.setAttribute('d', levelPath(geo, y, shaftX + shaftW, x1));
     // 칸
     const cw = shaftW - 14 * k, ch = cabinH(geo);
     const cx = shaftX + 7 * k, cy = y - ch;
@@ -370,6 +378,16 @@ export default function mount(root) {
     // 같은 높이 도시
     const near = nearestCity(st.h, CITIES);
     for (const [id, el] of dyn.pinEls) el.classList.toggle('is-near', near.near && near.city.id === id);
+  }
+
+  /** 높이 선 경로: 높이 y 에서 xa~xb 를 긋되, 그 높이를 가로지르는 이름표 상자 구간은 끊는다 */
+  function levelPath(gm, y, xa, xb) {
+    const cuts = (gm.gaps || []).filter((b) => y >= b.y0 && y <= b.y1).map((b) => [Math.max(xa, b.x0), Math.min(xb, b.x1)]).filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]);
+    const segs = [];
+    let x = xa;
+    for (const [a, b] of cuts) { if (a > x) segs.push([x, a]); x = Math.max(x, b); }
+    if (x < xb) segs.push([x, xb]);
+    return segs.filter(([a, b]) => b - a > 2).map(([a, b]) => `M${a.toFixed(1)},${y.toFixed(1)}H${b.toFixed(1)}`).join('') || 'M0,0';
   }
 
   /** 사람 그림: 발 위치 (fx, fy), 키 hh. 옷차림 단계에 따라 소매, 겉옷, 모자, 목도리 */

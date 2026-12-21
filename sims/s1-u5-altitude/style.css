@@ -61,7 +61,7 @@
 .ds-sim .alt-shaft-bg { fill: var(--fill-subtle); stroke: var(--line-strong); stroke-width: 1; }
 .ds-sim .alt-rail { stroke: var(--line-strong); stroke-width: 2; }
 .ds-sim .alt-shaft-t { font-size: calc(12.5px * var(--bk)); font-weight: 700; fill: var(--text-muted); text-anchor: middle; }
-.ds-sim .alt-level { stroke: var(--accent-3); stroke-width: calc(2px * var(--bk)); stroke-dasharray: 7 5; }
+.ds-sim .alt-level { fill: none; stroke: var(--accent-3); stroke-width: calc(2px * var(--bk)); stroke-dasharray: 7 5; }
 .ds-sim .alt-cabin { cursor: ns-resize; outline: none; }
 .ds-sim .alt-cabin.is-off { opacity: 0.45; cursor: default; }
 .ds-sim .alt-cabin-box { fill: var(--surface); stroke: var(--line-press); stroke-width: calc(2px * var(--bk)); }
