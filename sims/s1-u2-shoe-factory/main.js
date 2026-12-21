@@ -60,11 +60,16 @@ export default function mount(root) {
   const hudStep = h('span', { class: 'sf-hud-step' });
   const legTextbook = h('span', { class: 'sf-leg sf-leg-tb', hidden: '' },
     s('svg', { class: 'sf-leg-line', viewBox: '0 0 36 10', 'aria-hidden': 'true' }, s('line', { x1: 2, y1: 5, x2: 34, y2: 5 })), '교과서의 이동');
+  const legMe = h('span', { class: 'sf-leg sf-leg-me' },
+    s('svg', { class: 'sf-leg-line', viewBox: '0 0 36 10', 'aria-hidden': 'true' }, s('line', { x1: 2, y1: 5, x2: 34, y2: 5 })), '내가 옮긴 길');
   const legend = h('div', { class: 'sf-legend' },
     h('span', { class: 'sf-leg' }, h('span', { class: 'sf-leg-fac' }, factoryIcon()), '내 공장'),
-    h('span', { class: 'sf-leg sf-leg-me' },
-      s('svg', { class: 'sf-leg-line', viewBox: '0 0 36 10', 'aria-hidden': 'true' }, s('line', { x1: 2, y1: 5, x2: 34, y2: 5 })), '내가 옮긴 길'),
-    legTextbook);
+    legMe, legTextbook);
+  /** 범례: 지도에 보이는 길의 항목만 */
+  function syncLegend() {
+    legMe.hidden = compared && show === 'tb';
+    legTextbook.hidden = !compared || show === 'me';
+  }
   const numKey = h('p', { class: 'sf-numkey', hidden: '' });   // 시기 글자를 번호로 줄였을 때 번호와 시기 잇기
   const hud = h('div', { class: 'sf-hud' }, h('div', { class: 'sf-hud-l' }, hudDecade, hudStep));
   // 범례와 번호 풀이는 지도 왼쪽 아래에 얹는다(지도에 높이를 더 주려고)
@@ -140,6 +145,7 @@ export default function mount(root) {
   function setShow(v) {
     show = v;
     for (const [k, b] of Object.entries(viewBtns)) b.setAttribute('aria-pressed', String(k === show));
+    syncLegend();
     layout();
   }
 
@@ -324,7 +330,7 @@ export default function mount(root) {
 
   function renderCompare(fin, res) {
     cmpBox.hidden = !fin;
-    legTextbook.hidden = !compared;
+    syncLegend();
     viewSeg.hidden = !compared;
     resultBox.hidden = compared;   // 견주기 화면에서는 지도에 자리를 내준다(차례별 결과는 패널 표에 있음)
     if (!fin) { cmpBox.replaceChildren(); return; }
@@ -467,8 +473,11 @@ export default function mount(root) {
     if ((keyWas !== numKey.hidden || keyText !== numKey.textContent) && !layout.again) { layout.again = true; layout(); layout.again = false; }
   }
 
-  /** 두 점 사이 휜 선. bend 는 방향(a → b) 기준 왼쪽(+)과 오른쪽(-) */
-  function arc(a, b, bend) {
+  /** 두 점 사이 휜 선. bend 는 방향(a → b) 기준 왼쪽(+)과 오른쪽(-). off 만큼 선 전체를 옆으로 나란히 옮긴다(px) */
+  function arc(a0, b0, bend, off = 0) {
+    const ddx = b0[0] - a0[0], ddy = b0[1] - a0[1], LL = Math.hypot(ddx, ddy) || 1;
+    const ox = (-ddy / LL) * off, oy = (ddx / LL) * off;
+    const a = [a0[0] + ox, a0[1] + oy], b = [b0[0] + ox, b0[1] + oy];
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     const dx = b[0] - a[0], dy = b[1] - a[1];
     const cx = mx - dy * bend, cy = my + dx * bend;
@@ -493,17 +502,19 @@ export default function mount(root) {
   }
 
   /** 글자(또는 번호) 놓기: 도착점 쪽부터 선을 따라, 선 양옆으로 옮기며 가장 덜 겹치는 자리 */
-  function place(el, at, taken, bounds) {
+  function place(el, at, taken, bounds, offs = [0, 1, -1, 1.8, -1.8, 2.6, -2.6]) {
     let best = null;
+    // getBBox 는 요소 자신의 transform 을 빼고 재므로, 제자리 상자를 한 번 재고 옮길 자리만큼 더한다
+    el.removeAttribute('transform');
+    const lb = boxOf(el);
+    if (!lb) return 0;
     for (const k of [0.78, 0.68, 0.86, 0.58, 0.92, 0.48, 0.38, 0.28, 0.2]) {
       const [x, y] = at(k);
       const [x2, y2] = at(Math.min(1, k + 0.02));
       let nx = -(y2 - y), ny = x2 - x;
       const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L;
-      el.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
-      const b0 = boxOf(el);
-      if (!b0) return 0;
-      for (const off of [0, 1, -1, 1.8, -1.8, 2.6, -2.6]) {
+      const b0 = { ...lb, x: lb.x + x, y: lb.y + y };
+      for (const off of offs) {
         const dx = nx * off * b0.h * 0.85, dy = ny * off * b0.h * 0.85;
         const bx = { ...b0, x: b0.x + dx, y: b0.y + dy };
         let score = taken.reduce((sum, q) => sum + overlapArea(bx, q), 0);
@@ -528,11 +539,12 @@ export default function mount(root) {
     // 그릴 화살표 모으기
     const arrows = [];
     const seen = new Map();
+    const meArrows = [], tbArrows = [];
     if (showMe) {
       let prev = START;
       path.forEach((c, i) => {
         if (c === prev) return;
-        arrows.push({ g: gMe, kind: 'me', from: prev, to: c, num: i + 1, text: `${DECADES[i]}년대`, bend: bendFor(prev, c, 1, seen) });
+        meArrows.push({ g: gMe, kind: 'me', from: prev, to: c, num: i + 1, text: `${DECADES[i]}년대` });
         prev = c;
       });
     }
@@ -540,13 +552,31 @@ export default function mount(root) {
       const seenLab = new Set();
       for (const t of TEXTBOOK_ARROWS) {
         const num = Math.min(4, DECADES.indexOf(Number(t.label.slice(0, 4))) + 1);
-        arrows.push({ g: gTb, kind: 'tb', from: t.from, to: t.to, num, text: t.label, bend: bendFor(t.from, t.to, -1, seen), noLabel: seenLab.has(t.label) });
+        tbArrows.push({ g: gTb, kind: 'tb', from: t.from, to: t.to, num, text: t.label, noLabel: seenLab.has(t.label) });
         seenLab.add(t.label);
       }
     }
+    // 내 길과 교과서 길이 같은 구간(같은 출발, 같은 도착)이면 한 줄기로 합쳐 두 무늬를 나란히 긋는다
+    const kk = 0.3 + 0.7 * K, lane = 2 * kk;   // 두 줄 가운데 사이 4kk, 선 굵기 3kk: 붙어 보이되 무늬는 갈린다
+    for (const t of tbArrows) {
+      const m = meArrows.find((a) => !a.pair && a.from === t.from && a.to === t.to);
+      if (!m) continue;
+      m.pair = t; t.pair = m;
+      if (t.text === m.text) t.noLabel = true;   // 같은 시기 글자는 한 번만
+    }
+    for (const a of meArrows) {
+      // 합친 줄기는 교과서 길 쪽(-1)으로 휜다: 교과서 화살표끼리는 서로 비켜 가게 정해 둔 모양이라 한 통로에 몰리지 않는다
+      a.bend = bendFor(a.from, a.to, a.pair ? -1 : 1, seen);
+      a.off = a.pair ? lane : 0;
+    }
+    for (const t of tbArrows) {
+      t.bend = t.pair ? t.pair.bend : bendFor(t.from, t.to, -1, seen);
+      t.off = t.pair ? -lane : 0;
+    }
+    arrows.push(...meArrows, ...tbArrows);
     for (const a of arrows) {
       const p = anchor[a.from], q = shorten(anchor[a.from], anchor[a.to], 9 * K);
-      const { d, at } = arc(p, q, a.bend);
+      const { d, at } = arc(p, q, a.bend, a.off);
       a.at = at;
       a.g.append(s('path', { class: `sf-${a.kind}-line`, d, 'marker-end': `url(#${a.kind === 'me' ? markerMe : markerTb})` }));
     }
@@ -563,7 +593,7 @@ export default function mount(root) {
     const labs = labeled.map((a) => {
       const el = s('g', { class: `sf-lab sf-lab-${a.kind}` }, s('text', { class: `sf-${a.kind}-lab` }, a.text));
       a.g.append(el);
-      if (place(el, a.at, taken, bounds) > 0) crowded = true;
+      if (place(el, a.at, taken, bounds, [0, 0.9, -0.9]) > 0) crowded = true;   // 시기 글자는 선 바로 옆에만, 안 되면 번호로
       return el;
     });
     // 2) 몰리면 번호로 줄이고, 머리줄에서 번호와 시기를 잇는다
