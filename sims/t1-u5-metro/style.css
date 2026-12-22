@@ -67,7 +67,7 @@
 .ds-sim .metro-tag.metro-tag-big { font-size: calc(16px * var(--bk)); padding: 0.1em 0.7em; border-color: var(--text-strong); }
 .ds-sim .metro-tag.metro-tag-plain { color: var(--text); }
 .ds-sim .metro-tag.metro-tag-sea { background: none; border-color: transparent; box-shadow: none; color: var(--text-muted); font-size: calc(14px * var(--bk)); letter-spacing: 0.3em; }
-.ds-sim .metro-tag.metro-tag-place { display: flex; align-items: baseline; gap: 0.35em; }
+.ds-sim .metro-tag.metro-tag-place:not([hidden]) { display: flex; align-items: baseline; gap: 0.35em; }
 .ds-sim .metro-tag-kind { font-size: 1em; font-weight: 500; color: var(--text-muted); }
 .ds-sim .metro-link { margin: 0; padding-top: var(--sp-2); border-top: 1px dashed var(--line-strong); font-size: var(--fs-small); line-height: 1.6; color: var(--text); }
 .ds-sim .metro-link-k { color: var(--text-strong); }
