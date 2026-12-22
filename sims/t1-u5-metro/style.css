@@ -87,3 +87,8 @@
 .ds-sim .metro-src { font-size: var(--fs-small); color: var(--text); border-top: 1px solid var(--line-strong); padding-top: var(--sp-2); }
 .ds-sim .metro-src-sum { cursor: pointer; font-weight: 700; color: var(--text-strong); min-height: 44px; display: flex; align-items: center; }
 .ds-sim .metro-src-p { margin: 0 0 var(--sp-2); line-height: 1.55; font-size: var(--fs-caption); }
+/* 서울 격자: 등급 색 칩(지도 타일과 같은 섞음) */
+.ds-sim .metro-chip-seoul-sub { background: color-mix(in srgb, var(--data-1) 50%, var(--map-land)); }
+.ds-sim .metro-chip-gg-sub { background: color-mix(in srgb, var(--data-2) 50%, var(--map-land)); }
+.ds-sim .metro-chip-rural { background: var(--map-land); }
+.ds-sim .metro-sw-chip.metro-chip-border { background: var(--data-1); }

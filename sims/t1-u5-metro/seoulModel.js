@@ -3,8 +3,9 @@
 // 화면에 쓰는 수치와 연도는 모두 아래 SOURCES 의 출처에서 확인한 값이다. 지어낸 값은 없다.
 // 철도와 도로의 모양은 지나는 곳(역, 나들목)의 위치를 이은 모식이다(경로 자체는 화면에 "모식"으로 밝힌다).
 import DATA from './data/seoulData.js';
+import GRID from './data/seoulGrid.js';
 
-export { DATA };
+export { DATA, GRID };
 
 // build_map.mjs 와 같은 투영: km 단위, 동쪽 x, 남쪽 z
 const { lon0, lat0, R } = DATA.proj;
@@ -164,27 +165,74 @@ export function tableRows() {
   return rows;
 }
 
-// ---------- 도형 도우미 ----------
-export function pointInPolys(x, z, polys) {
-  for (const p of polys) {
-    let inside = false;
-    for (let r = 0; r < p.length; r++) {
-      const f = p[r];
-      let c = false;
-      for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) {
-        const xi = f[i], zi = f[i + 1], xj = f[j], zj = f[j + 1];
-        if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
-      }
-      if (r === 0) inside = c; else if (c) inside = false;
-    }
-    if (inside) return true;
-  }
-  return false;
+// ---------- 격자(2km 칸) ----------
+/** 수도권(서울, 인천, 경기) 칸 번호 목록. 순번 k 가 GRID.unit, GRID.pop 의 순번 */
+export const METRO_CELLS = (() => { const a = []; for (let c = 0; c < GRID.cls.length; c++) if ('123'.includes(GRID.cls[c])) a.push(c); return a; })();
+const kOfCell = new Int32Array(GRID.cls.length).fill(-1);
+METRO_CELLS.forEach((c, k) => { kOfCell[c] = k; });
+export const CELL_AREA = GRID.cell * GRID.cell;   // km²
+/** 칸 번호 c 의 중심 (x, z) */
+export function cellCenter(c) {
+  const i = c % GRID.cols, j = Math.floor(c / GRID.cols);
+  return [GRID.x0 + (i + 0.5) * GRID.cell, GRID.z0 + (j + 0.5) * GRID.cell];
 }
-/** (x, z) 가 들어 있는 단위 번호, 없으면 -1 */
+/** (x, z) 가 든 칸 번호(격자 밖이면 -1) */
+export function cellAt(x, z) {
+  const i = Math.floor((x - GRID.x0) / GRID.cell), j = Math.floor((z - GRID.z0) / GRID.cell);
+  if (i < 0 || j < 0 || i >= GRID.cols || j >= GRID.rows) return -1;
+  return j * GRID.cols + i;
+}
+/** (x, z) 가 든 수도권 칸 순번 k(수도권 밖이면 -1) */
+export function metroAt(x, z) {
+  const c = cellAt(x, z);
+  return c < 0 ? -1 : kOfCell[c];
+}
+/** 단계 i 의 지도 연도(GHSL 연도). 첫 단계는 GHSL 과 2010년 경계 시군구 통계가 1975년부터라 1975년 */
+export const mapYear = (i) => GRID.years[i];
+
+/**
+ * GHSL 칸 인구에 「그해 건물 면적 비율 ÷ 마지막 해(2020) 건물 면적 비율」을 곱한 값(시군구 안 나눔의 무게).
+ * GHSL 1975, 1980년 인구는 뒤에 생긴 신도시 자리(분당, 일산)에도 사람을 미리 넣어 두어서,
+ * 그때 아직 건물이 적던 칸의 몫을 줄인다. 마지막 해 건물이 없는 칸은 그대로 둔다.
+ */
+export function builtWeighted(i) {
+  const last = GRID.built.length - 1;
+  return GRID.pop[i].map((p, k) => {
+    const b1 = GRID.built[last][k];
+    return b1 > 0 ? p * Math.min(1, GRID.built[i][k] / b1) : p;
+  });
+}
+/**
+ * 단계 i 의 칸 인구(보정). 시군구마다 「KOSIS 시군구 인구 ÷ 그 시군구 칸 인구 합」을 곱해
+ * 시군구 합을 통계청 인구총조사에 맞춘다. 시군구 안의 나뉨은 GHSL(builtWeighted)을 따른다.
+ * 칸 인구 합이 0 인 시군구(없음, 안전 장치)는 그 시군구 칸에 고르게 나눈다.
+ */
+export function calibratedPop(i) {
+  const y = GRID.years[i], ky = DATA.years.indexOf(y);
+  if (ky < 0) throw new Error(`시군구 인구가 없는 연도 ${y}`);
+  const raw = builtWeighted(i);
+  const sum = new Float64Array(DATA.units.length), cnt = new Int32Array(DATA.units.length);
+  GRID.unit.forEach((u, k) => { sum[u] += raw[k]; cnt[u] += 1; });
+  return Float64Array.from(GRID.unit, (u, k) => {
+    const target = DATA.units[u].pop[ky];
+    return sum[u] > 0 ? raw[k] * (target / sum[u]) : target / cnt[u];
+  });
+}
+/** 단계 i 의 칸 인구 밀도(명/km²) */
+export const cellDensity = (i) => calibratedPop(i).map((p) => p / CELL_AREA);
+/**
+ * 인구 밀도 등급: 2 도시 중심(1km²에 1,500명 이상), 1 도시 주변(300명 이상), 0 촌락, 녹지.
+ * 문턱값은 국제 연합 통계 위원회가 2020년에 권고한 도시화 정도(Degree of Urbanisation)의 칸 밀도 기준
+ * (그 방법은 1km 칸, 이어진 칸 묶음의 인구도 따지지만 여기서는 2km 칸의 밀도만 견준다).
+ */
+export const DENS_URBAN = 1500, DENS_SUBURB = 300;
+export const densClass = (d) => (d >= DENS_URBAN ? 2 : d >= DENS_SUBURB ? 1 : 0);
+
+// ---------- 도형 도우미 ----------
+/** (x, z) 가 들어 있는 시군구 번호(격자 칸의 소속), 없으면 -1 */
 export function unitAt(x, z) {
-  for (let k = 0; k < DATA.units.length; k++) if (pointInPolys(x, z, DATA.units[k].polys)) return k;
-  return -1;
+  const k = metroAt(x, z);
+  return k < 0 ? -1 : GRID.unit[k];
 }
 /** 꺾은선을 step km 간격으로 촘촘하게 */
 export function densify(pts, step = 0.8, loop = false) {
@@ -202,8 +250,10 @@ export function densify(pts, step = 0.8, loop = false) {
 // ---------- 출처 ----------
 export const SOURCES = [
   '인구: 통계청(국가데이터처) KOSIS 인구총조사. 1960, 1966, 1970년은 「총조사인구 총괄(시도/성/연령별)」(DT_1IN0001_ENG, 그때 경계, 내국인, 경기에 인천 포함). 1975~2010년은 「2010년 행정구역 기준 인구 추이(1975~2010)」(DT_1TS2001) 총인구. 2015, 2020년은 「인구, 가구 및 주택(등록센서스)」(DT_1IN1502) 총인구.',
-  '지도 높이: 인구 ÷ 지도 넓이(인구 밀도). 1960년대 단계는 시군구 통계를 지금 경계로 맞춘 표가 없어 서울 전체, 경기와 인천 전체 값을 고르게 칠했어요. 그 뒤 단계는 2010년 행정 구역에 그때 인구를 넣었어요(인천 중구와 동구는 하나로).',
-  '경계: vuski/admdongkor 행정동 경계(2026년 7월, SGIS 바탕, CC BY 4.0), 북한 땅 Natural Earth. 한강은 강 양쪽 구역이 맞닿은 경계선이에요.',
+  '격자 인구: European Commission, Joint Research Centre(JRC), GHSL R2023A. GHS-POP(Schiavina M., Freire S., Carioli A., MacManus K. 2023, doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE)과 GHS-BUILT-S(Pesaresi M., Politis P. 2023, doi:10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA)의 1km 값을 2km 칸으로 묶었어요. 이용 조건 CC BY 4.0, (c) European Union, 1995-2026.',
+  '칸 인구는 고친 값이에요. 시군구 합은 통계청 인구총조사에 맞춰 고쳤고(2010년 행정 구역, 인천 중구와 동구는 하나로), 시군구 안에서는 GHSL 인구를 그해 건물 면적 비율의 늘어난 정도로 나눠 신도시 자리에 사람이 미리 들어가지 않게 했어요. GHSL 과 시군구 통계가 1975년부터라 첫 단계 지도는 1975년 값이에요(수치와 그래프는 1970년 인구총조사).',
+  '색 등급: 1km²에 1,500명 이상 도시 중심, 300명 이상 도시 주변, 그보다 적으면 촌락, 녹지. 국제 연합 통계 위원회 제51차 회의(2020년 3월) 배경 문서 「A recommendation on the method to delineate cities, urban and rural areas for international statistical comparisons」(도시화 정도, Degree of Urbanisation)의 칸 밀도 기준이에요. 원래 방법은 1km 칸과 이어진 칸 묶음의 인구도 따지지만, 여기서는 2km 칸의 밀도만 견줬어요.',
+  '칸 소속과 경계: vuski/admdongkor 행정동 경계(2026년 7월, SGIS 바탕, CC BY 4.0)를 2010년 시군구로 묶어 칸마다 가장 넓게 든 곳으로 정했어요. 북한 땅 Natural Earth. 한강은 강 양쪽 구역이 맞닿은 경계선이에요.',
   '연도: 국가기록원(개발 제한 구역 1971, 수도권 전철 1974, 경인 1968과 경부 1970 고속도로, 서울외곽순환 1991 첫 구간, 2호선 1984), 국토교통부(1기, 2기 신도시, 안산선, 과천선, 분당선, 일산선, GTX A 수서~동탄), 한국민족문화대백과사전(분당 1989, 광주대단지), 성남시, 안산시 누리집, 통계청(수도권 인구 50.2%), 언론 보도(3기 신도시, GTX A 운정중앙~서울역, 외곽순환 전 구간 2007).',
   '철도와 도로는 지나는 역과 나들목을 이은 모식이고, 개발 제한 구역 띠도 실제 경계가 아니라 모식이에요.',
 ];

@@ -1,5 +1,5 @@
 // © 2026 김용현
-// 대도시권 형성 과정, 서울 버전: 실제 수도권 지도 위에 시기별 인구 밀도(높이), 신도시, 교통망, 개발 제한 구역을 보여 준다.
+// 대도시권 형성 과정, 서울 버전: 가상 도시처럼 2km 격자 칸 블록으로 수도권의 시기별 인구 밀도(높이, 등급 색), 신도시, 교통망, 개발 제한 구역을 보여 준다.
 // main.js 가 「서울」을 처음 고를 때 만든다. stage, panel 안에서만 DOM 을 만들고(root 밖 접근 없음), innerHTML 없이 h() 로 출력한다.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -8,12 +8,16 @@ import { addBlock } from '../../src/shared/shell.js';
 import { attachPivot } from '../../src/shared/orbitPivot.js';
 import { h, icon } from '../../src/shared/dom.js';
 import {
-  DATA, project, SEOUL_STAGES, ROUTES, GREENBELT, PLACES, KIND_LABEL, FIXED_PLACES,
-  stageStats, densities, chartSeries, tableRows, unitAt, densify, SOURCES,
+  DATA, GRID, METRO_CELLS, project, SEOUL_STAGES, ROUTES, GREENBELT, PLACES, KIND_LABEL, FIXED_PLACES,
+  stageStats, cellDensity, densClass, mapYear, chartSeries, tableRows, metroAt, cellCenter, densify, SOURCES,
 } from './seoulModel.js';
 
-const DENS_PER_UNIT = 2000;      // 높이 1(km) = 1km² 에 2,000명
-const MIN_H = 0.12;
+// 높이: 인구 밀도의 0.7제곱에 비례(아주 붐비는 칸이 지나치게 솟지 않고 낮은 칸도 보이게).
+// 1km²에 1,500명 = 약 1.5, 10,000명 = 5.6, 30,000명 = 12 (칸 한 변 2)
+const H_K = 0.00885, H_P = 0.7;
+const TILE = 0.25;               // 바닥 타일 두께
+const FOOT_TILE = 0.94, FOOT_BLOCK = 0.8, FOOT_RIVER = 0.42;   // 한강이 지나는 칸은 가는 기둥(물길이 보이게)
+const blockH = (d) => (densClass(d) === 0 ? 0 : H_K * Math.pow(d, H_P));
 
 function richText(text) {
   return text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? h('b', { class: 'metro-term' }, part) : part));
@@ -31,7 +35,7 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
   const hudStage = h('span', { class: 'metro-hud-stage' });
   const hud = h('div', { class: 'metro-hud' }, hudYear, hudStage);
   const hint = h('div', { class: 'metro-hint' }, '끌어서 돌리기, 휠로 확대, 두 번 눌러 중심 바꾸기');
-  const scaleNote = h('div', { class: 'metro-sc-note' }, '높이: 인구 밀도(1km²당 사람 수)');
+  const scaleNote = h('div', { class: 'metro-sc-note' }, '높이: 인구 밀도, 한 칸은 가로세로 2km');
   stage.append(hud, hint, scaleNote);
   stageEls.push(hud, hint, scaleNote);
 
@@ -98,14 +102,19 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
   const item = (c, label) => h('span', { class: 'metro-legend-item' }, c, label);
   add(h('section', { class: 'ds-ctl' }, h('h2', { class: 'ds-h2' }, '범례'),
     h('div', { class: 'metro-legend' },
-      item(chip('metro-chip-seoul'), '서울'),
-      item(chip('metro-chip-gg'), '경기와 인천'),
+      item(chip('metro-chip-seoul'), '서울 도시 중심'),
+      item(chip('metro-chip-seoul-sub'), '서울 도시 주변'),
+      item(chip('metro-chip-gg'), '경기, 인천 도시 중심'),
+      item(chip('metro-chip-gg-sub'), '경기, 인천 도시 주변'),
+      item(chip('metro-chip-rural'), '촌락, 녹지'),
+      item(chip('metro-chip-water'), '한강, 바다'),
       item(chip('metro-sw-chip metro-chip-line metro-chip-rail'), '전철, 광역 철도'),
       item(chip('metro-sw-chip metro-chip-line metro-chip-road'), '고속 도로'),
       item(chip('metro-chip-gb'), '개발 제한 구역(모식)'),
-      item(chip('metro-chip-water'), '한강, 바다'),
+      item(chip('metro-sw-chip metro-chip-line metro-chip-border'), '서울 경계'),
     ),
-    h('p', { class: 'metro-cap' }, '진한 색, 높은 기둥일수록 인구 밀도가 높아요.'),
+    h('p', { class: 'metro-cap' }, '한 칸은 가로세로 2km예요. 높이는 인구 밀도이고, 아주 붐비는 칸이 지나치게 솟지 않게 눈금을 줄였어요. 한강이 지나는 칸은 물길이 보이게 가는 기둥으로 그렸어요.'),
+    h('p', { class: 'metro-cap' }, '색: 1km²에 1,500명 이상은 도시 중심, 300명 이상은 도시 주변, 그보다 적으면 촌락, 녹지예요(국제 연합 통계 위원회가 2020년에 권고한 도시화 정도의 칸 기준).'),
   ));
 
   add(h('details', { class: 'metro-src' },
@@ -129,7 +138,7 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
   controls.maxPolarAngle = 1.32;
   controls.minDistance = 40;
   controls.maxDistance = 420;
-  controls.target.set(-4, 0, 9);
+  controls.target.set(-3, 0, 5);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a0, 1.55));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -144,62 +153,61 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
     seoul: cv('--data-1', '#006b64'), gg: cv('--data-2', '#be7a05'), rail: cv('--data-3', '#333333'), road: cv('--data-4', '#868f9c'),
   };
   const otherLand = C.land.clone().lerp(C.border, 0.45);
+  const tone = (base, t) => C.land.clone().lerp(base, t);
+  // 등급 색: [촌락, 도시 주변, 도시 중심] × [서울, 경기와 인천]
+  const GRADE = { S: [tone(C.seoul, 0.1), tone(C.seoul, 0.5), C.seoul.clone()], O: [tone(C.gg, 0.1), tone(C.gg, 0.5), C.gg.clone()] };
 
   // 바다
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.sea }));
-  sea.position.y = -0.06;
+  sea.position.y = -0.02;
   scene.add(sea);
 
-  const toShapes = (polys) => polys.map((p) => {
-    const ring = (f) => { const v = []; for (let i = 0; i < f.length; i += 2) v.push(new THREE.Vector2(f[i], -f[i + 1])); return v; };
-    const sh = new THREE.Shape(ring(p[0]));
-    for (const hole of p.slice(1)) sh.holes.push(new THREE.Path(ring(hole)));
-    return sh;
-  });
-  // 수도권 밖 땅(강원, 충청, 북한)
-  {
-    const g = new THREE.ShapeGeometry(toShapes([...(DATA.other || []), ...DATA.nk])).rotateX(-Math.PI / 2);
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: otherLand }));
-    m.position.y = -0.02;
-    scene.add(m);
-  }
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+  const m4 = new THREE.Matrix4();
+  const CELL = GRID.cell;
+  const isSeoulK = METRO_CELLS.map((c) => GRID.cls[c] === '1');
+  const riverSet = new Set(GRID.river);
+  const footK = METRO_CELLS.map((c) => CELL * (riverSet.has(c) ? FOOT_RIVER : FOOT_BLOCK));
 
-  // 시군구 기둥(솟은 면)
-  const edgeMat = new THREE.LineBasicMaterial({ color: C.coast, transparent: true, opacity: 0.55 });
-  const unitMeshes = DATA.units.map((u) => {
-    const g = new THREE.ExtrudeGeometry(toShapes(u.polys), { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: C.land }));
-    const pts = [];
-    for (const p of u.polys) {
-      const f = p[0];
-      for (let i = 0; i < f.length; i += 2) {
-        const j = (i + 2) % f.length;
-        pts.push(f[i], 1.001, f[i + 1], f[j], 1.001, f[j + 1]);
-      }
-    }
-    const eg = new THREE.BufferGeometry();
-    eg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    mesh.add(new THREE.LineSegments(eg, edgeMat));
-    scene.add(mesh);
-    return mesh;
+  // 바닥 타일: 바다를 뺀 모든 칸(수도권 밖 남한과 북한은 흐린 바탕색, 수도권은 땅색)
+  const landCells = [];
+  for (let c = 0; c < GRID.cls.length; c++) if (GRID.cls[c] !== '0') landCells.push(c);
+  const tiles = new THREE.InstancedMesh(boxGeo, new THREE.MeshLambertMaterial(), landCells.length);
+  landCells.forEach((c, n) => {
+    const [x, z] = cellCenter(c);
+    m4.makeScale(CELL * FOOT_TILE, TILE, CELL * FOOT_TILE).setPosition(x, 0, z);
+    tiles.setMatrixAt(n, m4);
+    const cl = GRID.cls[c];
+    tiles.setColorAt(n, cl === '4' || cl === '5' ? otherLand : cl === '1' ? GRADE.S[0] : GRADE.O[0]);
   });
-  // 두 번 누르면 그 자리가 회전 중심(수도권 시군구가 차지한 범위 안)
-  const unitBox = new THREE.Box3();
-  for (const m of unitMeshes) unitBox.expandByObject(m);
+  scene.add(tiles);
+
+  // 수도권 칸 블록(하나의 InstancedMesh, 약 3,000개)
+  const NK = METRO_CELLS.length;
+  const blocksMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshLambertMaterial({ flatShading: true }), NK);
+  blocksMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const cellXZ = METRO_CELLS.map(cellCenter);
+  scene.add(blocksMesh);
+
+  // 두 번 누르면 그 자리가 회전 중심(격자 범위 안)
+  const gx0 = GRID.x0, gz0 = GRID.z0, gx1 = GRID.x0 + GRID.cols * CELL, gz1 = GRID.z0 + GRID.rows * CELL;
   attachPivot({
     controls, camera, scene,
-    bounds: { min: [unitBox.min.x, 0, unitBox.min.z], max: [unitBox.max.x, 40, unitBox.max.z] },
-    groundY: 0,
+    bounds: { min: [gx0, 0, gz0], max: [gx1, 30, gz1] },
+    groundY: TILE,
     onPivot: () => announce('회전 중심을 옮겼어요'),
   });
-  const heights = new Float32Array(DATA.units.length);
-  let fromH = new Float32Array(DATA.units.length), toH = new Float32Array(DATA.units.length);
-  const hAt = (k) => (k < 0 ? 0 : heights[k]);
 
-  // ---------- 땅 위에 얹는 띠(한강, 철도, 도로, 개발 제한 구역) ----------
-  // 꼭짓점마다 아래 시군구 번호를 미리 구해 두고, 높이가 바뀌면 그 위로 다시 얹는다.
+  // 블록 높이(타일 위로 솟은 만큼). 촌락, 녹지 칸은 0(타일만 보임)
+  const heights = new Float32Array(NK);
+  let fromH = new Float32Array(NK), toH = new Float32Array(NK);
+  let grade = new Uint8Array(NK);
+  const topAt = (k) => (k < 0 ? TILE : TILE + heights[k]);   // 그 칸 윗면 높이
+
+  // ---------- 땅 위에 얹는 띠(한강, 철도, 도로, 서울 경계) ----------
+  // 꼭짓점마다 아래 칸 순번을 미리 구해 두고, 높이가 바뀌면 그 칸 윗면 위로 다시 얹는다.
   const drapes = [];
-  function ribbon(pts, width, color, { lift = 0.08, opacity = 1, sides = null } = {}) {
+  function ribbon(pts, width, color, { lift = 0.08, opacity = 1, floor = false } = {}) {
     const n = pts.length;
     const pos = new Float32Array(n * 2 * 3);
     const idx = [];
@@ -212,46 +220,17 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
       const nx = -dz * width / 2, nz = dx * width / 2;
       pos.set([pts[k][0] + nx, 0, pts[k][1] + nz, pts[k][0] - nx, 0, pts[k][1] - nz], k * 6);
       if (k > 0) { const o = (k - 1) * 2; idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); }
-      // 강은 양쪽 기슭(강 중심선에서 0.9km 떨어진 곳) 가운데 높은 쪽 위에 얹는다
-      under.push(sides ? [unitAt(pts[k][0] - dz * sides, pts[k][1] + dx * sides), unitAt(pts[k][0] + dz * sides, pts[k][1] - dx * sides)] : [unitAt(pts[k][0], pts[k][1])]);
+      under.push(floor ? -1 : metroAt(pts[k][0], pts[k][1]));   // floor: 늘 타일 윗면(-1)
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setIndex(idx);
-    g.computeVertexNormals();
     const mat = new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(g, mat);
-    mesh.renderOrder = opacity < 1 ? 1 : 2;
+    mesh.renderOrder = 2;
+    mesh.userData.noPivot = true;
     scene.add(mesh);
     const d = { mesh, under, lift };
-    drapes.push(d);
-    return d;
-  }
-  function band(cx, cz, r0, r1, color, opacity) {
-    // 고리를 각도 120칸, 반지름 3칸으로 나눈 띠
-    const A = 120, Rn = 3;
-    const pos = new Float32Array((A + 1) * (Rn + 1) * 3);
-    const idx = [], under = [];
-    for (let a = 0; a <= A; a++) {
-      const th = (a / A) * Math.PI * 2;
-      for (let r = 0; r <= Rn; r++) {
-        const rr = r0 + ((r1 - r0) * r) / Rn;
-        const x = cx + Math.cos(th) * rr, z = cz + Math.sin(th) * rr;
-        pos.set([x, 0, z], (a * (Rn + 1) + r) * 3);
-        under.push([unitAt(x, z)]);
-        if (a > 0 && r > 0) {
-          const p = (a - 1) * (Rn + 1) + r - 1, q = a * (Rn + 1) + r - 1;
-          idx.push(p, q, p + 1, p + 1, q, q + 1);
-        }
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setIndex(idx);
-    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }));
-    mesh.renderOrder = 1;
-    scene.add(mesh);
-    const d = { mesh, under, lift: 0.06, band: true };
     drapes.push(d);
     return d;
   }
@@ -259,26 +238,88 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
     for (const d of drapes) {
       if (!d.mesh.visible) continue;
       const pos = d.mesh.geometry.attributes.position;
-      const per = d.band ? 1 : 2;
       for (let k = 0; k < d.under.length; k++) {
-        let y = 0;
-        for (const u of d.under[k]) y = Math.max(y, hAt(u));
-        y += d.lift;
-        for (let s = 0; s < per; s++) pos.setY(k * per + s, y);
+        const y = topAt(d.under[k]) + d.lift;
+        pos.setY(k * 2, y); pos.setY(k * 2 + 1, y);
       }
       pos.needsUpdate = true;
     }
   }
-
+  // 바닥에 까는 고리(개발 제한 구역): 블록 위에 뜨지 않게 타일 윗면에 붙이고, 블록이 서면 그 밑에 가린다
+  function band(cx, cz, r0, r1, color, opacity) {
+    const A = 160;
+    const pos = [], idx = [];
+    for (let a = 0; a <= A; a++) {
+      const th = (a / A) * Math.PI * 2;
+      for (const rr of [r0, r1]) pos.push(cx + Math.cos(th) * rr, TILE + 0.03, cz + Math.sin(th) * rr);
+      if (a > 0) { const o = (a - 1) * 2; idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }));
+    mesh.renderOrder = 1;
+    mesh.userData.noPivot = true;
+    scene.add(mesh);
+    return { mesh };
+  }
+  const edgePlacers = [];
+  // 경계: 칸 사이 변 가운데 양쪽 소속이 다른 곳(서울과 그 밖은 굵게, 시도 경계와 수도권 바깥은 가늘게)
+  {
+    const seoulEdges = [], sidoEdges = [];
+    const cl = (i, j) => (i < 0 || j < 0 || i >= GRID.cols || j >= GRID.rows ? '0' : GRID.cls[j * GRID.cols + i]);
+    for (let j = 0; j < GRID.rows; j++) for (let i = 0; i < GRID.cols; i++) {
+      const a = cl(i, j);
+      for (const [di, dj] of [[1, 0], [0, 1]]) {
+        const b = cl(i + di, j + dj);
+        if (a === b) continue;
+        const x = GRID.x0 + (i + 1) * CELL, z = GRID.z0 + (j + 1) * CELL;
+        const seg = di ? [[x, z - CELL], [x, z]] : [[x - CELL, z], [x, z]];
+        const ks = [metroAt(...cellCenter(j * GRID.cols + i)), metroAt(...cellCenter((j + dj) * GRID.cols + i + di))];
+        if (a === '1' || b === '1') seoulEdges.push({ seg, ks });
+        else if (a !== '0' && b !== '0' && ('123'.includes(a) || '123'.includes(b))) sidoEdges.push({ seg, ks });
+      }
+    }
+    // 서울 경계는 양쪽 칸 가운데 높은 윗면 위에(블록에 가리지 않게), 시도 경계는 타일 윗면에
+    const edgeMesh = (edges, width, color, drape) => {
+      const pos = new Float32Array(edges.length * 4 * 3), idx = [];
+      edges.forEach(({ seg: [[ax, az], [bx, bz]] }, n) => {
+        const nx = (az === bz ? 0 : width / 2), nz = (az === bz ? width / 2 : 0);
+        pos.set([ax - nx, 0, az - nz, ax + nx, 0, az + nz, bx - nx, 0, bz - nz, bx + nx, 0, bz + nz], n * 12);
+        const o = n * 4;
+        idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3);
+      });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+      mesh.renderOrder = 2;
+      mesh.userData.noPivot = true;
+      scene.add(mesh);
+      const place = () => {
+        edges.forEach(({ ks }, n) => {
+          const y = (drape ? Math.max(topAt(ks[0]), topAt(ks[1])) : TILE) + 0.04;
+          for (let v = 0; v < 4; v++) pos[(n * 4 + v) * 3 + 1] = y;
+        });
+        g.attributes.position.needsUpdate = true;
+      };
+      place();
+      return place;
+    };
+    edgePlacers.push(edgeMesh(seoulEdges, 0.42, C.seoul.clone().multiplyScalar(0.7), true));
+    edgeMesh(sidoEdges, 0.2, C.coast, false);
+  }
+  // 한강: 블록 윗면 위에서도 보이게 바다색보다 조금 짙은 물색
+  const water = C.sea.clone().lerp(C.coast, 0.3);
   for (const line of DATA.han) {
     const pts = [];
     for (let i = 0; i < line.length; i += 2) pts.push([line[i], line[i + 1]]);
-    ribbon(densify(pts, 0.5), 1.1, C.sea, { lift: 0.04, sides: 0.9 });
+    ribbon(densify(pts, 0.4), 1.3, water, { lift: 0.05, floor: true });
   }
   const gbCenter = project(GREENBELT.lon, GREENBELT.lat);
-  const gb = band(gbCenter[0], gbCenter[1], GREENBELT.r0, GREENBELT.r1, C.road, 0.32);
+  const gb = band(gbCenter[0], gbCenter[1], GREENBELT.r0, GREENBELT.r1, C.road, 0.34);
   const routeObjs = ROUTES.map((r) => ({
-    r, d: ribbon(densify(r.pts.map(([lo, la]) => project(lo, la)), 0.6, r.loop), r.kind === 'rail' ? 0.62 : 0.5, r.kind === 'rail' ? C.rail : C.road, { lift: r.kind === 'rail' ? 0.12 : 0.1 }),
+    r, d: ribbon(densify(r.pts.map(([lo, la]) => project(lo, la)), 0.4, r.loop), r.kind === 'rail' ? 0.6 : 0.5, r.kind === 'rail' ? C.rail : C.road, { lift: r.kind === 'rail' ? 0.12 : 0.1 }),
   }));
 
   // ---------- 화면 이름표 ----------
@@ -287,7 +328,7 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
     const el = h('div', { class: `metro-tag ${cls}` }, text);
     stage.append(el);
     stageEls.push(el);
-    tags.push({ el, x, z, k: unitAt(x, z), test, prio, w: 0, hh: 0 });
+    tags.push({ el, x, z, k: metroAt(x, z), test, prio, w: 0, hh: 0 });
   };
   for (const p of FIXED_PLACES) {
     const [x, z] = project(p.lon, p.lat);
@@ -306,7 +347,7 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
     const order = tags.filter((t) => t.test(view.i)).sort((a, b) => a.prio - b.prio);
     for (const t of tags) if (!order.includes(t)) t.el.style.opacity = '0';
     for (const t of order) {
-      proj.set(t.x, hAt(t.k) + 0.6, t.z).project(camera);
+      proj.set(t.x, topAt(t.k) + 0.6, t.z).project(camera);
       if (proj.z >= 1) { t.el.style.opacity = '0'; continue; }
       if (!t.w) { t.w = t.el.offsetWidth; t.hh = t.el.offsetHeight; }
       const px = (proj.x * 0.5 + 0.5) * w, py = (-proj.y * 0.5 + 0.5) * hh;
@@ -335,8 +376,8 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
     renderer.setSize(w, hh, false);
     camera.aspect = w / hh;
     if (!placedCam) {
-      const dist = camera.aspect >= 1.2 ? 128 : 160;
-      camera.position.set(0, dist * 0.8, dist * 0.6).add(controls.target);
+      const dist = camera.aspect >= 1.2 ? 118 : 145;
+      camera.position.set(0, dist * 0.78, dist * 0.62).add(controls.target);
       placedCam = true;
     }
     camera.updateProjectionMatrix();
@@ -392,13 +433,26 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
   }
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   let tween = null;
-  function applyColors() {
-    for (let k = 0; k < unitMeshes.length; k++) {
-      const base = DATA.units[k].sido === 'S' ? C.seoul : C.gg;
-      const t = 0.16 + 0.84 * Math.min(1, heights[k] / 9);
-      unitMeshes[k].material.color.copy(C.land).lerp(base, t);
-      unitMeshes[k].scale.y = Math.max(MIN_H, heights[k]);
+  const tmpC = new THREE.Color();
+  function applyBlocks() {
+    for (let k = 0; k < NK; k++) {
+      const hgt = heights[k];
+      const [x, z] = cellXZ[k];
+      // 촌락, 녹지 칸은 블록을 타일 안에 숨긴다(타일 색만 보임)
+      const f = footK[k];
+      if (hgt < 0.02) m4.makeScale(f, TILE * 0.5, f);
+      else m4.makeScale(f, TILE + hgt, f);
+      m4.setPosition(x, 0, z);
+      blocksMesh.setMatrixAt(k, m4);
     }
+    blocksMesh.instanceMatrix.needsUpdate = true;
+  }
+  function applyGrades() {
+    for (let k = 0; k < NK; k++) {
+      tmpC.copy((isSeoulK[k] ? GRADE.S : GRADE.O)[grade[k]]);
+      blocksMesh.setColorAt(k, tmpC);
+    }
+    blocksMesh.instanceColor.needsUpdate = true;
   }
   function go(i) {
     view.i = Math.max(0, Math.min(SEOUL_STAGES.length - 1, i));
@@ -407,7 +461,10 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
     const prev = view.i > 0 ? stageStats(view.i - 1) : null;
     hudYear.textContent = `${S.period}`;
     hudStage.textContent = `${view.i + 1}단계 ${S.name}`;
-    stKicker.textContent = `${view.i + 1}단계, ${S.period}. 지도와 수치는 ${S.year}년 인구총조사`;
+    const my = mapYear(view.i);
+    stKicker.textContent = my === S.year
+      ? `${view.i + 1}단계, ${S.period}. 지도와 수치는 ${S.year}년`
+      : `${view.i + 1}단계, ${S.period}. 수치는 ${S.year}년, 격자 지도는 ${my}년`;
     stName.textContent = S.name;
     stText.replaceChildren(...richText(S.text));
     stLink.replaceChildren(h('b', { class: 'metro-link-k' }, '가상 도시와 견주기 '), ...richText(S.link));
@@ -425,10 +482,12 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
     // 교통망과 개발 제한 구역
     for (const o of routeObjs) o.d.mesh.visible = view.i >= o.r.stage;
     gb.mesh.visible = view.i >= GREENBELT.stage;
-    // 높이
-    const dens = densities(view.i);
+    // 높이와 등급 색(격자 칸 인구는 시군구 합을 인구총조사에 맞춘 값)
+    const dens = cellDensity(view.i);
     fromH = heights.slice();
-    toH = Float32Array.from(dens, (d) => d / DENS_PER_UNIT);
+    toH = Float32Array.from(dens, blockH);
+    grade = Uint8Array.from(dens, densClass);
+    applyGrades();
     tween = { t0: performance.now(), dur: reduce || !view.active ? 0 : 700 };
     step(performance.now());
     drawChart();
@@ -438,8 +497,9 @@ export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
     const u = tween.dur ? Math.min(1, (now - tween.t0) / tween.dur) : 1;
     const e = u * u * (3 - 2 * u);
     for (let k = 0; k < heights.length; k++) heights[k] = fromH[k] + (toH[k] - fromH[k]) * e;
-    applyColors();
+    applyBlocks();
     placeDrapes();
+    for (const f of edgePlacers) f();
     if (u >= 1) tween = null;
   }
 

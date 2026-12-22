@@ -2,6 +2,7 @@
 // scripts/t1-u5-metro/shots.mjs — 미리보기(embed/preview)를 여러 크기로 찍어 확인한다.
 //   node scripts/t1-u5-metro/shots.mjs [묶음 이름...]   (먼저 npm run embed -- t1-u5-metro)
 //   묶음: virtual(가상 도시 전과 비교, old.html 이 있으면), light(1280x720 밝게), dark(1180x820 어둡게), small(1024x576), board(1920x1080 칠판)
+//   SHOT_PREFIX=grid- 처럼 주면 파일 이름 앞에 붙인다.
 //   이 PC 규칙: 헤드리스 Chrome 하나, --disable-gpu(cdp.mjs), 캡처는 ASCII 경로
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -36,6 +37,7 @@ const report = [];
 async function shot(c, cls, name) {
   await sleep(1500);
   const info = await c.evaluate(js.check(cls));
+  name = `${process.env.SHOT_PREFIX || ''}${name}`;
   writeFileSync(join(OUT, `${name}.png`), await c.screenshot());
   report.push({ name, ...info });
 }

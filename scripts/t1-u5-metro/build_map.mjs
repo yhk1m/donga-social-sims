@@ -78,8 +78,10 @@ const nkPolys = nk.features.flatMap((f) => polys(f.geometry));
 const out = {
   proj: { lon0: LON0, lat0: LAT0, R },
   years: pop.years, sido: pop.sido, early: pop.early,
-  units: outUnits, other, nk: nkPolys, han: hanLines,
+  // 화면은 2km 격자(seoulGrid.js)로 그려서 시군구 다각형, 수도권 밖 땅은 넣지 않는다(조각 크기 줄이기). 한강 선만 남긴다.
+  units: outUnits.map(({ polys: _p, ...u }) => u), han: hanLines,
 };
+void other; void nkPolys;
 const s = JSON.stringify(out);
 writeFileSync('../../sims/t1-u5-metro/data/seoulData.js', `// © 2026 김용현\n// scripts/t1-u5-metro/build_map.mjs 가 만든 파일(손으로 고치지 않는다). 경계: vuski/admdongkor(SGIS, CC BY 4.0), Natural Earth. 인구: KOSIS 인구총조사.\nexport default ${s};\n`);
 console.log('units', outUnits.length, 'han', hanLines.length, hanLines.map((l) => l.length / 2), 'bytes', s.length);
