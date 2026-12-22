@@ -116,6 +116,8 @@ export function mountSeoul({ stage, panel, initial = 0 }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.domElement.classList.add('ds-canvas', 'metro-seoul-canvas');
+  // three 가 캔버스에 인라인 display:block 을 붙여 [hidden] 이 먹지 않는다. 표시는 .ds-canvas 규칙에 맡긴다(보기 바꿀 때 숨기기).
+  renderer.domElement.style.removeProperty('display');
   stage.prepend(renderer.domElement);
   stageEls.push(renderer.domElement);
 
