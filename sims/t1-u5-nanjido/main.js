@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { createShell, addBlock } from '../../src/shared/shell.js';
+import { attachPivot } from '../../src/shared/orbitPivot.js';
 import { h, icon, clear } from '../../src/shared/dom.js';
 import './style.css';
 import {
@@ -70,7 +71,7 @@ export default function mount(root) {
   const ifBadge = h('span', { class: 'nj-if', hidden: true });
   const unitLine = h('p', { class: 'nj-unit' }, ifBadge, h('span', { class: 'nj-unit-t' }, '막대: 쌓인 쓰레기는 9,200만 톤, 높이는 95m를 끝으로 봤어요'));
   const canvasBox = h('div', { class: 'nj-canvas-box' });
-  const hint = h('div', { class: 'nj-hint', 'aria-hidden': 'true' }, '끌어서 돌리기, 휠로 확대');
+  const hint = h('div', { class: 'nj-hint', 'aria-hidden': 'true' }, '끌어서 돌리기, 휠로 확대, 두 번 눌러 중심 바꾸기');
   const live = h('p', { class: 'dc-sr-only', 'aria-live': 'polite' });
   stage.append(h('div', { class: 'nj-head' }, h('div', { class: 'nj-reads' }, rYear.el, rTons.el, rHgt.el, rVis.el), unitLine), canvasBox, live);
   canvasBox.append(hint);
@@ -148,6 +149,13 @@ export default function mount(root) {
   controls.minDistance = 40;
   controls.maxDistance = 520;
   controls.target.set(84, 4, 0);
+  // 두 번 누르면 그 자리가 회전 중심(난지도 섬과 둘레 안)
+  attachPivot({
+    controls, camera, scene,
+    bounds: { min: [ISLAND.x0 - 12, 0, ISLAND.z0 - 30], max: [ISLAND.x1 + 50, 110, ISLAND.z1 + 30] },
+    groundY: 0,
+    onPivot: () => { live.textContent = '회전 중심을 옮겼어요'; },
+  });
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0xb7ae98, 1.55));
   const sun = new THREE.DirectionalLight(0xffffff, 1.8);

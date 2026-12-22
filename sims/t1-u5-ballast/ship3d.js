@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { attachPivot } from '../../src/shared/orbitPivot.js';
 
 const D = 2.6;          // 선체 깊이
 const HALF_B = 2.2;     // 선체 반폭
@@ -144,6 +145,18 @@ export function createShipScene(host, labelHost, opts = {}) {
   controls.maxAzimuthAngle = Math.PI * 0.62;
   const target = new THREE.Vector3(-2.4, 1.25, 0.3);
   controls.target.copy(target);
+
+  // 두 번 누르면 그 자리가 회전 중심(배 둘레 상자 안, 잘린 앞쪽은 고르지 않음). 「시점」 버튼은 원래 중심으로 되돌린다.
+  const live = document.createElement('p');
+  live.className = 'dc-sr-only';
+  live.setAttribute('aria-live', 'polite');
+  host.appendChild(live);
+  const orbitPivot = attachPivot({
+    controls, camera, scene,
+    bounds: { min: [STERN_X - 0.5, -1, -HALF_B - 0.4], max: [0.5, D + 1, HALF_B + 0.4] },
+    groundY: 0,
+    onPivot: () => { live.textContent = '회전 중심을 옮겼어요'; },
+  });
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x7a8a99, 1.25));
   const sun = new THREE.DirectionalLight(0xffffff, 1.7);
@@ -402,6 +415,8 @@ export function createShipScene(host, labelHost, opts = {}) {
     const aspect = w / h;
     const dist = 16 * Math.max(1, 1.75 / aspect);
     const dir = new THREE.Vector3(0.92, 0.34, 0.42).normalize();
+    orbitPivot.reset();
+    controls.target.copy(target);
     camera.position.copy(target).addScaledVector(dir, dist);
     controls.update();
   }

@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 // 클래스(CsatChart)는 외부 글꼴 내려받기 코드까지 끌고 오므로 저수준 렌더러만 쓴다
 import { renderLineGraph, createDefaultGraphOptions } from 'csat-chart.js';
 import { createShell, addBlock } from '../../src/shared/shell.js';
+import { attachPivot } from '../../src/shared/orbitPivot.js';
 import { h, icon } from '../../src/shared/dom.js';
 import './style.css';
 import { CASES, VILLAGE, LV, DROP, T_END, SAMPLE, simulate, inflow, reachInfo } from './model.js';
@@ -242,6 +243,20 @@ export default function mount(root) {
     controls.maxDistance = 400;
     controls.update();
     for (const key of ['before', 'after']) views[key] = buildView(key);
+    // 두 번 누르면 그 자리가 회전 중심. 화면이 두 칸이면 누른 칸의 장면에서 고르고, 카메라는 두 칸이 함께 쓴다.
+    attachPivot({
+      controls, camera,
+      resolve: (px, py) => {
+        for (const key of ['before', 'after']) {
+          const V = views[key], r = V.rect;
+          if (!r || px < r.x || px >= r.x + r.w || py < r.y || py >= r.y + r.h) continue;
+          return { ndc: [((px - r.x) / r.w) * 2 - 1, -((py - r.y) / r.h) * 2 + 1], scene: V.scene, viewH: r.h };
+        }
+        return null;
+      },
+      bounds: { min: [-X0 - 2, -5, -Z_HALF - 4], max: [X0 + 2, 30, Z_HALF + 4] },
+      onStart: () => { userMoved = true; },
+    });
   }
 
   function groundAt(key, x, z, near, nearOld) {

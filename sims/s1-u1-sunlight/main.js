@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { createShell, boardK } from '../../src/shared/shell.js';
+import { attachPivot } from '../../src/shared/orbitPivot.js';
 import { h } from '../../src/shared/dom.js';
 import { drawInset } from './inset.js';
 import { buildUI } from './ui.js';
@@ -167,6 +168,7 @@ export default function mount(root) {
     const g = new THREE.Group();
     const beam = new THREE.Mesh(beamGeo, beamMat);
     beam.renderOrder = 2;
+    beam.userData.noPivot = true; // 빛 줄기를 두 번 눌러도 뒤의 지구나 장치가 중심이 되게
     g.add(beam);
 
     const device = new THREE.Group();
@@ -263,6 +265,7 @@ export default function mount(root) {
   }
   function goView(view, animate = true) {
     const { pos, target } = viewPose(view);
+    pivot.reset();
     if (!animate) {
       camera.position.copy(pos);
       controls.target.copy(target);
@@ -286,6 +289,15 @@ export default function mount(root) {
   controls.addEventListener('start', () => {
     tween = null;
     if (state.view !== 'free') setView('free', false);
+  });
+  // 두 번 누르면 그 자리가 회전 중심(지구와 레이저 둘레 상자 안). 시점 버튼을 누르면 원래 중심으로 돌아간다.
+  const pivot = attachPivot({
+    controls, camera, scene,
+    bounds: { min: [-1.6, -1.6, -1.6], max: [LASER_X + 0.6, 1.6, 1.6] },
+    onStart: () => {
+      tween = null;
+      if (state.view !== 'free') setView('free', false);
+    },
   });
 
   // ---------- UI ----------

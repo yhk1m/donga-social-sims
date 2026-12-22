@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { createShell, addBlock } from '../../src/shared/shell.js';
+import { attachPivot } from '../../src/shared/orbitPivot.js';
 import { h, s, icon, clear } from '../../src/shared/dom.js';
 import {
   PARTS, PART_IDS, CLIMATES, climateById, judge, choiceToHouse, climateToHouse, regionOf, describeHouse, optLabel,
@@ -131,9 +132,17 @@ export default function mount(root) {
   const chipName = h('b', { class: 'ch-chip-name' });
   const chipSub = h('span', { class: 'ch-chip-sub' });
   const chip = h('div', { class: 'ch-chip' }, chipName, chipSub);
-  const hint = h('p', { class: 'ch-hint' }, '끌어서 돌려 보고, 휠이나 두 손가락으로 크게 볼 수 있어요');
+  const hint = h('p', { class: 'ch-hint' }, '끌어서 돌려 보고, 휠이나 두 손가락으로 크게 볼 수 있어요. 두 번 누르면 그 자리를 중심으로 돌아요');
   const live = h('p', { class: 'dc-sr-only', 'aria-live': 'polite' });
   stage.append(chip, hint, live);
+
+  // 두 번 누르면 그 자리가 회전 중심(집과 마당 둘레 안). 「처음 방향」은 원래 중심으로 되돌린다.
+  const pivot = attachPivot({
+    controls, camera, scene,
+    bounds: { min: [-12, 0, -12], max: [12, 9, 12] },
+    groundY: 0,
+    onPivot: () => { live.textContent = '회전 중심을 옮겼어요'; },
+  });
 
   // 부분 이름표(CSS2D)
   const tags = {};
@@ -432,6 +441,7 @@ export default function mount(root) {
     homeDist = 23 * Math.max(1, 1.45 / aspect);
   }
   function resetView() {
+    pivot.reset();
     camera.position.copy(TARGET).addScaledVector(HOME_DIR, homeDist);
     controls.target.copy(TARGET);
     controls.update();
@@ -453,7 +463,7 @@ export default function mount(root) {
     fit();
     // 처음 방향 그대로라면 거리도 새 크기에 맞춘다
     const d = camera.position.distanceTo(controls.target);
-    if (Math.abs(d - before) < 0.5) resetView();
+    if (Math.abs(d - before) < 0.5 && controls.target.distanceTo(TARGET) < 1e-3) resetView();
   }
   if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(stage);
   root.addEventListener('dc:layout', () => resize());

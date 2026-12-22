@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { createShell } from '../../src/shared/shell.js';
+import { attachPivot } from '../../src/shared/orbitPivot.js';
 import { h, icon } from '../../src/shared/dom.js';
 import { buildUI } from './ui.js';
 import { TERRAIN, HORIZON, HORIZON_FAR } from './data/terrain-meta.js';
@@ -103,6 +104,7 @@ export default function mount(root) {
 
   // ---------- 하늘: 해 길, 지형 가림 선, 동서남북, 해 ----------
   const sky = new THREE.Group();
+  sky.userData.noPivot = true; // 해 길, 둘레 고리, 해는 회전 중심으로 고르지 않는다
   scene.add(sky);
   const unitDir = (alt, az) => {
     const v = sunVector(alt, az);
@@ -227,6 +229,7 @@ export default function mount(root) {
   function goView(view, animate = true) {
     const { pos, target } = viewPose(view);
     const v = VIEW[view];
+    pivot.reset();
     controls.minDistance = v.minD;
     controls.maxDistance = v.maxD;
     sky.scale.setScalar(v.R);
@@ -258,7 +261,18 @@ export default function mount(root) {
       tween = null;
     }
   }
-  controls.addEventListener('start', () => { tween = null; });
+  // 시점 옮기는 도중 끊기면 그 시점의 거리 제한을 되살린다(옮기는 동안은 제한을 풀어 둔다)
+  function stopTween() {
+    if (tween) { controls.minDistance = tween.v.minD; controls.maxDistance = tween.v.maxD; }
+    tween = null;
+  }
+  controls.addEventListener('start', stopTween);
+  // 두 번 누르면 그 자리가 회전 중심(가까운 지형 안). 시점 버튼을 누르면 그 시점의 원래 중심으로 돌아간다.
+  const pivot = attachPivot({
+    controls, camera, scene,
+    bounds: { min: [-NEAR_HALF, null, -NEAR_HALF], max: [NEAR_HALF, null, NEAR_HALF] },
+    onStart: stopTween,
+  });
 
   // ---------- 계산 ----------
   const place = () => (state.home ? CANTON : ARROW);

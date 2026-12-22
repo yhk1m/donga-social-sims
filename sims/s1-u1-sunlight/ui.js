@@ -20,7 +20,7 @@ export function buildUI(stage, panel) {
     h('figcaption', { class: 'sun-inset-cap' }, '옆에서 본 단면'),
     insetSvg);
   stage.append(
-    h('div', { class: 'sun-hint' }, '드래그: 돌려 보기, 휠이나 두 손가락: 확대'),
+    h('div', { class: 'sun-hint' }, '드래그: 돌려 보기, 휠이나 두 손가락: 확대, 두 번 누르기: 중심 바꾸기'),
     inset,
   );
 

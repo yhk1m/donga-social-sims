@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { renderLineGraph, createDefaultGraphOptions } from 'csat-chart.js';
 import { addBlock } from '../../src/shared/shell.js';
+import { attachPivot } from '../../src/shared/orbitPivot.js';
 import { h, icon } from '../../src/shared/dom.js';
 import {
   DATA, project, SEOUL_STAGES, ROUTES, GREENBELT, PLACES, KIND_LABEL, FIXED_PLACES,
@@ -19,7 +20,7 @@ function richText(text) {
 }
 const man = (v) => `${Math.round(v / 1e4).toLocaleString('ko-KR')}만 명`;
 
-export function mountSeoul({ stage, panel, initial = 0 }) {
+export function mountSeoul({ stage, panel, initial = 0, announce = () => {} }) {
   const view = { i: Math.max(0, Math.min(SEOUL_STAGES.length - 1, initial)), active: false, tab: 'chart' };
   const blocks = [];
   const stageEls = [];
@@ -29,7 +30,7 @@ export function mountSeoul({ stage, panel, initial = 0 }) {
   const hudYear = h('span', { class: 'metro-hud-year' });
   const hudStage = h('span', { class: 'metro-hud-stage' });
   const hud = h('div', { class: 'metro-hud' }, hudYear, hudStage);
-  const hint = h('div', { class: 'metro-hint' }, '끌어서 돌리기, 휠로 확대');
+  const hint = h('div', { class: 'metro-hint' }, '끌어서 돌리기, 휠로 확대, 두 번 눌러 중심 바꾸기');
   const scaleNote = h('div', { class: 'metro-sc-note' }, '높이: 인구 밀도(1km²당 사람 수)');
   stage.append(hud, hint, scaleNote);
   stageEls.push(hud, hint, scaleNote);
@@ -181,6 +182,15 @@ export function mountSeoul({ stage, panel, initial = 0 }) {
     mesh.add(new THREE.LineSegments(eg, edgeMat));
     scene.add(mesh);
     return mesh;
+  });
+  // 두 번 누르면 그 자리가 회전 중심(수도권 시군구가 차지한 범위 안)
+  const unitBox = new THREE.Box3();
+  for (const m of unitMeshes) unitBox.expandByObject(m);
+  attachPivot({
+    controls, camera, scene,
+    bounds: { min: [unitBox.min.x, 0, unitBox.min.z], max: [unitBox.max.x, 40, unitBox.max.z] },
+    groundY: 0,
+    onPivot: () => announce('회전 중심을 옮겼어요'),
   });
   const heights = new Float32Array(DATA.units.length);
   let fromH = new Float32Array(DATA.units.length), toH = new Float32Array(DATA.units.length);

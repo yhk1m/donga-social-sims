@@ -26,7 +26,7 @@ export function buildUI(stage, panel) {
     h('span', { class: 'sw-lg' }, h('i', { class: 'sw-lg-line sw-lg-ridge' }), '산이 하늘을 가리는 높이'),
     h('span', { class: 'sw-lg' }, h('i', { class: 'sw-lg-box' }), '창으로 든 햇빛'));
   stage.append(
-    h('div', { class: 'sw-hint' }, '드래그: 돌려 보기, 휠: 확대, 오른쪽 드래그: 옮기기'),
+    h('div', { class: 'sw-hint' }, '드래그: 돌려 보기, 휠: 확대, 오른쪽 드래그: 옮기기', h('br'), '두 번 누르기: 회전 중심 바꾸기'),
     status, loading, legend, attrib,
   );
 

@@ -7,6 +7,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 // CsatChart 클래스 대신 저수준 렌더러만 쓴다 — ensureFonts(외부 글꼴 CDN·document.head 접근)를 번들에 넣지 않기 위해
 import { renderLineGraph, createDefaultGraphOptions } from 'csat-chart.js';
 import { createShell, addBlock } from '../../src/shared/shell.js';
+import { attachPivot } from '../../src/shared/orbitPivot.js';
 import { h, icon } from '../../src/shared/dom.js';
 import './style.css';
 import {
@@ -36,6 +37,9 @@ export default function mount(root) {
     func: params.get('func') !== '0',
   };
   const st = makeState();
+  // 화면 읽기 프로그램 알림(회전 중심 옮김)
+  const live = h('p', { class: 'dc-sr-only', 'aria-live': 'polite' });
+  const announce = (msg) => { live.textContent = msg; };
 
   // ---------- 보기 바꾸기: 가상 도시 | 서울 ----------
   const modeBtns = [['virtual', '가상 도시'], ['seoul', '서울']].map(([m, label]) => h('button', {
@@ -52,7 +56,7 @@ export default function mount(root) {
   const hudStage = h('span', { class: 'metro-hud-stage' });
   stage.append(
     h('div', { class: 'metro-hud' }, hudYear, hudStage),
-    h('div', { class: 'metro-hint' }, '끌어서 돌리기, 휠로 확대'),
+    h('div', { class: 'metro-hint' }, '끌어서 돌리기, 휠로 확대, 두 번 눌러 중심 바꾸기'),
   );
 
   // ---------- 사이드바 ----------
@@ -155,6 +159,13 @@ export default function mount(root) {
   controls.minDistance = 14;
   controls.maxDistance = 140;
   controls.target.set(0, 0, 2);
+  // 두 번 누르면 그 자리가 회전 중심(도시 판 안). 알림은 아래 live(두 보기가 함께 씀).
+  attachPivot({
+    controls, camera, scene,
+    bounds: { min: [-N / 2 - 1, 0, -N / 2 - 1], max: [N / 2 + 1, 20, N / 2 + 1] },
+    groundY: 0,
+    onPivot: () => announce('회전 중심을 옮겼어요'),
+  });
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a0, 1.6));
   const sun = new THREE.DirectionalLight(0xffffff, 1.7);
@@ -522,12 +533,13 @@ export default function mount(root) {
 
   virtualBlocks = [...panel.children].filter((el) => el !== modeBlock);
   virtualStageEls = [...stage.children];
+  stage.append(live);   // 보기를 바꿔도 숨기지 않는다
   function setMode(m) {
     if (m === mode) return;
     mode = m;
     modeBtns.forEach((b, k) => b.setAttribute('aria-pressed', String((k === 0) === (m === 'virtual'))));
     stop();
-    if (m === 'seoul' && !seoul) seoul = mountSeoul({ stage, panel, initial: Number(params.get('stage') || 1) - 1 });
+    if (m === 'seoul' && !seoul) seoul = mountSeoul({ stage, panel, initial: Number(params.get('stage') || 1) - 1, announce });
     for (const el of virtualBlocks) el.hidden = m !== 'virtual';
     for (const el of virtualStageEls) el.hidden = m !== 'virtual';
     if (m === 'seoul') seoul.show(); else { seoul.hide(); resize(); }
