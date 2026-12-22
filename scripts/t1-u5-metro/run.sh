@@ -7,6 +7,7 @@
 # 2) build_pop.py: 시군구 인구 표(out/pop.json)
 # 3) geo.sh: 행정동 경계(t1-u5-extinction/raw)와 Natural Earth 땅으로 지도 경계(out/seoul.topo.json, out/nk_land.json)
 # 4) build_map.mjs: 화면에 넣는 sims/t1-u5-metro/data/seoulData.js
+# 5) build_grid.py: GHSL R2023A 1km 타일(raw/ghsl/, 받는 법은 build_grid.py 머리말)로 격자 자료 sims/t1-u5-metro/data/seoulGrid.js
 set -e
 export TMP=C:/Users/Public/tmp TEMP=C:/Users/Public/tmp
 D=scripts/t1-u5-metro
@@ -22,3 +23,4 @@ node $D/kosis-table.mjs DT_1IN0001_ENG $D/kosis-csv.js A111 101 '^(00|11|23|31)$
 (cd $D && python -I build_pop.py)
 (cd $D && sh geo.sh)
 node $D/build_map.mjs
+(cd $D && python -I build_grid.py)
